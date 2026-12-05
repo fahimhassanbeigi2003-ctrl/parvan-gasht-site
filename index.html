@@ -289,6 +289,78 @@ img{max-width:100%;display:block}
  .footer-grid{grid-template-columns:1fr}
  .footer-grid>div:first-child{grid-column:auto}
 }
+
+/* Parvan visual refinement — preserves existing content and pricing. */
+body{background:#faf8f3}
+.header{box-shadow:0 6px 25px #101b2d0b;-webkit-backdrop-filter:blur(18px)}
+.nav-links a{position:relative}
+.nav-links a:after{content:"";position:absolute;inset:auto 0 -5px;height:2px;background:#c9a45e;transform:scaleX(0);transition:transform .2s}
+.nav-links a:hover:after,.nav-links a:focus-visible:after{transform:scaleX(1)}
+.hero:after{background:linear-gradient(90deg,rgba(7,15,27,.21) 0%,rgba(7,15,27,.63) 42%,rgba(7,15,27,.94) 100%),linear-gradient(0deg,#0b1424a8,transparent 58%)}
+.hero h1{letter-spacing:-.7px;text-wrap:balance}
+.hero h1 span{color:#f2d89d}
+.hero-copy p{font-size:clamp(14px,1.3vw,16px);line-height:2}
+.hero-side{border-color:#e8d19a77;box-shadow:0 22px 65px #0005,inset 0 1px 0 #ffffff17}
+.eyebrow{font-size:12px}
+.btn{min-height:44px;font-size:13px;border-radius:14px}
+.btn-gold{background:linear-gradient(120deg,#f6e5bb 0%,#d4b16a 62%,#bc9149 100%);box-shadow:0 10px 24px #b58b4835}
+.btn-gold:active,.quick-dock a:active{transform:scale(.98)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9a45e;outline-offset:3px}
+.booking-card{box-shadow:0 24px 66px #10243b18;border-top:3px solid #c9a45e}
+.booking-head h2{font-size:22px}
+.booking-head p,.section-head p{font-size:13px;color:#586577}
+.field label{font-size:12px;color:#435065}
+.field input,.field select,.field textarea{font-size:16px;min-height:46px}
+.counter button{width:38px;height:38px}
+.counter span,.counter output{font-size:13px}
+.search-actions small,.price-note,.footnote{font-size:12px}
+.trust-chip{border-color:#e6ddca;box-shadow:0 6px 15px #101b2d05}
+.trust-chip strong{font-size:13px}.trust-chip small{font-size:11px;color:#657184}
+.section-head h2:after{content:"";display:block;width:46px;height:3px;margin-top:12px;border-radius:2px;background:linear-gradient(90deg,#bd9246,#ecd6a4)}
+.kicker{font-size:12px}
+.hotel-card{border-radius:22px;box-shadow:0 12px 30px #1529400b}
+.hotel-photo{height:clamp(190px,21vw,245px)}
+.hotel-body{padding:18px;gap:12px}.hotel-title-row h3{font-size:20px}
+.hotel-title-row .kind,.hotel-meta,.price-sub,.extra-night,.price-head,.price-head b,.price-main small,.more-prices summary,.price-option,.price-option strong{font-size:12px}
+.hotel-meta,.hotel-title-row .kind,.price-sub,.extra-night{color:#59677a}
+.hotel-tag,.capacity-tag{font-size:11px}
+.price-box{background:linear-gradient(145deg,#fbf8ef,#f6f3eb);border-color:#ebe2cd}
+.price-main strong{font-size:clamp(23px,3vw,29px);font-variant-numeric:tabular-nums}
+.hotel-bottom .btn{font-size:12px;min-height:44px}
+.service-card,.step-card,.faq-item{box-shadow:0 7px 22px #17283e07;border-color:#e5ddcd}
+.service-card h3,.step-card h3,.faq-item summary{font-size:14px}
+.service-card p,.step-card p,.faq-item p,.form-help,.check-row,.booking-intro p,.booking-intro ul,.reference-card small,.reference-note{font-size:12px;color:#59677a}
+.booking-intro p,.booking-intro ul,.reference-card small,.reference-note{color:#d2dae4}
+.service-icon{background:linear-gradient(145deg,#fbf4e3,#ead8ae)}
+.gallery-item{box-shadow:0 12px 26px #15294015}
+.gallery-item figcaption{font-size:13px}
+.footer{padding-bottom:100px}
+.quick-dock{display:none}
+@keyframes parvan-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes parvan-hero{from{transform:scale(1.055)}to{transform:scale(1.015)}}
+@media(prefers-reduced-motion:no-preference){
+ .hero:before{animation:parvan-hero 2.2s ease-out both}
+ .hero-copy{animation:parvan-rise .65s ease-out both}.hero-side{animation:parvan-rise .8s .1s ease-out both}
+ .pv-reveal{animation:parvan-rise .55s ease-out both}
+ .faq-item[open] p{animation:parvan-rise .25s ease-out}
+}
+@media(max-width:700px){
+ .nav{height:72px}.nav-links{top:72px}.nav-links a{padding:14px 9px;font-size:14px}
+ .hero-content{padding-top:36px;padding-bottom:106px;gap:18px}.hero h1{font-size:clamp(29px,8.4vw,42px)}
+ .hero:after{background:linear-gradient(90deg,#07101c4a,#07101ccd),linear-gradient(0deg,#07101cf0,#07101c12 90%)}
+ .hero-points{gap:9px;font-size:11px}.hero-actions .btn{flex:1}
+ .section{padding:44px 0}.booking-card{padding:17px}
+ .hotel-photo{height:215px}.hotel-bottom .btn{min-width:120px}
+ .quick-dock{display:grid;grid-template-columns:1fr 2fr;gap:8px;position:fixed;z-index:60;bottom:max(10px,env(safe-area-inset-bottom));right:12px;left:12px;padding:8px;background:#101b2df5;border:1px solid #ddc58c70;border-radius:18px;box-shadow:0 12px 36px #07101c4a;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+ .quick-dock a{min-height:46px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;font-size:13px;font-weight:900}
+ .quick-dock .dock-contact{border:1px solid #ffffff3d;color:#f9e9c7}
+ .quick-dock .dock-book{background:linear-gradient(125deg,#f7e6bf,#c8a05a);color:#152940}
+ body{padding-bottom:calc(75px + env(safe-area-inset-bottom,0px))}
+ .footer{padding-bottom:30px}
+ .reference-grid{grid-template-columns:1fr}
+}
+@media(min-width:701px){.quick-dock{display:flex;position:fixed;bottom:22px;left:22px;z-index:60;gap:8px;background:#101b2d;padding:7px;border-radius:14px;box-shadow:0 9px 30px #101b2d35}.quick-dock a{padding:10px 18px;font-weight:800;font-size:13px;border-radius:9px;min-height:44px}.dock-book{background:#e8d19a;color:#101b2d}.dock-contact{color:#fff;border:1px solid #ffffff33}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -509,7 +581,7 @@ img{max-width:100%;display:block}
   <div class="footer-bottom"><span>© تمامی حقوق این وب‌سایت متعلق به پروان گشت کاسپین است.</span><span>طراحی و توسعه برای پروان گشت کاسپین</span></div>
  </div>
 </footer>
-<a class="mobile-call" href="tel:09128827008">☎ تماس و رزرو با پروان گشت</a>
+
 
 <script>
 const hotels = [{"name": "مرتضوی", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۸", "walk": 12, "meal": "انتخابی", "extra": 1200000, "prices": {"raja": 6180000, "ghadir": 6950000, "six": 5820000, "fadaak": 11500000}, "image": "https://www.bamekhalkhal.com/fa/user/pic/0924173501.jpeg", "source": "https://www.bamekhalkhal.com/fa/user/temp.php?idcity=91&idhotel=399&irantech_parvaz=iranhoteldetail&level22=15"}, {"name": "مدینه النور", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضا ۵", "walk": 6, "meal": "انتخابی", "extra": 1500000, "prices": {"raja": 6980000, "ghadir": 7800000, "six": 6620000, "fadaak": 12300000}, "image": "https://www.mashhadhotels.net/images/madinenoor/madineoor-6.jpg", "source": "https://www.mashhadhotels.net/mashhad-hotel-apartment/item/609"}, {"name": "زنبق", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "سرشور ۱۲", "walk": 2, "meal": "انتخابی", "extra": 1500000, "prices": {"raja": 6780000, "ghadir": 7600000, "six": 6420000, "fadaak": 12100000}, "image": null, "source": null}, {"name": "مارین", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۵", "walk": 10, "meal": "انتخابی", "extra": 1300000, "prices": {"raja": 6380000, "ghadir": 7140000, "six": 6020000, "fadaak": 11700000}, "image": null, "source": null}, {"name": "پایتخت", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۱", "walk": 3, "meal": "انتخابی", "extra": 1700000, "prices": {"raja": 7180000, "ghadir": 7940000, "six": 6820000, "fadaak": 12500000}, "image": "https://www.mashhadhotels.net/images/payetakht/payetakhat7.jpg", "source": "https://mashhadhotels.net/mashhad-hotel-apartment/item/45"}, {"name": "میبد", "kind": "هتل ۲ ستاره", "type": "2", "address": "خیابان شیرازی", "walk": 7, "meal": "انتخابی", "extra": 1600000, "prices": {"raja": 6980000, "ghadir": 7740000, "six": 6620000, "fadaak": 12300000}, "image": null, "source": "https://pasha24.net/hotel/هتل-میبد-مشهد/"}, {"name": "گوهر", "kind": "هتل ۳ ستاره", "type": "3", "address": "امام رضای ۵", "walk": 5, "meal": "انتخابی", "extra": 1900000, "prices": {"raja": 7580000, "ghadir": 8340000, "six": 7220000, "fadaak": 12900000}, "image": "https://www.mashhadhotels.net/images/gohar/gohar-19.jpg", "source": "https://www.mashhadhotels.net/mashhad-hotel-booking/three-star/item/598"}, {"name": "منجی", "kind": "هتل ۳ ستاره", "type": "3", "address": "جنوب بازار رضا", "walk": 3, "meal": "انتخابی", "extra": 3200000, "prices": {"raja": 10180000, "ghadir": 10940000, "six": 9820000, "fadaak": 15500000}, "image": "https://fa.tripyar.com/uploads/picture/1233/monji11.jpg", "source": "https://fa.tripyar.com/iran/خراسان-رضوی/مشهد/اقامت/هتل/مدرن/هتل-منجی-مشهد.html"}, {"name": "نور", "kind": "هتل ۳ ستاره", "type": "3", "address": "میدان بیت‌المقدس", "walk": 5, "meal": "بوفه", "extra": 3100000, "prices": {"raja": 9980000, "ghadir": 10740000, "six": 9620000, "fadaak": 15300000}, "image": "https://tripyar.com/uploads/picture/454/6.jpg", "source": "https://tripyar.com/iran/razavi-khorasan/mashhad/accommodations/hotels/modern/noor-hotel-mashhad.html"}, {"name": "حیات شرق", "kind": "هتل‌آپارتمان ۳ ستاره", "type": "3", "address": "نواب صفوی ۱۰", "walk": 12, "meal": "بوفه", "extra": 4080000, "prices": {"raja": 11940000, "ghadir": 12700000, "six": 11580000, "fadaak": 17260000}, "image": "https://hayaatgrandhotel.com/_nuxt/hotel01.74Vt2R2W.jpg", "source": "https://www.hayaatgrandhotel.com/"}, {"name": "کیانا", "kind": "هتل ۴ ستاره", "type": "4", "address": "امام رضا ۲", "walk": 4, "meal": "بوفه", "extra": 5600000, "prices": {"raja": 14980000, "ghadir": 15740000, "six": 14620000, "fadaak": 20300000}, "image": "https://iran.1stquest.com/storage/images/hotel/static/26e0727ad91cbcfe006d3eb6448e9cc8.jpg", "source": "https://iran.1stquest.com/hotel/mashhad/kiana-hotel"}];
@@ -670,7 +742,17 @@ document.getElementById("formTrain").addEventListener("change",e=>{
 });
 renderHotels();
 </script>
- <a href="booking.html" style="position:fixed;bottom:16px;left:16px;right:16px;max-width:360px;margin:0 auto;z-index:9999;padding:14px;text-align:center;background:#0a6567;color:#fff;font-weight:700;border-radius:10px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">رزرو تور مشهد</a>
+ <nav class="quick-dock" aria-label="دسترسی سریع"><a class="dock-contact" href="tel:09128827008">☎ تماس</a><a class="dock-book" href="booking.html">رزرو تور مشهد ←</a></nav>
+<script>
+(function(){
+ const menu=document.getElementById('menuToggle'),nav=document.getElementById('mainNav');
+ if(menu&&nav){menu.setAttribute('aria-controls','mainNav');function sync(){menu.setAttribute('aria-expanded',String(nav.classList.contains('open')))}sync();new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['class']});document.addEventListener('keydown',e=>{if(e.key==='Escape'){nav.classList.remove('open');if(document.activeElement&&nav.contains(document.activeElement))menu.focus()}});}
+ if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('pv-reveal');observer.unobserve(e.target)}})},{threshold:.08});
+ document.querySelectorAll('.section-head,.trust-chip,.step-card,.service-card,.gallery-item').forEach(el=>observer.observe(el));
+ }
+})();
+</script>
 
 </body>
 

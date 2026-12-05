@@ -64,33 +64,64 @@ input[type=text]:focus,input[type=tel]:focus,button:focus-visible{outline:3px so
 #out{display:none;margin-top:14px}
 #out textarea{width:100%;height:220px;font:inherit;font-size:14px;padding:10px;border:1.5px solid var(--line);border-radius:8px}
 @media (prefers-reduced-motion:no-preference){.row,.seg button{transition:background .15s,border-color .15s}}
+
+/* Shared visual identity */
+:root{--ink:#152940;--mute:#536579;--paper:#faf8f3;--line:#e4ddce;--tile:#263a57;--tile-d:#152940;--tile-l:#fbf5e6;--gold:#b78d42}
+body{background:radial-gradient(ellipse at top,#f4e8cc80,transparent 500px),#faf8f3}
+.wrap{max-width:760px;padding:20px 16px 48px}
+header{background:linear-gradient(135deg,#203753,#101b2d);color:#fff;border:0;border-bottom:4px solid #c9a45e;border-radius:20px;padding:24px;margin-bottom:22px;box-shadow:0 12px 30px #101b2d20}
+header p{color:#e8d19a;margin-top:8px}
+header h1{font-size:30px}
+.back-link{display:inline-flex;color:#f6e7c4;font-size:14px;min-height:44px;align-items:center;margin-bottom:12px;text-decoration:none}
+h2{font-size:20px;display:flex;gap:10px;align-items:center}
+h2:before{content:attr(data-step);display:grid;place-items:center;width:34px;height:34px;flex:none;color:#f3dfb2;background:#152940;border-radius:10px;font-size:15px}
+.seg button{min-height:48px;border-radius:12px}
+.seg button[aria-pressed=true]{background:linear-gradient(135deg,#263a57,#152940);border-color:#152940;box-shadow:0 5px 12px #15294018}
+.board{gap:12px}.row{border-radius:16px;padding:13px;border-inline-start:4px solid #ded5c0;box-shadow:0 6px 18px #15294008}
+.row:has(input:checked){border-color:#b78d42;background:#fff9ed;box-shadow:0 0 0 2px #c9a45e35}
+.ph{height:clamp(155px,36vw,230px);border-radius:11px}
+.pr{color:#152940}.tags span{background:#f3eee2;color:#655126}
+.card{padding:17px;border-radius:16px;box-shadow:0 8px 20px #15294008}
+input[type=text],input[type=tel]{min-height:46px;border-radius:11px;font-size:16px}
+.step .btn{border-color:#b78d42;color:#152940}
+.sum{background:linear-gradient(145deg,#263a57,#101b2d);border-radius:17px;border:1px solid #d5bc83;padding:20px;box-shadow:0 12px 28px #15294015}
+.sum b{color:#f2d89d;font-size:25px}
+.btn.go{background:linear-gradient(125deg,#f5e1b5,#c49b52);color:#152940;min-height:50px;border-radius:12px;box-shadow:0 8px 20px #b58b4830}
+.btn:active{transform:scale(.985)}
+.chk input{accent-color:#927037}
+.note{font-size:14px}
+@media(min-width:650px){.board{grid-template-columns:1fr 1fr}.row{min-width:0}.top{flex-wrap:wrap}}
+@media(max-width:360px){.f{grid-template-columns:1fr}.top{flex-wrap:wrap}}
+@media(prefers-reduced-motion:no-preference){@keyframes pg-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}header{animation:pg-enter .45s ease-out}.row,.seg button,.btn,input{transition:background .18s,border-color .18s,box-shadow .18s}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
+  <a class="back-link" href="index.html">← بازگشت به سایت پروان گشت</a>
   <h1>رزرو تور مشهد</h1>
   <p>پروان گشت کاسپین؛ قطار و هتل در یک بسته</p>
 </header>
 
-<h2>قطار و مدت اقامت</h2>
+<h2 data-step="۱">قطار و مدت اقامت</h2>
 <div class="lbl">قطار</div>
 <div class="seg t4" id="trains"></div>
 <div class="lbl">مدت اقامت</div>
 <div class="seg t2" id="nights"></div>
 
-<h2>انتخاب هتل</h2>
+<h2 data-step="۲">انتخاب هتل</h2>
 <div class="board" id="hotels"></div>
 <span class="err" id="hotelErr"></span>
 
-<h2>مشخصات مسافران</h2>
+<h2 data-step="۳">مشخصات مسافران</h2>
 <div class="lbl">تعداد کل مسافران</div>
 <div class="step"><button type="button" class="btn" id="plus" aria-label="افزایش تعداد مسافران">+</button><span id="cnt">۱</span><button type="button" class="btn" id="minus" aria-label="کاهش تعداد مسافران">−</button></div>
 <div class="cs" id="cs"></div>
 <p class="note" style="margin-top:0">برای هر مسافر، از جمله خردسال و نوزاد، تاریخ تولد، نام، نام خانوادگی و کد ملی لازم است. گروه سنی از تاریخ تولد و تاریخ امروز محاسبه می‌شود.</p>
 <div id="pax"></div>
 
-<h2>تماس با سرپرست رزرو</h2>
+<h2 data-step="۴">تماس با سرپرست رزرو</h2>
 <div class="card"><div class="f">
   <div><label class="fl" for="cn">نام و نام خانوادگی</label><input type="text" id="cn" autocomplete="name"><span class="err"></span></div>
   <div><label class="fl" for="cp">شماره موبایل</label><input type="tel" id="cp" class="ltr" inputmode="numeric" placeholder="09123456789" autocomplete="tel"><span class="err"></span></div>
