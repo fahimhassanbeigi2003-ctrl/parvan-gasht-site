@@ -361,6 +361,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
 }
 @media(min-width:701px){.quick-dock{display:flex;position:fixed;bottom:22px;left:22px;z-index:60;gap:8px;background:#101b2d;padding:7px;border-radius:14px;box-shadow:0 9px 30px #101b2d35}.quick-dock a{padding:10px 18px;font-weight:800;font-size:13px;border-radius:9px;min-height:44px}.dock-book{background:#e8d19a;color:#101b2d}.dock-contact{color:#fff;border:1px solid #ffffff33}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Hotel comparison and accessible image viewer */
+.compare-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:14px 16px;border:1px solid #e6dcc6;border-radius:16px;background:#fffdf7}.compare-toolbar strong{display:block;font-size:14px}.compare-toolbar small{display:block;color:#59677a;font-size:12px}.compare-actions{display:flex;gap:8px;flex-wrap:wrap}.compare-actions button{min-height:44px}.compare-actions button:disabled{opacity:.5;cursor:default;transform:none}.compare-select{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#35465a;padding:10px 0;border-top:1px solid #eee8dc;cursor:pointer}.compare-select input{width:20px;height:20px;accent-color:#927037;margin:0}.hotel-card.compared{border-color:#b78d42;box-shadow:0 0 0 2px #c9a45e40}.photo-view{position:absolute;bottom:10px;right:10px;z-index:4;background:#101b2de8;border:1px solid #ffffff50;color:#fff;border-radius:10px;padding:8px 11px;font-size:12px;min-height:40px}.hotel-photo.no-image .photo-view{display:none}.gallery-item .photo-view{bottom:auto;top:10px}.photo-placeholder{font-size:13px}.pv-dialog{border:1px solid #c9a45e;border-radius:19px;padding:0;width:min(940px,calc(100% - 24px));max-height:calc(100% - 32px);max-height:calc(100dvh - 32px);color:#152940;background:#fff;box-shadow:0 20px 70px #0005}.pv-dialog::backdrop{background:#07101bd9;backdrop-filter:blur(4px)}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;background:#152940;color:#f5e1b5}.dialog-head h2{margin:0;font-size:18px}.dialog-close{width:44px;height:44px;border:1px solid #ffffff60;background:#ffffff12;color:white;border-radius:10px;font-size:24px;flex:none}.dialog-body{padding:16px}.comparison-scroll{overflow-x:auto;max-width:100%;border:1px solid #e7decb;border-radius:12px}.comparison-table{border-collapse:collapse;width:100%;min-width:460px;font-size:13px}.comparison-table th,.comparison-table td{padding:12px;text-align:right;border-bottom:1px solid #eee8dd;vertical-align:top;min-width:116px}.comparison-table th{background:#f8f3e7;color:#152940}.comparison-table tr:last-child td,.comparison-table tr:last-child th{border-bottom:0}.comparison-table .best-price{font-weight:900;color:#17624e;background:#edf7ef}.comparison-table .best-walk{font-weight:900;color:#17624e;background:#edf7ef}.comparison-table .btn{width:100%;white-space:normal}.dialog-note{font-size:12px;color:#59677a}.photo-dialog{max-width:800px}.photo-dialog .dialog-body{background:#101b2d;padding:10px;color:#fff}.photo-dialog img{display:block;width:100%;max-height:65vh;object-fit:contain}.photo-caption{padding:8px 12px;font-size:13px}.photo-dialog a{color:#f2d89d;display:inline-block;padding:8px 12px;font-size:12px}.photo-nav{display:flex;gap:8px;justify-content:center;padding:8px}.photo-nav button{min-height:44px;background:#fff;color:#152940;border:0;border-radius:10px;padding:8px 16px;font-weight:700}.photo-nav button:disabled{opacity:.4}.compare-status{font-size:12px;color:#735523;margin:0 0 10px}.photo-error{padding:40px;text-align:center}.photo-dialog [hidden],.pv-dialog [hidden]{display:none!important}@media(max-width:700px){.compare-toolbar{display:block}.compare-actions{margin-top:10px}.compare-actions .btn{flex:1}.dialog-body{padding:12px}.comparison-table td,.comparison-table th{padding:9px;font-size:12px}.hotel-card .photo-view{min-height:40px}}@media(prefers-reduced-motion:no-preference){.pv-dialog[open]{animation:parvan-rise .25s ease-out}}
 </style>
 </head>
 <body>
@@ -452,6 +455,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
    </div>
   </div>
   <div class="results-bar"><span><b id="hotelCount">۱۱ هتل</b> بر اساس نرخ‌نامه انتخابی</span><span class="capacity-note">● ظرفیت اتاق برای تاریخ شما باید استعلام شود</span></div>
+  <div class="compare-toolbar"><div><strong>مقایسه مستقیم هتل‌ها</strong><small>تا سه هتل را انتخاب کنید و نرخ، فاصله تا حرم و امکانات ثبت‌شده را کنار هم ببینید.</small></div><div class="compare-actions"><button type="button" class="btn btn-dark" id="compareOpen" disabled>مقایسه (۰ از ۳)</button><button type="button" class="btn btn-light" id="compareClear" disabled>پاک کردن</button></div></div><p class="compare-status" id="compareStatus" role="status" aria-live="polite"></p>
   <div class="hotel-grid" id="hotelGrid"></div>
   <div class="empty-state" id="emptyState"><strong>هتلی با این مشخصات پیدا نشد.</strong> نام یا فیلتر درجه هتل را تغییر دهید.</div>
   <p class="footnote">نکته: این فهرست، نرخ‌نامه و گزینه‌های معرفی‌شده توسط آژانس است؛ خالی یا پر بودن اتاق‌ها تا زمان اتصال به سامانه زنده هتل، فقط پس از استعلام دستی تأیید می‌شود.</p>
@@ -583,6 +587,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
 </footer>
 
 
+<dialog class="pv-dialog" id="compareDialog" aria-labelledby="compareTitle"><div class="dialog-head"><h2 id="compareTitle">مقایسه تور مشهد</h2><button class="dialog-close" type="button" data-close="compareDialog" aria-label="بستن">×</button></div><div class="dialog-body"><p id="compareContext"></p><div class="comparison-scroll" tabindex="0" aria-label="جدول مقایسه؛ قابل پیمایش افقی"><table class="comparison-table" id="compareTable"></table></div><p class="dialog-note">نرخ‌های مقایسه از نرخ‌نامه همین صفحه هستند و به معنای قیمت قطعی، موجودی یا رزرو تأییدشده نیستند. رنگ سبز کمترین نرخ یا فاصله در گزینه‌های انتخاب‌شده را مشخص می‌کند.</p></div></dialog>
+<dialog class="pv-dialog photo-dialog" id="photoDialog" aria-labelledby="photoTitle"><div class="dialog-head"><h2 id="photoTitle">نمایش تصویر</h2><button class="dialog-close" type="button" data-close="photoDialog" aria-label="بستن">×</button></div><div class="dialog-body"><img id="photoLarge" alt="" referrerpolicy="no-referrer"><p class="photo-error" id="photoError" hidden>تصویر در دسترس نیست.</p><div class="photo-caption" id="photoCaption"></div><a id="photoSource" target="_blank" rel="noopener noreferrer" hidden>منبع تصویر</a><div class="photo-nav" id="photoNav"><button type="button" id="photoPrev">قبلی</button><button type="button" id="photoNext">بعدی</button></div></div></dialog>
 <script>
 const hotels = [{"name": "مرتضوی", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۸", "walk": 12, "meal": "انتخابی", "extra": 1200000, "prices": {"raja": 6180000, "ghadir": 6950000, "six": 5820000, "fadaak": 11500000}, "image": "https://www.bamekhalkhal.com/fa/user/pic/0924173501.jpeg", "source": "https://www.bamekhalkhal.com/fa/user/temp.php?idcity=91&idhotel=399&irantech_parvaz=iranhoteldetail&level22=15"}, {"name": "مدینه النور", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضا ۵", "walk": 6, "meal": "انتخابی", "extra": 1500000, "prices": {"raja": 6980000, "ghadir": 7800000, "six": 6620000, "fadaak": 12300000}, "image": "https://www.mashhadhotels.net/images/madinenoor/madineoor-6.jpg", "source": "https://www.mashhadhotels.net/mashhad-hotel-apartment/item/609"}, {"name": "زنبق", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "سرشور ۱۲", "walk": 2, "meal": "انتخابی", "extra": 1500000, "prices": {"raja": 6780000, "ghadir": 7600000, "six": 6420000, "fadaak": 12100000}, "image": null, "source": null}, {"name": "مارین", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۵", "walk": 10, "meal": "انتخابی", "extra": 1300000, "prices": {"raja": 6380000, "ghadir": 7140000, "six": 6020000, "fadaak": 11700000}, "image": null, "source": null}, {"name": "پایتخت", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۱", "walk": 3, "meal": "انتخابی", "extra": 1700000, "prices": {"raja": 7180000, "ghadir": 7940000, "six": 6820000, "fadaak": 12500000}, "image": "https://www.mashhadhotels.net/images/payetakht/payetakhat7.jpg", "source": "https://mashhadhotels.net/mashhad-hotel-apartment/item/45"}, {"name": "میبد", "kind": "هتل ۲ ستاره", "type": "2", "address": "خیابان شیرازی", "walk": 7, "meal": "انتخابی", "extra": 1600000, "prices": {"raja": 6980000, "ghadir": 7740000, "six": 6620000, "fadaak": 12300000}, "image": null, "source": "https://pasha24.net/hotel/هتل-میبد-مشهد/"}, {"name": "گوهر", "kind": "هتل ۳ ستاره", "type": "3", "address": "امام رضای ۵", "walk": 5, "meal": "انتخابی", "extra": 1900000, "prices": {"raja": 7580000, "ghadir": 8340000, "six": 7220000, "fadaak": 12900000}, "image": "https://www.mashhadhotels.net/images/gohar/gohar-19.jpg", "source": "https://www.mashhadhotels.net/mashhad-hotel-booking/three-star/item/598"}, {"name": "منجی", "kind": "هتل ۳ ستاره", "type": "3", "address": "جنوب بازار رضا", "walk": 3, "meal": "انتخابی", "extra": 3200000, "prices": {"raja": 10180000, "ghadir": 10940000, "six": 9820000, "fadaak": 15500000}, "image": "https://fa.tripyar.com/uploads/picture/1233/monji11.jpg", "source": "https://fa.tripyar.com/iran/خراسان-رضوی/مشهد/اقامت/هتل/مدرن/هتل-منجی-مشهد.html"}, {"name": "نور", "kind": "هتل ۳ ستاره", "type": "3", "address": "میدان بیت‌المقدس", "walk": 5, "meal": "بوفه", "extra": 3100000, "prices": {"raja": 9980000, "ghadir": 10740000, "six": 9620000, "fadaak": 15300000}, "image": "https://tripyar.com/uploads/picture/454/6.jpg", "source": "https://tripyar.com/iran/razavi-khorasan/mashhad/accommodations/hotels/modern/noor-hotel-mashhad.html"}, {"name": "حیات شرق", "kind": "هتل‌آپارتمان ۳ ستاره", "type": "3", "address": "نواب صفوی ۱۰", "walk": 12, "meal": "بوفه", "extra": 4080000, "prices": {"raja": 11940000, "ghadir": 12700000, "six": 11580000, "fadaak": 17260000}, "image": "https://hayaatgrandhotel.com/_nuxt/hotel01.74Vt2R2W.jpg", "source": "https://www.hayaatgrandhotel.com/"}, {"name": "کیانا", "kind": "هتل ۴ ستاره", "type": "4", "address": "امام رضا ۲", "walk": 4, "meal": "بوفه", "extra": 5600000, "prices": {"raja": 14980000, "ghadir": 15740000, "six": 14620000, "fadaak": 20300000}, "image": "https://iran.1stquest.com/storage/images/hotel/static/26e0727ad91cbcfe006d3eb6448e9cc8.jpg", "source": "https://iran.1stquest.com/hotel/mashhad/kiana-hotel"}];
 const trains = [
@@ -626,6 +632,37 @@ document.getElementById("trainFilter").addEventListener("change",e=>{
  document.getElementById("formTrain").value=state.selectedTrain;
  renderHotels();
 });
+
+const compared=new Set();
+const cmpOpen=document.getElementById("compareOpen"),cmpClear=document.getElementById("compareClear"),cmpStatus=document.getElementById("compareStatus"),cmpDialog=document.getElementById("compareDialog");
+function syncComparison(){
+ cmpOpen.textContent="مقایسه ("+fmt(compared.size)+" از ۳)";cmpOpen.disabled=compared.size<2;cmpClear.disabled=compared.size===0;
+ document.querySelectorAll("[data-compare]").forEach(el=>{el.checked=compared.has(el.dataset.compare);el.closest(".hotel-card").classList.toggle("compared",el.checked)});
+}
+function chooseCompared(el){const name=el.dataset.compare;if(el.checked){if(compared.size>=3){el.checked=false;cmpStatus.textContent="حداکثر سه هتل را می‌توانید مقایسه کنید.";return}compared.add(name)}else compared.delete(name);cmpStatus.textContent=compared.size?fmt(compared.size)+" هتل انتخاب شده است. انتخاب‌ها با تغییر فیلتر باقی می‌مانند.":"";syncComparison()}
+cmpClear.addEventListener("click",()=>{compared.clear();cmpStatus.textContent="انتخاب‌ها پاک شدند.";syncComparison()});
+function cell(row,tag,value,cls){const node=document.createElement(tag);node.textContent=value;if(cls)node.className=cls;row.append(node);return node}
+function buildComparison(){
+ const items=[...compared].map(n=>hotels.find(h=>h.name===n)).filter(Boolean);if(items.length<2)return;
+ const table=document.getElementById("compareTable");table.replaceChildren();
+ const head=document.createElement("thead"),tr=document.createElement("tr");cell(tr,"th","مشخصات");items.forEach(h=>cell(tr,"th",h.name));head.append(tr);table.append(head);
+ const body=document.createElement("tbody");function row(label,values,best){const r=document.createElement("tr");cell(r,"th",label);values.forEach((v,i)=>cell(r,"td",v,best?best(i):""));body.append(r)}
+ const prices=items.map(currentPrice),walks=items.map(h=>h.walk),minP=Math.min(...prices),minW=Math.min(...walks);
+ document.getElementById("compareContext").textContent=fmt(state.stay)+" شب اقامت | "+trains.find(t=>t.key===state.selectedTrain).label;
+ row("درجه",items.map(h=>h.kind));row("فاصله پیاده تا حرم",walks.map(n=>fmt(n)+" دقیقه"),i=>walks[i]===minW?"best-walk":"");row("آدرس",items.map(h=>h.address));row("منوی غذا",items.map(h=>h.meal));row("نرخ قطار انتخابی",prices.map(toman),i=>prices[i]===minP?"best-price":"");row("هر شب اضافه",items.map(h=>toman(h.extra)));trains.forEach(t=>row(t.label,items.map(h=>toman(stayPrice(h,t.key)))));
+ const actions=document.createElement("tr");cell(actions,"th","انتخاب");items.forEach(h=>{const td=document.createElement("td"),btn=document.createElement("button");btn.type="button";btn.className="btn btn-gold";btn.textContent="استعلام "+h.name;btn.addEventListener("click",()=>{cmpDialog.close();selectHotel(h)});td.append(btn);actions.append(td)});body.append(actions);table.append(body);cmpDialog.showModal();
+}
+cmpOpen.addEventListener("click",buildComparison);
+const photoDialog=document.getElementById("photoDialog");let photoItems=[],photoIndex=0;
+function drawPhoto(){const p=photoItems[photoIndex],img=document.getElementById("photoLarge"),err=document.getElementById("photoError"),src=document.getElementById("photoSource");if(!p)return;err.hidden=true;img.hidden=false;img.alt=p.caption;img.src=p.src;document.getElementById("photoCaption").textContent=p.caption+" | "+fmt(photoIndex+1)+" از "+fmt(photoItems.length);src.hidden=!p.source;if(p.source)src.href=p.source;else src.removeAttribute("href");document.getElementById("photoNav").hidden=photoItems.length<2;document.getElementById("photoPrev").disabled=photoIndex===0;document.getElementById("photoNext").disabled=photoIndex===photoItems.length-1}
+function showPhotos(items,index=0){if(!items.length)return;photoItems=items;photoIndex=index;drawPhoto();photoDialog.showModal()}
+document.getElementById("photoLarge").addEventListener("error",()=>{document.getElementById("photoLarge").hidden=true;document.getElementById("photoError").hidden=false});
+document.getElementById("photoPrev").onclick=()=>{if(photoIndex>0){photoIndex--;drawPhoto()}};
+document.getElementById("photoNext").onclick=()=>{if(photoIndex<photoItems.length-1){photoIndex++;drawPhoto()}};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).close());
+const officePhotos=[...document.querySelectorAll(".gallery-item img")].map(img=>({src:img.getAttribute("src"),caption:img.alt}));
+document.querySelectorAll(".gallery-item").forEach((el,index)=>{const b=document.createElement("button");b.type="button";b.className="photo-view";b.textContent="نمای بزرگ";b.setAttribute("aria-label","نمای بزرگ "+officePhotos[index].caption);b.onclick=()=>showPhotos(officePhotos,index);el.append(b)});
+
 function renderHotels(){
  const q=document.getElementById("hotelSearch").value.trim();
  const type=document.getElementById("classFilter").value;
@@ -641,13 +678,13 @@ function renderHotels(){
   const trainLabel=trains.find(t=>t.key===state.selectedTrain).label;
   const extraRows=trains.map(t=>`<div class="price-option"><span>${t.label}</span><strong>${toman(stayPrice(h,t.key))}</strong></div>`).join("");
   const photo=h.image
-   ? `<img src="${h.image}" alt="تصویر معرفی ${h.name} مشهد" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.querySelector('.photo-placeholder').style.display='flex'"><div class="photo-placeholder" style="display:none"><span class="big">▣</span><span>تصویر هتل</span></div>`
-   : `<div class="photo-placeholder"><span class="big">▣</span><span>تصویر رسمی هتل به‌زودی</span></div>`;
+   ? `<img src="${h.image}" alt="تصویر معرفی ${h.name} مشهد" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('no-image');this.parentElement.querySelector('.photo-placeholder').style.display='flex';this.remove()"><div class="photo-placeholder" style="display:none"><span class="big">▣</span><span>تصویر هتل</span></div>`
+   : `<div class="photo-placeholder"><span class="big">▣</span><span>تصویر هتل در دسترس نیست</span></div>`;
   const credit=(h.image&&h.source)?`<a class="photo-credit" href="${h.source}" target="_blank" rel="noopener">منبع تصویر</a>`:"";
   const card=document.createElement("article");
   card.className="hotel-card";
   card.innerHTML=`
-   <div class="hotel-photo">${photo}<span class="hotel-tag">${h.kind}</span><span class="capacity-tag">ظرفیت: استعلام شود</span>${credit}</div>
+   <div class="hotel-photo">${photo}<span class="hotel-tag">${h.kind}</span><span class="capacity-tag">ظرفیت: استعلام شود</span>${credit}${h.image?`<button class="photo-view" type="button" data-photo="${h.name}">نمای بزرگ</button>`:""}</div>
    <div class="hotel-body">
     <div class="hotel-title-row"><div><h3>${h.name}</h3><span class="kind">${h.kind} · منوی غذایی ${h.meal}</span></div><span class="hotel-star">${h.type==="apartment"?"آپارتمان":h.type+" ستاره"}</span></div>
     <div class="hotel-meta"><span>⌖ ${h.address}</span><span>◷ ${fmt(h.walk)} دقیقه تا حرم</span><span>🍽 ${h.meal}</span></div>
@@ -657,12 +694,19 @@ function renderHotels(){
      <div class="price-sub">${state.stay===4?"برآورد: نرخ ۲ شب + دو شب اضافه هتل":"نرخ پایه طبق PDF تایپی آبان"}</div>
      <details class="more-prices"><summary>مشاهده نرخ با سایر قطارها</summary><div class="price-list">${extraRows}</div></details>
     </div>
+    <label class="compare-select"><input type="checkbox" data-compare="${h.name}"> افزودن به مقایسه</label>
     <div class="hotel-bottom"><span class="extra-night">هر شب اضافه هتل<b>${toman(h.extra)}</b></span><button class="btn btn-gold" type="button" data-select="${h.name}">انتخاب و استعلام</button></div>
    </div>`;
   grid.appendChild(card);
  });
- grid.querySelectorAll("[data-select]").forEach(btn=>btn.addEventListener("click",()=>{
-  const h=hotels.find(x=>x.name===btn.dataset.select);
+ grid.querySelectorAll("[data-select]").forEach(btn=>btn.addEventListener("click",()=>selectHotel(hotels.find(x=>x.name===btn.dataset.select))));
+ grid.querySelectorAll("[data-compare]").forEach(el=>el.addEventListener("change",()=>chooseCompared(el)));
+ grid.querySelectorAll("[data-photo]").forEach(btn=>btn.addEventListener("click",()=>{const h=hotels.find(x=>x.name===btn.dataset.photo);if(h?.image)showPhotos([{src:h.image,caption:"تصویر معرفی هتل "+h.name,source:h.source}])}));
+ syncComparison();
+ document.getElementById("hotelCount").textContent=fmt(rows.length)+" هتل";
+ document.getElementById("emptyState").style.display=rows.length?"none":"block";
+}
+function selectHotel(h){if(!h)return;
   state.selectedHotel=h.name;
   document.getElementById("formHotel").value=h.name;
   document.getElementById("formTrain").value=state.selectedTrain;
@@ -673,9 +717,7 @@ function renderHotels(){
   document.getElementById("formInfants").value=String(state.infants);
   document.getElementById("formDate").value=document.getElementById("travelDate").value;
   document.getElementById("request").scrollIntoView({behavior:"smooth"});
- }));
- document.getElementById("hotelCount").textContent=fmt(rows.length)+" هتل";
- document.getElementById("emptyState").style.display=rows.length?"none":"block";
+
 }
 ["hotelSearch","classFilter","sortFilter"].forEach(id=>document.getElementById(id).addEventListener("input",renderHotels));
 document.getElementById("searchHotels").addEventListener("click",()=>{
