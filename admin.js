@@ -1,6 +1,7 @@
 'use strict';
 const crypto=require('node:crypto');
 const pricing=require('./pricing');
+const finance=require('./demo-finance');
 const passengerRules=require('./passenger-rules');
 const sessions=new Map();
 let attempts=[];
@@ -42,6 +43,20 @@ module.exports=async function admin(req,res,url,pool,send){
 
     await pool.query("ALTER TABLE demo_bookings ADD COLUMN IF NOT EXISTS trip JSONB");
 
+    await finance.init(pool);
+    if(route==='/api/admin/demo-payment' && req.method==='POST'){
+      let b;try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}
+      if(!b||!finance.validId(b.id)||!['deposit','balance'].includes(b.stage))return reply(400,{error:'invalid_input'});
+      const result=await finance.record(pool,b.id,b.stage);
+      return result?reply(200,{demo:true,...result}):reply(409,{error:'invalid_payment_order'});
+    }
+    if(route==='/api/admin/demo-voucher' && req.method==='GET'){
+      const id=url.searchParams.get('id');if(!finance.validId(id))return reply(400,{error:'invalid_input'});
+      const row=await finance.get(pool,id);if(!row||row.status!=='confirmed')return reply(404,{error:'not_found'});
+      const amounts=finance.summary(row);if(amounts.paid===0)return reply(409,{error:'no_demo_payment'});
+      const r=await pool.query("SELECT stage,amount_toman,created_at FROM demo_payments WHERE booking_id=$1 ORDER BY created_at",[id]);
+      return reply(200,{demo:true,id:row.id,trip:row.trip,...amounts,payments:r.rows});
+    }
     if(route==='/api/admin/passenger-preview'){
       if(req.method==='GET'){
         const t=passengerRules.jalali(new Date());
@@ -82,7 +97,7 @@ module.exports=async function admin(req,res,url,pool,send){
       return reply(201,{id,...q,demo:true});
     }
     if(route==='/api/admin/bookings'&&req.method==='GET'){
-      const r=await pool.query('SELECT id,created_at,total_toman,status,trip FROM demo_bookings ORDER BY created_at DESC LIMIT 100');return reply(200,{demo:true,bookings:r.rows});
+      const r=await pool.query(finance.select+' ORDER BY b.created_at DESC LIMIT 100');return reply(200,{demo:true,bookings:r.rows.map(x=>({...x,finance:finance.summary(x)}))});
     }
     if(route==='/api/admin/demo'&&req.method==='POST'){
       const id=crypto.randomUUID();await pool.query('INSERT INTO demo_bookings(id,total_toman) VALUES($1,$2)',[id,14800000]);return reply(201,{id,demo:true});

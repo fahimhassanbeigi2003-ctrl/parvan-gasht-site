@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --check server.js && node --check admin.js && node --check pricing.js && node pricing.test.js && node --check passenger-rules.js && node passenger-rules.test.js"
+    "test": "node --check server.js && node --check admin.js && node --check pricing.js && node pricing.test.js && node --check passenger-rules.js && node passenger-rules.test.js && node --check demo-finance.js && node demo-finance.test.js"
   },
   "dependencies": {
     "pg": "8.16.3"

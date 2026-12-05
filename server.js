@@ -25,7 +25,7 @@ const server = http.createServer(async (req,res) => {
     }
     const pathname = decodeURIComponent(url.pathname);
     const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
-    const isPage = ['index.html','booking.html','admin.html','demo-booking.html','passenger-preview.html'].includes(rel);
+    const isPage = ['index.html','booking.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html'].includes(rel);
     const isImage = /^images\/[a-zA-Z0-9_./-]+$/.test(rel) && !rel.split('/').some(s=>s==='..'||s==='.') && mime[path.extname(rel).toLowerCase()] && path.extname(rel).toLowerCase()!=='.html';
     if (!isPage && !isImage) return send(res,404,{error:'not_found'});
     const file = await fs.realpath(path.join(root,rel));
@@ -33,7 +33,7 @@ const server = http.createServer(async (req,res) => {
     if (!file.startsWith(permitted+path.sep)) return send(res,404,{error:'not_found'});
     const stat = await fs.stat(file);
     if (!stat.isFile()) return send(res,404,{error:'not_found'});
-    if (['admin.html','demo-booking.html','passenger-preview.html'].includes(rel)) res.setHeader('Cache-Control','no-store');
+    if (['admin.html','demo-booking.html','passenger-preview.html','voucher.html'].includes(rel)) res.setHeader('Cache-Control','no-store');
     res.writeHead(200,{'Content-Type':mime[path.extname(file).toLowerCase()],'Content-Length':stat.size});
     if (req.method==='HEAD') return res.end();
     const stream=createReadStream(file); stream.on('error',()=>res.destroy()); stream.pipe(res);
