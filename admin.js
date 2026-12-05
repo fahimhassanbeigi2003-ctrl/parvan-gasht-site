@@ -39,6 +39,7 @@ module.exports=async function admin(req,res,url,pool,send){
   try{
     await pool.query("CREATE TABLE IF NOT EXISTS demo_bookings (id UUID PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), total_toman BIGINT NOT NULL CHECK(total_toman>0), status TEXT NOT NULL DEFAULT 'pending_review' CHECK(status IN ('pending_review','confirmed')))");
 
+    await pool.query("ALTER TABLE demo_bookings ADD COLUMN IF NOT EXISTS trip JSONB");
     if(route==='/api/admin/rates' || route==='/api/admin/quote' || route==='/api/admin/demo-from-quote'){
       await pricing.init(pool);
       if(route==='/api/admin/rates' && req.method==='GET') return reply(200,{trains:pricing.catalog.trains,hotels:await pricing.list(pool)});
@@ -53,12 +54,21 @@ module.exports=async function admin(req,res,url,pool,send){
       const q=pricing.quote(row,b.train,b.nights,b.count);
       if(!q)return reply(400,{error:'invalid_input'});
       if(route==='/api/admin/quote')return reply(200,{...q,demo:true});
-      const id=crypto.randomUUID();
-      await pool.query("INSERT INTO demo_bookings(id,total_toman) VALUES($1,$2)",[id,q.total]);
+      const fromForm=b.source==='demo_form';
+      if(fromForm && (typeof b.requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(b.requestId)))return reply(400,{error:'invalid_input'});
+      const id=fromForm?b.requestId:crypto.randomUUID();
+      const trip={hotel:row.name,train:pricing.catalog.trains[b.train],nights:b.nights,count:b.count,unit:q.unit,originalTotal:q.total,source:fromForm?'demo_form':'admin'};
+      const saved=await pool.query("INSERT INTO demo_bookings(id,total_toman,trip) VALUES($1,$2,$3::jsonb) ON CONFLICT(id) DO NOTHING RETURNING id",[id,q.total,JSON.stringify(trip)]);
+      if(!saved.rowCount){
+        const old=(await pool.query("SELECT trip FROM demo_bookings WHERE id=$1",[id])).rows[0]?.trip;
+        if(!old||old.source!=='demo_form'||old.hotel!==trip.hotel||old.train!==trip.train||old.nights!==trip.nights||old.count!==trip.count)return reply(409,{error:'duplicate_request'});
+        const total=old.originalTotal,deposit=Math.ceil(total*3/10);
+        return reply(200,{id,unit:old.unit,total,deposit,remainder:total-deposit,demo:true});
+      }
       return reply(201,{id,...q,demo:true});
     }
     if(route==='/api/admin/bookings'&&req.method==='GET'){
-      const r=await pool.query('SELECT id,created_at,total_toman,status FROM demo_bookings ORDER BY created_at DESC LIMIT 100');return reply(200,{demo:true,bookings:r.rows});
+      const r=await pool.query('SELECT id,created_at,total_toman,status,trip FROM demo_bookings ORDER BY created_at DESC LIMIT 100');return reply(200,{demo:true,bookings:r.rows});
     }
     if(route==='/api/admin/demo'&&req.method==='POST'){
       const id=crypto.randomUUID();await pool.query('INSERT INTO demo_bookings(id,total_toman) VALUES($1,$2)',[id,14800000]);return reply(201,{id,demo:true});
