@@ -1,5 +1,6 @@
 'use strict';
 const crypto=require('node:crypto');
+const pricing=require('./pricing');
 const sessions=new Map();
 let attempts=[];
 const digest=s=>crypto.createHash('sha256').update(s).digest();
@@ -37,6 +38,25 @@ module.exports=async function admin(req,res,url,pool,send){
   }
   try{
     await pool.query("CREATE TABLE IF NOT EXISTS demo_bookings (id UUID PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), total_toman BIGINT NOT NULL CHECK(total_toman>0), status TEXT NOT NULL DEFAULT 'pending_review' CHECK(status IN ('pending_review','confirmed')))");
+
+    if(route==='/api/admin/rates' || route==='/api/admin/quote' || route==='/api/admin/demo-from-quote'){
+      await pricing.init(pool);
+      if(route==='/api/admin/rates' && req.method==='GET') return reply(200,{trains:pricing.catalog.trains,hotels:await pricing.list(pool)});
+      if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
+      let b;try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}
+      if(route==='/api/admin/rates'){
+        if(!pricing.validateRow(b))return reply(400,{error:'invalid_input'});
+        await pool.query("UPDATE demo_hotel_rates SET extra_toman=$2,rates=$3::jsonb,updated_at=now() WHERE id=$1",[b.id,b.extra,JSON.stringify(b.rates)]);
+        return reply(200,{ok:true});
+      }
+      const row=(await pricing.list(pool)).find(h=>h.id===b.hotel);
+      const q=pricing.quote(row,b.train,b.nights,b.count);
+      if(!q)return reply(400,{error:'invalid_input'});
+      if(route==='/api/admin/quote')return reply(200,{...q,demo:true});
+      const id=crypto.randomUUID();
+      await pool.query("INSERT INTO demo_bookings(id,total_toman) VALUES($1,$2)",[id,q.total]);
+      return reply(201,{id,...q,demo:true});
+    }
     if(route==='/api/admin/bookings'&&req.method==='GET'){
       const r=await pool.query('SELECT id,created_at,total_toman,status FROM demo_bookings ORDER BY created_at DESC LIMIT 100');return reply(200,{demo:true,bookings:r.rows});
     }
