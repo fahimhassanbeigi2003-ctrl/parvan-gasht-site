@@ -1,0 +1,53 @@
+'use strict';
+const crypto=require('node:crypto');
+const sessions=new Map();
+let attempts=[];
+const digest=s=>crypto.createHash('sha256').update(s).digest();
+const cookieName='__Host-pgadmin';
+const maxAmount=10000000000;
+function authorized(req){
+  const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);
+  return !!token && (sessions.get(token)||0)>Date.now();
+}
+async function body(req){
+  let s='';for await(const chunk of req){s+=chunk;if(Buffer.byteLength(s)>4096)throw Error('body');}return JSON.parse(s||'{}');
+}
+module.exports=async function admin(req,res,url,pool,send){
+  const route=url.pathname;
+  if(!route.startsWith('/api/admin/'))return false;
+  const reply=(status,data)=>{send(res,status,data);return true;};
+  if(!pool || !process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length<16)return reply(503,{error:'admin_not_configured'});
+  if(req.method==='POST' && (req.headers.origin!=='https://parvan-gasht.liara.run' || req.headers['content-type']!=='application/json'))return reply(403,{error:'forbidden'});
+  if(route==='/api/admin/login' && req.method==='POST'){
+    const now=Date.now();attempts=attempts.filter(t=>now-t<300000);
+    if(attempts.length>=12)return reply(429,{error:'too_many_attempts'});
+    attempts.push(now);
+    let b;try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}
+    if(typeof b.password!=='string'||!crypto.timingSafeEqual(digest(b.password),digest(process.env.ADMIN_PASSWORD)))return reply(401,{error:'invalid_password'});
+    for(const [k,v] of sessions){if(v<=now)sessions.delete(k);}
+    if(sessions.size>=100)sessions.delete(sessions.keys().next().value);
+    const token=crypto.randomBytes(32).toString('hex');sessions.set(token,now+3600000);
+    res.setHeader('Set-Cookie',cookieName+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=3600');
+    return reply(200,{ok:true});
+  }
+  if(!authorized(req))return reply(401,{error:'login_required'});
+  if(route==='/api/admin/logout'&&req.method==='POST'){
+    const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);sessions.delete(token);
+    res.setHeader('Set-Cookie',cookieName+'=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0');return reply(200,{ok:true});
+  }
+  try{
+    await pool.query("CREATE TABLE IF NOT EXISTS demo_bookings (id UUID PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), total_toman BIGINT NOT NULL CHECK(total_toman>0), status TEXT NOT NULL DEFAULT 'pending_review' CHECK(status IN ('pending_review','confirmed')))");
+    if(route==='/api/admin/bookings'&&req.method==='GET'){
+      const r=await pool.query('SELECT id,created_at,total_toman,status FROM demo_bookings ORDER BY created_at DESC LIMIT 100');return reply(200,{demo:true,bookings:r.rows});
+    }
+    if(route==='/api/admin/demo'&&req.method==='POST'){
+      const id=crypto.randomUUID();await pool.query('INSERT INTO demo_bookings(id,total_toman) VALUES($1,$2)',[id,14800000]);return reply(201,{id,demo:true});
+    }
+    if(route==='/api/admin/confirm'&&req.method==='POST'){
+      let b;try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}
+      if(typeof b.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(b.id)||!Number.isSafeInteger(b.total)||b.total<1||b.total>maxAmount)return reply(400,{error:'invalid_input'});
+      const r=await pool.query("UPDATE demo_bookings SET total_toman=$1,status='confirmed' WHERE id=$2 AND status='pending_review' RETURNING id",[b.total,b.id]);return reply(r.rowCount?200:409,{ok:!!r.rowCount});
+    }
+    return reply(404,{error:'not_found'});
+  }catch{return reply(503,{error:'database_not_ready'});}
+};

@@ -7,15 +7,17 @@ const { Pool } = require('pg');
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, max: 4, connectionTimeoutMillis: 3000, query_timeout: 3000, idleTimeoutMillis: 10000 }) : null;
 if (pool) pool.on('error', () => console.error('Database pool error'));
 const root = __dirname;
+const admin = require('./admin');
 const mime = { '.html':'text/html; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.gif':'image/gif', '.avif':'image/avif', '.ico':'image/x-icon' };
 const send = (res, status, body) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(body)); };
 const server = http.createServer(async (req,res) => {
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Frame-Options','DENY');
-  if (req.method !== 'GET' && req.method !== 'HEAD') return send(res,405,{error:'method_not_allowed'});
   try {
     const url = new URL(req.url,'http://localhost');
+    if (await admin(req,res,url,pool,send)) return;
+    if (req.method !== 'GET' && req.method !== 'HEAD') return send(res,405,{error:'method_not_allowed'});
     if (url.pathname === '/api/health') {
       if (!pool) return send(res,503,{status:'not_ready'});
       try { await pool.query('SELECT 1'); return send(res,200,{status:'ok',database:'connected'}); }
@@ -23,7 +25,7 @@ const server = http.createServer(async (req,res) => {
     }
     const pathname = decodeURIComponent(url.pathname);
     const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
-    const isPage = ['index.html','booking.html'].includes(rel);
+    const isPage = ['index.html','booking.html','admin.html'].includes(rel);
     const isImage = /^images\/[a-zA-Z0-9_./-]+$/.test(rel) && !rel.split('/').some(s=>s==='..'||s==='.') && mime[path.extname(rel).toLowerCase()] && path.extname(rel).toLowerCase()!=='.html';
     if (!isPage && !isImage) return send(res,404,{error:'not_found'});
     const file = await fs.realpath(path.join(root,rel));
