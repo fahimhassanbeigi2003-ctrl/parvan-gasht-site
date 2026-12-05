@@ -2,6 +2,7 @@
 const crypto=require('node:crypto');
 const pricing=require('./pricing');
 const finance=require('./demo-finance');
+const contracts=require('./demo-contract');
 const passengerRules=require('./passenger-rules');
 const sessions=new Map();
 let attempts=[];
@@ -44,6 +45,22 @@ module.exports=async function admin(req,res,url,pool,send){
     await pool.query("ALTER TABLE demo_bookings ADD COLUMN IF NOT EXISTS trip JSONB");
 
     await finance.init(pool);
+    if(route==='/api/admin/demo-contract'){
+      if(!['GET','POST'].includes(req.method))return reply(405,{error:'method_not_allowed'});
+      let b={};if(req.method==='POST'){try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}}
+      const id=req.method==='GET'?url.searchParams.get('id'):b?.id;
+      if(!finance.validId(id))return reply(400,{error:'invalid_input'});
+      const row=await finance.get(pool,id);
+      if(!row||row.status!=='confirmed'||!row.trip)return reply(404,{error:'not_found'});
+      await contracts.init(pool);
+      const snapshot=contracts.snapshot(row),hash=contracts.hash(snapshot);
+      if(req.method==='POST'){
+        if(b.accepted!==true||b.version!==contracts.VERSION||b.hash!==hash)return reply(409,{error:'contract_changed'});
+        const acceptance=await contracts.accept(pool,row,b.hash);
+        return acceptance?reply(200,{demo:true,acceptance}):reply(409,{error:'contract_changed'});
+      }
+      return reply(200,{demo:true,snapshot,hash,acceptance:await contracts.find(pool,id)});
+    }
     if(route==='/api/admin/demo-payment' && req.method==='POST'){
       let b;try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}
       if(!b||!finance.validId(b.id)||!['deposit','balance'].includes(b.stage))return reply(400,{error:'invalid_input'});
