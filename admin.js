@@ -45,6 +45,16 @@ module.exports=async function admin(req,res,url,pool,send){
     await pool.query("ALTER TABLE demo_bookings ADD COLUMN IF NOT EXISTS trip JSONB");
 
     await finance.init(pool);
+    if(route==='/api/admin/customer-preview' && req.method==='GET'){
+      const id=url.searchParams.get('id');if(!finance.validId(id))return reply(400,{error:'invalid_input'});
+      const row=await finance.get(pool,id);if(!row)return reply(404,{error:'not_found'});
+      const confirmed=row.status==='confirmed',trip=row.trip?{hotel:row.trip.hotel,train:row.trip.train,nights:row.trip.nights,count:row.trip.count}:null;
+      let acceptance=null;
+      if(confirmed&&trip){await contracts.init(pool);const candidate=await contracts.find(pool,id);if(candidate?.snapshot_hash===contracts.hash(contracts.snapshot(row)))acceptance={version:candidate.version,accepted_at:candidate.accepted_at};}
+      const f=finance.summary(row);
+      const payments=confirmed?(await pool.query("SELECT stage,amount_toman,created_at FROM demo_payments WHERE booking_id=$1 ORDER BY created_at",[id])).rows:[];
+      return reply(200,{demo:true,id:row.id,createdAt:row.created_at,confirmed,trip,finance:confirmed?f:null,estimate:confirmed?null:f.total,contractAvailable:confirmed&&!!trip,acceptance,payments,receiptAvailable:confirmed&&f.paid>0});
+    }
     if(route==='/api/admin/demo-contract'){
       if(!['GET','POST'].includes(req.method))return reply(405,{error:'method_not_allowed'});
       let b={};if(req.method==='POST'){try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}}
