@@ -96,6 +96,10 @@ module.exports=async function admin(req,res,url,pool,send){
       }
       return reply(201,{id,...q,demo:true});
     }
+    if(route==='/api/admin/demo-report'&&req.method==='GET'){
+      const r=await pool.query("WITH paid AS (SELECT booking_id,SUM(amount_toman) AS amount FROM demo_payments GROUP BY booking_id), b AS (SELECT d.status,d.total_toman,COALESCE(p.amount,0) AS paid FROM demo_bookings d LEFT JOIN paid p ON p.booking_id=d.id) SELECT COUNT(*) AS count,COUNT(*) FILTER(WHERE status='pending_review') AS pending,COUNT(*) FILTER(WHERE status='confirmed') AS confirmed,COUNT(*) FILTER(WHERE status='confirmed' AND paid=0) AS unpaid,COUNT(*) FILTER(WHERE status='confirmed' AND paid>0 AND paid<total_toman) AS deposit_paid,COUNT(*) FILTER(WHERE status='confirmed' AND paid=total_toman) AS settled,COALESCE(SUM(total_toman) FILTER(WHERE status='confirmed'),0) AS confirmed_total,COALESCE(SUM(paid) FILTER(WHERE status='confirmed'),0) AS paid_total,COALESCE(SUM(total_toman-paid) FILTER(WHERE status='confirmed'),0) AS outstanding FROM b");
+      return reply(200,{demo:true,report:r.rows[0]});
+    }
     if(route==='/api/admin/bookings'&&req.method==='GET'){
       const r=await pool.query(finance.select+' ORDER BY b.created_at DESC LIMIT 100');return reply(200,{demo:true,bookings:r.rows.map(x=>({...x,finance:finance.summary(x)}))});
     }
