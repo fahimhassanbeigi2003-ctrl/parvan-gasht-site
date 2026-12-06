@@ -176,7 +176,7 @@ function drawLiveRows(){
   const card=document.createElement('article'),title=document.createElement('strong'),ref=document.createElement('small'),status=document.createElement('p'),details=document.createElement('p'),date=document.createElement('small');
   title.textContent='استعلام '+item.trip.hotel;ref.textContent=item.id;ref.dir='ltr';ref.style.cssText='display:block;overflow-wrap:anywhere';
   status.className='status';status.textContent=liveLabels[item.status]||'نامشخص';
-  const t=item.trip;details.textContent=[liveTrain[t.train],fmt(t.nights)+' شب',t.date||'تاریخ اعلام نشده','بزرگسال '+fmt(t.adult),'۲ تا ۴ سال '+fmt(t.young),'۵ تا ۱۱ سال '+fmt(t.child),'نوزاد '+fmt(t.infant)].join(' | ');
+  const t=item.trip;details.textContent=[liveTrain[t.train],fmt(t.nights)+' شب',t.roomBeds?fmt(t.roomBeds)+' تخته':'نوع اتاق ثبت نشده',t.rooms?fmt(t.rooms)+' اتاق':'تعداد اتاق ثبت نشده',t.date||'تاریخ اعلام نشده','بزرگسال '+fmt(t.adult),'۲ تا ۴ سال '+fmt(t.young),'۵ تا ۱۱ سال '+fmt(t.child),'نوزاد '+fmt(t.infant)].join(' | ');
   date.textContent='ثبت: '+new Date(item.created_at).toLocaleString('fa-IR',{timeZone:'Asia/Tehran'});
   card.append(title,ref,status,details,date);
   if(item.history?.length){const history=document.createElement('details'),summary=document.createElement('summary');summary.textContent='تاریخچه بررسی';history.append(summary);for(const h of item.history){const p=document.createElement('p');p.textContent=(liveLabels[h.from]||'—')+' ← '+(liveLabels[h.to]||'—')+' | '+new Date(h.at).toLocaleString('fa-IR',{timeZone:'Asia/Tehran'});history.append(p)}card.append(history);}

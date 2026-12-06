@@ -412,7 +412,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
   <div class="hero-copy">
    <span class="eyebrow"><span class="pv-spark" aria-hidden="true">✧</span> همراه سفرهای زیارتی و گردشگری شما</span>
    <h1>سفر مشهد را<br><span>با خیال آسوده</span> برنامه‌ریزی کنید</h1>
-   <p>هتل و قطار را کنار هم مقایسه کنید، مدت اقامت ۲ یا ۴ شب را انتخاب کنید و درخواستتان را برای بررسی ظرفیت و اعلام نرخ نهایی به کارشناسان پروان گشت بفرستید.</p>
+   <p>هتل و قطار را کنار هم مقایسه کنید، مدت اقامت ۲ تا ۸ شب را انتخاب کنید و درخواستتان را برای بررسی ظرفیت و اعلام نرخ نهایی به کارشناسان پروان گشت بفرستید.</p>
    <div class="hero-actions"><a class="btn btn-gold" href="#booking">جستجوی تور مشهد ←</a><a class="btn btn-outline" href="#destinations">مشاهده همه تورها</a></div>
    <div class="hero-points"><span>مبدأ سفر: قزوین</span><span>قیمت‌ها به تومان</span><span>پاسخ‌گویی مستقیم آژانس</span></div>
   </div>
@@ -421,7 +421,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
    <h2>انتخاب هوشمندانه برای سفر خانوادگی</h2>
    <div class="hero-mini"><span class="mini-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 10h14M9 3v7m6-7v7M8 18l-3 3m11-3 3 3"/><circle cx="9" cy="14" r=".7"/><circle cx="15" cy="14" r=".7"/></svg></span><div><b>۴ گزینه قطار</b><small>رجا، غدیر، ۶ تخته، زندگی / فدک</small></div></div>
    <div class="hero-mini"><span class="mini-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 19V5m0 9h18v7m-18-3h18M7 10h3a2 2 0 0 1 2 2v2M12 9h6a3 3 0 0 1 3 3v2"/></svg></span><div><b>۱۱ هتل و هتل‌آپارتمان</b><small>از گزینه‌های اقتصادی تا چهارستاره</small></div></div>
-   <div class="hero-mini"><span class="mini-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11z"/></svg></span><div><b>اقامت ۲ یا ۴ شب</b><small>محاسبه بر اساس نرخ‌نامه تأییدشده آژانس</small></div></div>
+   <div class="hero-mini"><span class="mini-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11z"/></svg></span><div><b>اقامت ۲ تا ۸ شب</b><small>محاسبه بر اساس نرخ‌نامه تأییدشده آژانس</small></div></div>
    <div class="side-foot">وضعیت خالی بودن اتاق‌ها پس از استعلام واقعی از هتل تأیید می‌شود.</div>
   </aside>
  </div>
@@ -436,9 +436,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
    </div>
    <div class="search-grid">
     <div class="field"><label for="travelDate">تاریخ رفت پیشنهادی</label><input id="travelDate" type="text" placeholder="مثلاً ۱۴۰۵/۰۹/۲۰" autocomplete="off"></div>
-    <div class="field stay-field"><label>مدت اقامت</label><div class="stay-toggle"><button type="button" class="active" data-stay="2">۲ شب اقامت</button><button type="button" data-stay="4">۴ شب اقامت</button></div></div>
+    <div class="field stay-field"><label>مدت اقامت</label><div class="stay-toggle" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px"><button type="button" class="active" data-stay="2">۲ شب</button><button type="button" data-stay="3">۳ شب</button><button type="button" data-stay="4">۴ شب</button><button type="button" data-stay="5">۵ شب</button><button type="button" data-stay="6">۶ شب</button><button type="button" data-stay="7">۷ شب</button><button type="button" data-stay="8">۸ شب</button></div></div>
     <div class="field"><label for="trainFilter">نوع قطار</label><select id="trainFilter"><option value="raja">قطار رجا</option><option value="ghadir">قطار غدیر</option><option value="six">قطار ۶ تخته</option><option value="fadaak">قطار زندگی / فدک</option></select></div>
-    <div class="field"><label for="roomCount">تعداد اتاق</label><select id="roomCount"><option>۱ اتاق</option><option>۲ اتاق</option><option>۳ اتاق</option><option>۴ اتاق</option><option>۵ اتاق یا بیشتر</option></select></div>
+    <div class="field"><label for="roomCount">تعداد اتاق</label><select id="roomCount"><option value="1">۱ اتاق</option><option value="2">۲ اتاق</option><option value="3">۳ اتاق</option><option value="4">۴ اتاق</option><option value="5">۵ اتاق</option><option value="6">۶ اتاق</option><option value="7">۷ اتاق</option><option value="8">۸ اتاق</option><option value="9">۹ اتاق</option><option value="10">۱۰ اتاق</option><option value="11">۱۱ اتاق</option></select></div><div class="field"><label for="roomBeds">نوع اتاق پیشنهادی</label><select id="roomBeds"><option value="2">۲ تخته</option><option value="3">۳ تخته</option><option value="4">۴ تخته</option><option value="5">۵ تخته</option><option value="6">۶ تخته</option><option value="7">۷ تخته</option></select></div>
     <div class="counter-grid">
      <div class="counter"><span>بزرگسال</span><div class="counter-controls"><button type="button" data-counter="adults" data-delta="-1" aria-label="کم کردن بزرگسال">−</button><output id="adultsValue">۲</output><button type="button" data-counter="adults" data-delta="1" aria-label="افزایش بزرگسال">+</button></div></div>
      <div class="counter"><span>کودک</span><div class="counter-controls"><button type="button" data-counter="children" data-delta="-1" aria-label="کم کردن کودک">−</button><output id="childrenValue">۰</output><button type="button" data-counter="children" data-delta="1" aria-label="افزایش کودک">+</button></div></div>
@@ -506,7 +506,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
  <div class="container">
   <div class="section-head"><div class="left"><span class="kicker">رزرو شفاف و مطمئن</span><h2>فرآیند ثبت درخواست چگونه است؟</h2><p>هیچ پرداختی در این صفحه انجام نمی‌شود؛ ابتدا ظرفیت و مبلغ نهایی با شما هماهنگ خواهد شد.</p></div></div>
   <div class="steps">
-   <article class="step-card"><span class="step-num">۱</span><div><h3>انتخاب تاریخ، قطار و هتل</h3><p>اقامت ۲ یا ۴ شب و ترکیب مسافران را مشخص کنید.</p></div></article>
+   <article class="step-card"><span class="step-num">۱</span><div><h3>انتخاب تاریخ، قطار و هتل</h3><p>اقامت ۲ تا ۸ شب و ترکیب مسافران را مشخص کنید.</p></div></article>
    <article class="step-card"><span class="step-num">۲</span><div><h3>ثبت درخواست و اطلاعات تماس</h3><p>درخواست شما با جزئیات کامل برای کارشناسان آماده می‌شود.</p></div></article>
    <article class="step-card"><span class="step-num">۳</span><div><h3>استعلام ظرفیت و تأیید نهایی</h3><p>پس از بررسی هتل و قطار، مبلغ و شرایط نهایی اعلام می‌شود.</p></div></article>
   </div>
@@ -541,14 +541,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
     <div class="field"><label for="formDate">تاریخ رفت</label><input id="formDate" name="date" type="text" placeholder="مثلاً ۱۴۰۵/۰۹/۲۰"></div>
     <div class="field"><label for="formHotel">هتل انتخابی</label><select id="formHotel" name="hotel"><option value="">هنوز انتخاب نکرده‌ام</option></select></div>
     <div class="field"><label for="formTrain">نوع قطار</label><select id="formTrain" name="train"><option value="raja">قطار رجا</option><option value="ghadir">قطار غدیر</option><option value="six">قطار ۶ تخته</option><option value="fadaak">قطار زندگی / فدک</option></select></div>
-    <div class="field"><label for="formStay">مدت اقامت</label><select id="formStay" name="stay"><option value="2">۲ شب</option><option value="4">۴ شب</option></select></div>
-    <div class="field"><label for="formRooms">تعداد اتاق</label><select id="formRooms" name="rooms"><option>۱ اتاق</option><option>۲ اتاق</option><option>۳ اتاق</option><option>۴ اتاق</option><option>۵ اتاق یا بیشتر</option></select></div>
+    <div class="field"><label for="formStay">مدت اقامت</label><select id="formStay" name="stay"><option value="2">۲ شب</option><option value="3">۳ شب</option><option value="4">۴ شب</option><option value="5">۵ شب</option><option value="6">۶ شب</option><option value="7">۷ شب</option><option value="8">۸ شب</option></select></div>
+    <div class="field"><label for="formRooms">تعداد اتاق</label><select id="formRooms" name="rooms"><option value="1">۱ اتاق</option><option value="2">۲ اتاق</option><option value="3">۳ اتاق</option><option value="4">۴ اتاق</option><option value="5">۵ اتاق</option><option value="6">۶ اتاق</option><option value="7">۷ اتاق</option><option value="8">۸ اتاق</option><option value="9">۹ اتاق</option><option value="10">۱۰ اتاق</option><option value="11">۱۱ اتاق</option></select></div>
     <div class="field"><label for="formAdults">تعداد بزرگسال</label><select id="formAdults" name="adults"><option value="1">۱</option><option value="2" selected>۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option><option value="7">۷</option><option value="8">۸</option><option value="9">۹</option></select></div>
     <div class="field"><label for="formChildren">تعداد کودک</label><select id="formChildren" name="children"><option value="0" selected>۰</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option><option value="7">۷</option><option value="8">۸</option><option value="9">۹</option></select></div>
     <div class="field"><label for="formInfants">تعداد خردسال / نوزاد</label><select id="formInfants" name="infants"><option value="0" selected>۰</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option><option value="7">۷</option><option value="8">۸</option><option value="9">۹</option></select></div>
     <div class="field"><label for="formChildAges">سن کودکان</label><input id="formChildAges" name="childAges" placeholder="مثلاً ۵ و ۹ سال"></div>
     <div class="field"><label for="formInfantAges">سن خردسالان</label><input id="formInfantAges" name="infantAges" placeholder="مثلاً ۸ ماه"></div>
-    <div class="field full"><label for="roomPreference">ترجیح اتاق</label><select id="roomPreference" name="roomPreference"><option>نیازمند استعلام</option><option>دو تخته</option><option>سه تخته</option><option>خانوادگی</option><option>تک‌نفره (استعلام ویژه)</option></select></div>
+    <div class="field full"><label for="roomPreference">ترجیح اتاق</label><select id="roomPreference" name="roomPreference"><option value="2">۲ تخته</option><option value="3">۳ تخته</option><option value="4">۴ تخته</option><option value="5">۵ تخته</option><option value="6">۶ تخته</option><option value="7">۷ تخته</option></select><small>ظرفیت و نرخ نوع اتاق پس از استعلام تأیید می‌شود.</small></div>
     <label class="check-row full"><input type="checkbox" id="alternativeHotel" name="alternativeHotel"><span>اگر هتل انتخابی ظرفیت نداشت، هتل جایگزین با شرایط و بودجه مشابه پیشنهاد شود.</span></label>
    </div>
    <div class="form-actions"><a class="btn btn-dark" id="continueBooking" href="/booking.html">ادامه انتخاب در فرم رزرو ←</a><button class="btn btn-gold" type="submit">آماده‌سازی درخواست برای بله ←</button><a class="btn btn-light" href="tel:09128827008">تماس مستقیم</a></div>
@@ -618,7 +618,7 @@ const trains = [
 const state = {stay:2, adults:2, children:0, infants:0, selectedHotel:"", selectedTrain:"raja"};
 function refreshBookingLink(){
  const count=state.adults+state.children+state.infants;
- const href=ParvanFlow.bookingHref({hotel:state.selectedHotel,train:state.selectedTrain,nights:state.stay,count},hotels.map(h=>h.name));
+ const href=ParvanFlow.bookingHref({hotel:state.selectedHotel,train:state.selectedTrain,nights:state.stay,count,roomBeds:Number(document.getElementById('formRooms')?.value?document.getElementById('roomPreference').value:document.getElementById('roomBeds').value),rooms:Number(document.getElementById('formRooms').value),date:ParvanInquiry.date(document.getElementById('formDate').value)||''},hotels.map(h=>h.name));
  const dock=document.querySelector('.dock-book');if(dock)dock.href=href;
  const next=document.getElementById('continueBooking');if(next)next.href=href;
 }
@@ -718,7 +718,7 @@ function renderHotels(){
     ${h.features?`<p class="hotel-features">${safeHtml(h.features)}</p>`:""}<div class="price-box">
      <div class="price-head"><span>نرخ ${fmt(state.stay)} شب · ${trainLabel}</span><b>به تومان</b></div>
      <div class="price-main"><strong>${p===null?"استعلام قیمت":fmt(p)}</strong><small>${p===null?"":"تومان"}</small></div>
-     <div class="price-sub">${!liveRates?"در انتظار انتشار نرخ‌نامه تأییدشده":state.stay===4?"برآورد: نرخ ۲ شب + دو شب اضافه هتل":"نرخ پایه منتشرشده توسط آژانس"}</div>
+     <div class="price-sub">${!liveRates?"در انتظار انتشار نرخ‌نامه تأییدشده":state.stay>2?"برآورد: نرخ پایه + "+fmt(state.stay-2)+" شب اضافه هتل":"نرخ پایه منتشرشده توسط آژانس"}</div>
      <details class="more-prices"><summary>مشاهده نرخ با سایر قطارها</summary><div class="price-list">${extraRows}</div></details>
     </div>
     <label class="compare-select"><input type="checkbox" data-compare="${h.name}"> افزودن به مقایسه</label>
@@ -739,6 +739,7 @@ function selectHotel(h){if(!h)return;
   document.getElementById("formTrain").value=state.selectedTrain;
   document.getElementById("formStay").value=String(state.stay);
   document.getElementById("formRooms").value=document.getElementById("roomCount").value;
+ document.getElementById("roomPreference").value=document.getElementById("roomBeds").value;
   document.getElementById("formAdults").value=String(state.adults);
   document.getElementById("formChildren").value=String(state.children);
   document.getElementById("formInfants").value=String(state.infants);
@@ -753,6 +754,7 @@ document.getElementById("searchHotels").addEventListener("click",()=>{
  document.getElementById("formStay").value=String(state.stay);
  document.getElementById("formTrain").value=state.selectedTrain;
  document.getElementById("formRooms").value=document.getElementById("roomCount").value;
+ document.getElementById("roomPreference").value=document.getElementById("roomBeds").value;
  document.getElementById("formAdults").value=String(state.adults);
  document.getElementById("formChildren").value=String(state.children);
  document.getElementById("formInfants").value=String(state.infants);
@@ -764,6 +766,10 @@ hotels.forEach(h=>{const opt=document.createElement("option");opt.value=h.name;o
 ['formHotel','formTrain','formStay','formAdults','formChildren','formInfants'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{
  state.selectedHotel=document.getElementById('formHotel').value;state.selectedTrain=document.getElementById('formTrain').value;state.stay=Number(document.getElementById('formStay').value);for(const [k,id] of [['adults','formAdults'],['children','formChildren'],['infants','formInfants']]){state[k]=Number(document.getElementById(id).value);document.getElementById(k+'Value').textContent=fmt(state[k]);}updateAges();refreshBookingLink();
 }));
+for(const id of ['travelDate','formDate'])ParvanInquiry.bindDate(document.getElementById(id));
+for(const [a,b] of [['roomCount','formRooms'],['roomBeds','roomPreference'],['travelDate','formDate']]){
+ const x=document.getElementById(a),y=document.getElementById(b);x.addEventListener('input',()=>{y.value=x.value;refreshBookingLink()});y.addEventListener('input',()=>{x.value=y.value;refreshBookingLink()});
+}
 document.getElementById("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const f=new FormData(e.currentTarget);
@@ -787,13 +793,13 @@ document.getElementById("bookingForm").addEventListener("submit",async e=>{
   "مدت اقامت: "+nights+" شب",
   "قطار: "+trainName,
   "هتل: "+(f.get("hotel")||"انتخاب نشده"),
-  "اتاق: "+f.get("rooms"),
+  "تعداد اتاق: "+f.get("rooms"),
   "بزرگسال: "+adults,
   "کودک: "+children+" | سن: "+(childAges||"اعلام نشده"),
   "خردسال/نوزاد: "+infants+" | سن: "+(infantAges||"اعلام نشده"),
   "نرخ درج‌شده برای این هتل و قطار: "+(price?toman(price):"نیازمند انتخاب هتل"),
   "درخواست هتل جایگزین در صورت تکمیل ظرفیت: "+(document.getElementById("alternativeHotel").checked?"بله":"خیر"),
-  "ترجیح اتاق: "+(["نیازمند استعلام","دو تخته","سه تخته","خانوادگی","تک‌نفره (استعلام ویژه)"].includes(f.get("roomPreference"))?f.get("roomPreference"):"نیازمند استعلام"),
+  "نوع اتاق پیشنهادی: "+f.get("roomPreference")+" تخته (نیازمند استعلام ظرفیت و نرخ)",
   "",
   "لطفاً ظرفیت و مبلغ نهایی را بررسی و اعلام کنید. این پیام درخواست است و به‌معنای رزرو قطعی نیست."
  ].join("\n");

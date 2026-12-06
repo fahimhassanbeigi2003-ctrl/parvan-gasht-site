@@ -1,11 +1,1 @@
-'use strict';
-const assert=require('node:assert/strict');
-const f=require('./assets/booking-flow');
-const hotels=['مرتضوی','کیانا'];
-const chosen={hotel:'کیانا',train:'ghadir',nights:4,count:3};
-assert.deepEqual(f.fromSearch(f.bookingHref(chosen,hotels).split('?')[1],hotels),{...chosen,manual:false});
-assert.deepEqual(f.fromSearch('?hotel=bad&train=no&nights=5&count=-1',hotels),{hotel:'',train:'raja',nights:2,count:1,manual:false});
-assert.equal(f.normalizeTrip({...chosen,count:12},hotels).manual,true);
-assert.equal(f.normalizeTrip({...chosen,count:11},hotels).manual,false);
-assert.equal(f.fromSearch('?hotel=%FF&count=27',hotels).manual,true);
-console.log('Booking transfer checks passed');
+'use strict';const a=require('node:assert/strict'),f=require('./assets/booking-flow');const hotels=['مرتضوی','کیانا'];for(let nights=2;nights<=8;nights++)for(let roomBeds=2;roomBeds<=7;roomBeds++){const x={hotel:'کیانا',train:'ghadir',nights,count:3,roomBeds,rooms:2,date:'1405/09/20'};a.deepEqual(f.fromSearch(f.bookingHref(x,hotels).split('?')[1],hotels),{...x,manual:false});}a.deepEqual(f.fromSearch('?hotel=bad&train=no&nights=9&count=-1&roomBeds=8&rooms=0',hotels),{hotel:'',train:'raja',nights:2,count:1,roomBeds:2,rooms:1,date:'',manual:false});a.equal(f.normalizeTrip({count:12},hotels).manual,true);a.equal(f.fromSearch('?hotel=%FF&count=27',hotels).manual,true);

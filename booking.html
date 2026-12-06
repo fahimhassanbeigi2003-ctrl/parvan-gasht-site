@@ -114,7 +114,7 @@ input[type=text],input[type=tel]{min-height:46px;border-radius:11px;font-size:16
 <div class="lbl">قطار</div>
 <div class="seg t4" id="trains"></div>
 <div class="lbl">مدت اقامت</div>
-<div class="seg t2" id="nights"></div>
+<div class="seg t2" id="nights" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div><div class="card"><div class="f"><div><label class="fl" for="roomBeds">نوع اتاق پیشنهادی</label><select id="roomBeds" style="width:100%;padding:12px;border:1px solid #d6c6a9;border-radius:10px"><option value="2">۲ تخته</option><option value="3">۳ تخته</option><option value="4">۴ تخته</option><option value="5">۵ تخته</option><option value="6">۶ تخته</option><option value="7">۷ تخته</option></select></div><div><label class="fl" for="roomQty">تعداد اتاق</label><select id="roomQty" style="width:100%;padding:12px;border:1px solid #d6c6a9;border-radius:10px"><option value="1">۱ اتاق</option><option value="2">۲ اتاق</option><option value="3">۳ اتاق</option><option value="4">۴ اتاق</option><option value="5">۵ اتاق</option><option value="6">۶ اتاق</option><option value="7">۷ اتاق</option><option value="8">۸ اتاق</option><option value="9">۹ اتاق</option><option value="10">۱۰ اتاق</option><option value="11">۱۱ اتاق</option></select></div></div><p class="note">نوع اتاق پیشنهادی است؛ ظرفیت و مبلغ نهایی به تأیید آژانس نیاز دارد.</p></div>
 
 <h2 data-step="۲">انتخاب هتل</h2>
 <div class="board" id="hotels"></div>
@@ -152,10 +152,10 @@ function seg(id,items,key){
 }
 function drawCtl(){
   seg('trains',TRAINS.map(function(t){return{l:t}}),'train');
-  seg('nights',[{v:2,l:'۲ شب'},{v:4,l:'۴ شب'}],'nights');
+  seg('nights',Array.from({length:7},(_,i)=>({v:i+2,l:fa(i+2)+' شب'})),'nights');
 }
 $('trains').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.train=+b.dataset.i;drawAll()};
-$('nights').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.nights=b.dataset.i==='0'?2:4;drawAll()};
+$('nights').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.nights=Number(b.dataset.i)+2;drawAll()};
 
 function safeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
 function hotelPhoto(name){var p=HOTEL_PHOTOS[name];var placeholder='<div class="photo-placeholder" '+(p?'hidden':'')+' ><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 4 3 4-5 5 6"/></svg><span>تصویر هتل در دسترس نیست</span></div>';return '<div class="photo-wrap">'+(p?'<img loading="lazy" referrerpolicy="no-referrer" alt="تصویر معرفی '+name+'" src="'+safeHtml(p.src)+'" onerror="this.hidden=true;this.parentElement.querySelector(\'.photo-placeholder\').hidden=false">':'')+placeholder+'</div>'+(p?'<small class="source-note">تصویر معرفی؛ منبع در صفحه اصلی هتل‌ها</small>':'')}
@@ -174,7 +174,7 @@ $('hotels').onchange=function(e){S.hotel=+e.target.value;$('hotelErr').textConte
 function drawSum(){
   var h=HOTELS[S.hotel];
   $('sum').innerHTML=h
-    ?'<div>'+h[0]+' | قطار '+TRAINS[S.train]+' | '+fa(S.nights)+' شب</div><div>قیمت پایه نرخ‌نامه: <b>'+rateText(price(h))+'</b></div><div class="note">قیمت نهایی بعد از بررسی تعداد مسافران، سن‌ها و تخفیف‌ها توسط آژانس اعلام می‌شود.</div>'
+    ?'<div>'+h[0]+' | قطار '+TRAINS[S.train]+' | '+fa(S.nights)+' شب</div><div>برآورد پایه هر بزرگسال: <b>'+rateText(price(h))+'</b></div><div class="note">قیمت نهایی بعد از بررسی نوع اتاق، تعداد مسافران، سن‌ها و تخفیف‌ها توسط آژانس اعلام می‌شود.</div>'
     :'<div>هتل را انتخاب کنید تا قیمت پایه اینجا نمایش داده شود.</div>';
 }
 function drawAll(){drawCtl();drawHotels();drawSum()}
@@ -199,13 +199,14 @@ function build(){
  if(date===null){$('okErr').textContent='تاریخ پیشنهادی را به صورت ۱۴۰۵/۰۹/۲۰ وارد کنید.';return null;}
  if(!$('ok').checked){$('okErr').textContent='ابتدا تأیید کنید که درخواست قطعی نیست.';return null;}
  const h=HOTELS[S.hotel];
- return ['درخواست اولیه تور مشهد | پروان گشت کاسپین','مبدأ: قزوین','مقصد: مشهد','هتل: '+h[0],'قطار: '+TRAINS[S.train],'اقامت: '+fa(S.nights)+' شب','تاریخ پیشنهادی: '+(date||'اعلام نشده'),'تعداد کل: '+fa(p.total),'بزرگسال: '+fa(p.adult),'کودک ۲ تا ۴ سال: '+fa(p.young),'کودک ۵ تا ۱۱ سال: '+fa(p.child),'نوزاد زیر ۲ سال: '+fa(p.infant),'قیمت پایه نرخ‌نامه: '+rateText(price(h)),'لطفاً ظرفیت و مبلغ نهایی را استعلام کنید. این پیام رزرو قطعی نیست.'].join('\n');
+ return ['درخواست اولیه تور مشهد | پروان گشت کاسپین','مبدأ: قزوین','مقصد: مشهد','هتل: '+h[0],'قطار: '+TRAINS[S.train],'اقامت: '+fa(S.nights)+' شب','نوع اتاق: '+fa($('roomBeds').value)+' تخته','تعداد اتاق: '+fa($('roomQty').value),'تاریخ پیشنهادی: '+(date||'اعلام نشده'),'تعداد کل: '+fa(p.total),'بزرگسال: '+fa(p.adult),'کودک ۲ تا ۴ سال: '+fa(p.young),'کودک ۵ تا ۱۱ سال: '+fa(p.child),'نوزاد زیر ۲ سال: '+fa(p.infant),'قیمت پایه نرخ‌نامه: '+rateText(price(h)),'لطفاً ظرفیت و مبلغ نهایی را استعلام کنید. این پیام رزرو قطعی نیست.'].join('\n');
 }
 $('send').onclick=function(){const t=build();if(!t)return;$('txt').value=t;$('out').style.display='block';if(navigator.share){navigator.share({title:'درخواست اولیه تور مشهد',text:t}).catch(()=>{})}};
 $('copy').onclick=function(){const t=$('txt');if(!t.value)return;t.select();if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>{$('copy').textContent='کپی شد'},()=>{});else if(document.execCommand('copy'))$('copy').textContent='کپی شد';};
 
 var selected=ParvanFlow.fromSearch(location.search,HOTELS.map(function(h){return h[0]}));
 S.train=ParvanFlow.trains.indexOf(selected.train);S.nights=selected.nights;S.hotel=HOTELS.findIndex(function(h){return h[0]===selected.hotel});
+$('roomBeds').value=String(selected.roomBeds);$('roomQty').value=String(selected.rooms);$('tripDate').value=selected.date;ParvanInquiry.bindDate($('tripDate'));
 drawAll();setCount(selected.count);
 if(location.search){$('transferNote').textContent=selected.manual?'گروه ۱۲ نفر و بیشتر نیازمند تماس مستقیم با آژانس است.':'انتخاب‌ها از صفحه اصلی منتقل شدند. مبلغ قطعی نیازمند تأیید آژانس است. ترکیب سنی مسافران را بررسی کنید؛ اطلاعات هویتی دریافت نمی‌شود.';}
 
@@ -214,7 +215,7 @@ let onlineBusy=false,onlineToken='',onlinePayload='',onlineDone=false;
 async function onlineSubmit(){
  if(onlineBusy||onlineDone)return;const p=currentParty(),date=ParvanInquiry.date($('tripDate').value);
  if(S.hotel<0||!p||p.manual||p.adult<1||date===null||!$('onlineConsent').checked){$('onlineStatus').textContent='هتل، تاریخ، گروه سنی و رضایت ذخیره را بررسی کنید؛ حداقل یک بزرگسال لازم است.';return;}
- const data={hotel:HOTELS[S.hotel][0],train:ParvanFlow.trains[S.train],nights:S.nights,date,adult:p.adult,young:p.young,child:p.child,infant:p.infant,consent:true};
+ const data={hotel:HOTELS[S.hotel][0],train:ParvanFlow.trains[S.train],nights:S.nights,roomBeds:Number($('roomBeds').value),rooms:Number($('roomQty').value),date,adult:p.adult,young:p.young,child:p.child,infant:p.infant,consent:true};
  const key=JSON.stringify(data);if(key!==onlinePayload||!onlineToken){try{onlineToken=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');onlinePayload=key}catch{$('onlineStatus').textContent='مرورگر برای ایجاد کد امن آماده نیست. با آژانس تماس بگیرید.';return;}}
  onlineBusy=true;$('onlineSubmit').disabled=true;$('onlineStatus').textContent='در حال ثبت…';
  try{const r=await fetch('/api/inquiries/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token:onlineToken})}),b=await r.json();if(!r.ok||!b.reference){throw Error(r.status===429?'سقف موقت ثبت درخواست تکمیل شده؛ تماس بگیرید.':r.status===400?'اطلاعات یا تاریخ پیشنهادی نامعتبر است.':'ثبت تأیید نشد؛ دوباره با همین انتخاب‌ها امتحان کنید.')}

@@ -10,3 +10,5 @@ assert.equal(f.amount(f.rows(data,names)[h.name],'raja',2),7400000);
 assert.equal(f.amount(f.rows(data,names)[h.name],'raja',4),9800000);
 assert.equal(f.amount(null,'raja',2),null);
 console.log('Public rate validation checks passed');
+
+for(let n=2;n<=8;n++)assert.equal(f.amount(f.rows(data,names)[h.name],'raja',n),7400000+(n-2)*1200000);assert.equal(f.amount(h,'raja',9),null);
