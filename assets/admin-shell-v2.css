@@ -1,0 +1,24 @@
+
+/* One management shell: all tools share the same header and navigation. */
+html.admin-workspace{--panel-font:"Parvan Vazirmatn","Geeza Pro",Tahoma,sans-serif}
+html.admin-workspace body,html.admin-workspace body *{font-family:var(--panel-font)!important}
+.admin-workspace .admin-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+.admin-workspace .admin-nav button{min-width:0}
+.admin-workspace .admin-nav button span{white-space:nowrap;font-size:12px}
+.admin-workspace .workspace-content{min-width:0}
+.admin-workspace #previewPanel{padding:14px;min-width:0}
+.preview-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #e4dac7;margin-bottom:8px}
+.control-page .preview-toolbar button,.control-page .preview-toolbar a{width:auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border-radius:10px;margin:0;text-decoration:none;font-size:13px;font-weight:700}
+.preview-toolbar a{background:#f4ead1;color:#152940;border:1px solid #decca6}
+#workspaceFrame{display:block;width:100%;height:440px;min-height:360px;border:0;background:#fffefa;border-radius:12px}
+#previewStatus:empty{display:none}
+.embedded-workspace body{margin:0!important;background:transparent!important;min-height:0!important}
+.embedded-workspace main{width:100%;max-width:none!important;margin:0!important;padding:0 2px 6px!important}
+.embedded-workspace:not(.embedded-document) main header{display:none!important}
+.embedded-workspace .workspace-subnav,.embedded-workspace main a[href^="/admin.html"]{display:none!important}
+.embedded-workspace main > section:first-of-type{margin-top:4px}
+.embedded-workspace main > article{margin-top:4px}
+@media(min-width:1000px){.admin-workspace .admin-nav button span{font-size:14px}}
+@media(max-width:999px){.admin-workspace .admin-nav{padding:5px;gap:2px}.admin-workspace .admin-nav button{padding:8px 1px;min-height:54px}.admin-workspace .admin-nav button span{font-size:10px}.admin-workspace .admin-nav button .pv-icon{width:21px;height:21px}.admin-workspace #previewPanel{padding:10px}.preview-toolbar a{flex:1;font-size:11px}}
+@media(max-width:360px){.admin-workspace .admin-nav button span{font-size:9px}.admin-workspace .admin-nav button .pv-icon{width:18px;height:18px}}
+@media print{.embedded-workspace.embedded-document main header{display:flex!important}.embedded-workspace main{padding:0!important}.preview-toolbar{display:none!important}}

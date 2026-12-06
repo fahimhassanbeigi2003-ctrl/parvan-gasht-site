@@ -66,7 +66,7 @@ const server = http.createServer(async (req,res) => {
     const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
     const isPage = ['index.html','booking.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','tour-mashhad.html','tour-kish.html','tour-van.html','tour-istanbul.html','tour-armenia.html','tour-kusadasi.html','about.html'].includes(rel);
     const isSeo = ['robots.txt','sitemap.xml'].includes(rel);
-    const isAsset = ['assets/brand-v2.css','assets/brand-v3.css','assets/brand-v4.css','assets/navigation-v1.css','assets/admin-unified-v1.css','assets/cinematic-v1.css','assets/booking-flow.js','assets/public-rates-v1.js'].includes(rel);
+    const isAsset = ['assets/brand-v2.css','assets/brand-v3.css','assets/brand-v4.css','assets/navigation-v1.css','assets/admin-unified-v1.css','assets/admin-shell-v2.css','assets/cinematic-v1.css','assets/booking-flow.js','assets/public-rates-v1.js'].includes(rel);
     const isImage = /^images\/[a-zA-Z0-9_./-]+$/.test(rel) && !rel.split('/').some(s=>s==='..'||s==='.') && mime[path.extname(rel).toLowerCase()] && ['.png','.jpg','.jpeg','.webp','.svg','.gif','.avif','.ico'].includes(path.extname(rel).toLowerCase());
     if (!isPage && !isImage && !isSeo && !isAsset) return send(res,404,{error:'not_found'});
     const file = await fs.realpath(path.join(root,rel));
@@ -80,6 +80,10 @@ const server = http.createServer(async (req,res) => {
     } else if (isImage || isAsset) {
       res.setHeader('Cache-Control',rel.startsWith('images/brand/')?'public, max-age=604800':'public, max-age=3600');
     } else res.setHeader('Cache-Control','no-cache');
+    if (['demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html'].includes(rel)) {
+      res.setHeader('X-Frame-Options','SAMEORIGIN');
+      res.setHeader('Content-Security-Policy',"frame-ancestors 'self'");
+    }
     res.writeHead(200,{'Content-Type':mime[path.extname(file).toLowerCase()],'Content-Length':stat.size});
     if (req.method==='HEAD') return res.end();
     const stream=createReadStream(file); stream.on('error',()=>res.destroy()); stream.pipe(res);
