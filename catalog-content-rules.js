@@ -15,15 +15,17 @@ function clean(key,v){
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
 const json=x=>JSON.stringify(x).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
 function photo(slot,images){if(!/^[1-6]$/.test(slot))return null;const x=images.find(x=>String(x.slot)===slot&&/^[a-f0-9-]{36}$/.test(x.version||''));return x?'/api/gallery-image?slot='+slot+'&v='+x.version:null;}
+const hotelSlots=Object.freeze({"مرتضوی":7,"مدینه النور":8,"زنبق":9,"مارین":10,"پایتخت":11,"میبد":12,"گوهر":13,"منجی":14,"نور":15,"حیات شرق":16,"کیانا":17});
+function ownPhoto(name,images){const slot=hotelSlots[name];const x=images.find(x=>x.slot===slot&&/^[a-f0-9-]{36}$/.test(x.version||''));return x?'/api/gallery-image?slot='+slot+'&v='+x.version:null;}
 function render(html,page,published,images=[]){
  const map={};for(const [k,v] of Object.entries(published||{})){const item=clean(k,v);if(item)map[k]=item;}
  const byName=Object.fromEntries(Object.entries(map).filter(([k])=>k.startsWith('hotel:')).map(([,v])=>[v.name,v]));
  if(page==='index.html'){
-  html=html.replace(/const hotels = (\[[^\n]+\]);/,(all,literal)=>'const hotels = '+json(JSON.parse(literal).map(h=>{const v=byName[h.name];if(!v)return h;const src=photo(v.imageSlot,images);return {...h,kind:kinds[v.kind][0],type:kinds[v.kind][1],address:v.address,walk:v.walk,meal:v.meal,features:v.features,image:v.imageSlot==='none'?null:src||h.image,source:src||v.imageSlot==='none'?null:h.source};}))+';');
+  html=html.replace(/const hotels = (\[[^\n]+\]);/,(all,literal)=>'const hotels = '+json(JSON.parse(literal).map(h=>{const v=byName[h.name];const own=ownPhoto(h.name,images);if(!v)return own?{...h,image:own,source:null}:h;const src=photo(v.imageSlot,images)||own;return {...h,kind:kinds[v.kind][0],type:kinds[v.kind][1],address:v.address,walk:v.walk,meal:v.meal,features:v.features,image:v.imageSlot==='none'?null:src||h.image,source:src||v.imageSlot==='none'?null:h.source};}))+';');
  }
  if(page==='booking.html'){
   html=html.replace(/var HOTELS\s*=\s*(\[[^\n]+\]);/,(all,literal)=>'var HOTELS='+json(JSON.parse(literal).map(h=>{const v=byName[h[0]];if(!v)return h;const b=h.slice();b[1]=kinds[v.kind][0];b[2]=v.meal;b[3]=v.address;b[4]=v.walk;b[7]=v.features;return b;}))+';');
-  html=html.replace(/var HOTEL_PHOTOS=(\{[^\n]*\});/,(all,literal)=>{const pics=JSON.parse(literal);for(const v of Object.values(byName)){const src=photo(v.imageSlot,images);if(v.imageSlot==='none')delete pics[v.name];else if(src)pics[v.name]={src,source:null};}return 'var HOTEL_PHOTOS='+json(pics)+';';});
+  html=html.replace(/var HOTEL_PHOTOS=(\{[^\n]*\});/,(all,literal)=>{const pics=JSON.parse(literal);for(const name of Object.keys(hotelSlots)){const src=ownPhoto(name,images);if(src)pics[name]={src,source:null};}for(const v of Object.values(byName)){const src=photo(v.imageSlot,images)||ownPhoto(v.name,images);if(v.imageSlot==='none')delete pics[v.name];else if(src)pics[v.name]={src,source:null};}return 'var HOTEL_PHOTOS='+json(pics)+';';});
  }
  for(const [key,v] of Object.entries(map)){
   if(!key.startsWith('tour:'))continue;

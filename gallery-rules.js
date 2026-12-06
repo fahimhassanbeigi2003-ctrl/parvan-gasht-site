@@ -1,8 +1,8 @@
 'use strict';
 const destinations=Object.freeze(['mashhad','kish','van','istanbul','armenia','kusadasi']);
 const maxBytes=250000;
-function slot(v){return Number.isInteger(v)&&v>=1&&v<=6;}
-function metadata(v){if(!v||!slot(v.slot)||!destinations.includes(v.destination)||typeof v.caption!=='string')return null;const caption=v.caption.trim();if(!caption||caption.length>90||/[<>\u0000-\u001f\u007f]/.test(caption))return null;return {slot:v.slot,destination:v.destination,caption};}
+function slot(v){return Number.isInteger(v)&&v>=1&&v<=17;}
+function metadata(v){if(!v||!slot(v.slot)||!destinations.includes(v.destination)||typeof v.caption!=='string')return null;if(v.slot>=7&&v.destination!=='mashhad')return null;const caption=v.caption.trim();if(!caption||caption.length>90||/[<>\u0000-\u001f\u007f]/.test(caption))return null;return {slot:v.slot,destination:v.destination,caption};}
 function jpeg(bytes){
  if(!bytes||bytes.length<30||bytes.length>maxBytes||bytes[0]!==255||bytes[1]!==216||bytes[bytes.length-2]!==255||bytes[bytes.length-1]!==217)return false;
  let i=2,found=false;

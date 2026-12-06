@@ -12,3 +12,5 @@ assert.equal(r.jpeg(sample),true);
 const large=sample.slice();large[9]=10;assert.equal(r.jpeg(large),false);
 assert.equal(r.jpeg(sample.slice(0,-2)),false);
 console.log('Gallery metadata and JPEG header checks passed');
+
+assert.equal(r.metadata({...v,slot:7,destination:'mashhad'}).slot,7);assert.equal(r.metadata({...v,slot:17,destination:'mashhad'}).slot,17);assert.equal(r.metadata({...v,slot:18,destination:'mashhad'}),null);
