@@ -8,7 +8,7 @@ const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env
 if (pool) pool.on('error', () => console.error('Database pool error'));
 const root = __dirname;
 const admin = require('./admin');
-const mime = { '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8', '.html':'text/html; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.gif':'image/gif', '.avif':'image/avif', '.ico':'image/x-icon' };
+const mime = { '.css':'text/css; charset=utf-8', '.js':'application/javascript; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8', '.html':'text/html; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.gif':'image/gif', '.avif':'image/avif', '.ico':'image/x-icon' };
 const send = (res, status, body) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(body)); };
 const server = http.createServer(async (req,res) => {
   res.setHeader('X-Content-Type-Options','nosniff');
@@ -27,17 +27,18 @@ const server = http.createServer(async (req,res) => {
     const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
     const isPage = ['index.html','booking.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','tour-mashhad.html','tour-kish.html','tour-van.html','tour-istanbul.html','tour-armenia.html','tour-kusadasi.html'].includes(rel);
     const isSeo = ['robots.txt','sitemap.xml'].includes(rel);
+    const isAsset = ['assets/brand-v2.css','assets/booking-flow.js'].includes(rel);
     const isImage = /^images\/[a-zA-Z0-9_./-]+$/.test(rel) && !rel.split('/').some(s=>s==='..'||s==='.') && mime[path.extname(rel).toLowerCase()] && ['.png','.jpg','.jpeg','.webp','.svg','.gif','.avif','.ico'].includes(path.extname(rel).toLowerCase());
-    if (!isPage && !isImage && !isSeo) return send(res,404,{error:'not_found'});
+    if (!isPage && !isImage && !isSeo && !isAsset) return send(res,404,{error:'not_found'});
     const file = await fs.realpath(path.join(root,rel));
-    const permitted = (isPage || isSeo) ? root : path.join(root,'images');
+    const permitted = (isPage || isSeo || isAsset) ? root : path.join(root,'images');
     if (!file.startsWith(permitted+path.sep)) return send(res,404,{error:'not_found'});
     const stat = await fs.stat(file);
     if (!stat.isFile()) return send(res,404,{error:'not_found'});
     if (['admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html'].includes(rel)) {
       res.setHeader('Cache-Control','no-store');
       res.setHeader('X-Robots-Tag','noindex, nofollow');
-    } else if (isImage) {
+    } else if (isImage || isAsset) {
       res.setHeader('Cache-Control',rel.startsWith('images/brand/')?'public, max-age=604800':'public, max-age=3600');
     } else res.setHeader('Cache-Control','no-cache');
     res.writeHead(200,{'Content-Type':mime[path.extname(file).toLowerCase()],'Content-Length':stat.size});

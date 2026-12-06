@@ -1,0 +1,34 @@
+
+.pv-icon{width:22px;height:22px;display:inline-block;flex:none;vertical-align:middle}
+.service-icon .pv-icon,.mini-icon .pv-icon{width:25px;height:25px}
+.service-icon{background:linear-gradient(145deg,#fff9e9,#e7d4a9);box-shadow:inset 0 1px 0 #fff,0 6px 12px #9c783b15;border:1px solid #d8c398;color:#765522}
+.hero-mini .mini-icon{border:1px solid #e8d19a42;background:#e8d19a15}
+.menu-toggle{display:none;align-items:center;justify-content:center}
+.btn .pv-icon,.quick-dock .pv-icon,.action .pv-icon{width:20px;height:20px}
+.hero-side,.booking-intro,.promo,.dest-art,.tour-page .hero,.booking-page header{background-image:url("/images/brand/travel-pattern-v2.svg"),linear-gradient(135deg,#263f5a,#101b2d);background-position:left center;background-size:420px auto,cover}
+.hero-side{background-size:300px auto,cover}.hero-copy .eyebrow{box-shadow:0 6px 20px #0002}
+.hero-actions .btn,.quick-dock a{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.section.soft,.destinations{background:radial-gradient(ellipse at 12% 0%,#e9d8b15c,transparent 65%),#f7f4ed}
+.dest-art{min-height:180px;background-image:radial-gradient(ellipse at 25% 25%,#d1b56b35,transparent 65%),url("/images/brand/travel-pattern-v2.svg"),linear-gradient(145deg,#2c4760,#101b2d);background-size:auto,360px auto,cover}
+.dest-art.sea{background-image:radial-gradient(ellipse at 25% 25%,#f2ce8050,transparent 65%),url("/images/brand/travel-pattern-v2.svg"),linear-gradient(145deg,#2d6974,#102b42)}
+.dest-art.city{background-image:radial-gradient(ellipse at 25% 25%,#f2ce8040,transparent 65%),url("/images/brand/travel-pattern-v2.svg"),linear-gradient(145deg,#795d45,#17293f)}
+.dest-art.lake,.dest-art.mountain,.dest-art.sunset{background-image:radial-gradient(ellipse at 25% 25%,#e5bf6845,transparent 65%),url("/images/brand/travel-pattern-v2.svg"),linear-gradient(145deg,#4c676d,#18283c)}
+.dest-art svg{opacity:.85;width:68%;filter:drop-shadow(0 6px 10px #0004)}
+.dest-art:after{content:"";position:absolute;inset:10px;border:1px solid #e8d19a30;border-radius:12px;pointer-events:none;z-index:-1}
+.dest-card{border-color:#e4d6ba;box-shadow:0 14px 30px #15294010}.promo-slide svg{opacity:.52}
+.hotel-meta .pv-icon{width:15px;height:15px;color:#987438}
+.photo-placeholder{background-image:url("/images/brand/travel-pattern-v2.svg"),linear-gradient(145deg,#314a61,#152940);background-size:300px auto,cover}
+.photo-placeholder .pv-icon{width:38px;height:38px;color:#e8d19a}
+.booking-page body,.tour-page body{background:radial-gradient(ellipse at 10% 0%,#efe2c7a0,transparent 550px),#faf8f3}
+.booking-page .photo-wrap{position:relative;height:clamp(155px,36vw,230px);margin-bottom:10px;border-radius:12px;overflow:hidden;background:#152940}
+.booking-page .photo-wrap img{width:100%;height:100%;object-fit:cover;margin:0;border-radius:0}
+.booking-page .photo-wrap .photo-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#f5e1b5;width:100%;height:100%;font-size:13px}
+.booking-page .photo-wrap [hidden]{display:none!important}
+.booking-page .source-note{display:block;color:#59677a;font-size:12px;margin:6px 0}
+.booking-page header .brandline{display:flex;gap:12px;align-items:center}.booking-page header .brandline img{width:52px;height:52px;object-fit:contain;border-radius:10px}.booking-page .transfer-note{padding:12px;border:1px solid #d9c79e;background:#fff9eb;border-radius:12px;margin:14px 0;font-size:13px}
+.tour-page .hero{min-height:290px;display:flex;flex-direction:column;justify-content:center}.tour-page .hero svg:not(.pv-icon){opacity:.42}
+.tour-page h2{display:flex;gap:10px;align-items:center}.tour-page h2 .pv-icon{color:#987438}
+.tour-page .action{display:flex;align-items:center;justify-content:center;gap:8px}
+.tour-page .links a{background:#fbf8ef}.tour-page section{border-top:3px solid #dec68d}
+@media(max-width:700px){.menu-toggle{display:flex}.dest-art{min-height:160px}.hero:after{background:linear-gradient(90deg,#07101c35,#07101cc9),linear-gradient(0deg,#07101cf2,#07101c15 90%)}.hero-content{padding-top:32px}.quick-dock a{gap:7px}.tour-page .hero{min-height:265px}.tour-page main,.booking-page .wrap{padding-bottom:100px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

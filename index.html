@@ -380,6 +380,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
 /* Destination collection and promotion carousel */
 .destinations{background:#f8f5ed}.dest-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.dest-tabs button{min-height:44px;background:white;color:#152940;border:1px solid #ded5c0;border-radius:12px;padding:8px 18px;font-weight:800}.dest-tabs button[aria-pressed=true]{background:#152940;color:#f5e1b5;border-color:#152940}.dest-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.dest-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid #e6decb;border-radius:20px;background:white;box-shadow:0 12px 28px #1529400d;transition:transform .25s,box-shadow .25s}.dest-card[hidden]{display:none}.dest-art{position:relative;min-height:155px;padding:20px;isolation:isolate;overflow:hidden;color:#f5e1b5;display:flex;align-items:end;background:linear-gradient(135deg,#243d58,#101b2d)}.dest-art.sea{background:linear-gradient(135deg,#214f5c,#102a42)}.dest-art.lake{background:linear-gradient(135deg,#3b596c,#183048)}.dest-art.city{background:linear-gradient(135deg,#664f40,#17293f)}.dest-art.mountain{background:linear-gradient(135deg,#4c5550,#162c43)}.dest-art.sunset{background:linear-gradient(135deg,#765541,#23344d)}.dest-art svg{position:absolute;width:62%;height:100%;left:0;top:0;opacity:.65;color:#e8d19a;z-index:-1}.dest-art strong{font:800 clamp(19px,2.4vw,27px)/1.2 Arial,sans-serif;letter-spacing:1px;direction:ltr;display:block}.dest-art span{display:block;color:#fff;font-size:12px;margin-bottom:8px}.dest-card-body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}.dest-card h3{margin:0;font-size:20px}.dest-card p{margin:0;font-size:13px;color:#59677a;flex:1}.dest-card .btn{width:100%;margin-top:4px}.dest-note{font-size:12px;color:#59677a;margin-top:16px}.promo{position:relative;margin:0 0 22px;background:#101b2d;color:white;border:1px solid #c9a45e70;border-radius:22px;overflow:hidden}.promo-slide{position:relative;isolation:isolate;min-height:205px;padding:25px 24px 20px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden}.promo-slide[hidden]{display:none}.promo-slide svg{position:absolute;left:2%;top:0;height:100%;width:45%;opacity:.25;color:#e8d19a;z-index:-1}.promo-slide h3{font-size:clamp(23px,3vw,34px);line-height:1.5;margin:5px 0}.promo-slide p{font-size:13px;color:#e3e7ed;max-width:70%;margin:0 0 13px}.promo-slide .kicker{color:#e8d19a}.promo-controls{display:flex;gap:8px;align-items:center;justify-content:center;padding:0 12px 14px}.promo-controls button{min-height:44px;min-width:44px;color:#fff;background:#ffffff12;border:1px solid #ffffff50;border-radius:10px;font-weight:bold}.promo-controls span{font-size:13px;color:#e8d19a;min-width:70px;text-align:center}.promo-slide .btn{min-width:135px}.dest-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.dest-links a{border:1px solid #e2d9c6;border-radius:10px;background:white;padding:8px 12px;font-size:13px}.dest-links a:hover{border-color:#b78d42}@media(hover:hover) and (prefers-reduced-motion:no-preference){.dest-card:hover{transform:translateY(-4px);box-shadow:0 18px 34px #15294015}}@media(prefers-reduced-motion:no-preference){.promo-slide:not([hidden]){animation:parvan-rise .4s ease-out}}@media(max-width:850px){.dest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:420px){.dest-grid{grid-template-columns:1fr}.dest-art{min-height:138px}.promo-slide p{max-width:90%}.promo-slide{padding:20px}.dest-tabs button{flex:1;padding:8px}.dest-card-body{padding:14px}}
 </style>
+<link rel="stylesheet" href="/assets/brand-v2.css">
 </head>
 <body>
 <div class="topbar"><div class="container topbar-inner">
@@ -395,7 +396,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
   <nav class="nav-links" id="mainNav">
    <a href="#destinations">تورهای داخلی و خارجی</a><a href="#booking">جستجوی مشهد</a><a href="#hotels">هتل‌های مشهد</a><a href="#services">خدمات</a><a href="#gallery">دفتر ما</a><a href="#references">مراجع رسمی</a><a href="#contact">تماس</a>
   </nav>
-  <div class="nav-actions"><a class="btn btn-gold" href="#booking">رزرو و استعلام</a><button class="menu-toggle" id="menuToggle" aria-label="باز کردن منو">☰</button></div>
+  <div class="nav-actions"><a class="btn btn-gold" href="#booking">رزرو و استعلام</a><button class="menu-toggle" id="menuToggle" aria-label="باز کردن منو"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
  </div>
 </header>
 
@@ -412,9 +413,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
   <aside class="hero-side">
    <span class="side-label">پروان گشت کاسپین · قزوین</span>
    <h2>انتخاب هوشمندانه برای سفر خانوادگی</h2>
-   <div class="hero-mini"><span class="mini-icon">🚆</span><div><b>۴ گزینه قطار</b><small>رجا، غدیر، ۶ تخته، زندگی / فدک</small></div></div>
-   <div class="hero-mini"><span class="mini-icon">▣</span><div><b>۱۱ هتل و هتل‌آپارتمان</b><small>از گزینه‌های اقتصادی تا چهارستاره</small></div></div>
-   <div class="hero-mini"><span class="mini-icon">☾</span><div><b>اقامت ۲ یا ۴ شب</b><small>محاسبه بر اساس نرخ‌نامه تایپی آبان</small></div></div>
+   <div class="hero-mini"><span class="mini-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 10h14M9 3v7m6-7v7M8 18l-3 3m11-3 3 3"/><circle cx="9" cy="14" r=".7"/><circle cx="15" cy="14" r=".7"/></svg></span><div><b>۴ گزینه قطار</b><small>رجا، غدیر، ۶ تخته، زندگی / فدک</small></div></div>
+   <div class="hero-mini"><span class="mini-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 19V5m0 9h18v7m-18-3h18M7 10h3a2 2 0 0 1 2 2v2M12 9h6a3 3 0 0 1 3 3v2"/></svg></span><div><b>۱۱ هتل و هتل‌آپارتمان</b><small>از گزینه‌های اقتصادی تا چهارستاره</small></div></div>
+   <div class="hero-mini"><span class="mini-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11z"/></svg></span><div><b>اقامت ۲ یا ۴ شب</b><small>محاسبه بر اساس نرخ‌نامه تایپی آبان</small></div></div>
    <div class="side-foot">وضعیت خالی بودن اتاق‌ها پس از استعلام واقعی از هتل تأیید می‌شود.</div>
   </aside>
  </div>
@@ -473,6 +474,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
   <div class="compare-toolbar"><div><strong>مقایسه مستقیم هتل‌ها</strong><small>تا سه هتل را انتخاب کنید و نرخ، فاصله تا حرم و امکانات ثبت‌شده را کنار هم ببینید.</small></div><div class="compare-actions"><button type="button" class="btn btn-dark" id="compareOpen" disabled>مقایسه (۰ از ۳)</button><button type="button" class="btn btn-light" id="compareClear" disabled>پاک کردن</button></div></div><p class="compare-status" id="compareStatus" role="status" aria-live="polite"></p>
   <div class="hotel-grid" id="hotelGrid"></div>
   <div class="empty-state" id="emptyState"><strong>هتلی با این مشخصات پیدا نشد.</strong> نام یا فیلتر درجه هتل را تغییر دهید.</div>
+  <p class="footnote">نرخ‌های این صفحه و فرم رزرو هنوز در حال تطبیق هستند؛ مبلغ نهایی را فقط از آژانس استعلام کنید.</p>
   <p class="footnote">نکته: این فهرست، نرخ‌نامه و گزینه‌های معرفی‌شده توسط آژانس است؛ خالی یا پر بودن اتاق‌ها تا زمان اتصال به سامانه زنده هتل، فقط پس از استعلام دستی تأیید می‌شود.</p>
  </div>
 </section>
@@ -482,12 +484,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
  <div class="container">
   <div class="section-head"><div class="left"><span class="kicker">خدمات سفر</span><h2>از بلیت تا اقامت، کنار شما هستیم</h2><p>خدمات موردنیاز سفرهای زیارتی، تفریحی، کاری و خانوادگی را از یک دفتر پیگیری کنید.</p></div></div>
   <div class="services-grid">
-   <article class="service-card"><div class="service-icon">✈</div><h3>بلیت هواپیما</h3><p>تهیه بلیت پروازهای داخلی و خارجی.</p></article>
-   <article class="service-card"><div class="service-icon">🚆</div><h3>بلیت قطار</h3><p>بررسی مسیرها و گزینه‌های ریلی.</p></article>
-   <article class="service-card"><div class="service-icon">🚌</div><h3>بلیت اتوبوس</h3><p>هماهنگی سفرهای بین‌شهری.</p></article>
-   <article class="service-card"><div class="service-icon">▣</div><h3>رزرو هتل</h3><p>انتخاب اقامتگاه بر اساس بودجه و ظرفیت.</p></article>
-   <article class="service-card"><div class="service-icon">🌍</div><h3>تور داخلی و خارجی</h3><p>برنامه‌ریزی سفرهای گروهی و انفرادی.</p></article>
-   <article class="service-card"><div class="service-icon">✦</div><h3>ویزا و تور زیارتی</h3><p>راهنمایی خدمات ویزا و سفرهای زیارتی.</p></article>
+   <article class="service-card"><div class="service-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 21v-8l4-3V8l-8 2V4a2 2 0 0 0-4 0v6L1 8v2l8 3v8l4-2 4 2z"/></svg></div><h3>بلیت هواپیما</h3><p>تهیه بلیت پروازهای داخلی و خارجی.</p></article>
+   <article class="service-card"><div class="service-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 10h14M9 3v7m6-7v7M8 18l-3 3m11-3 3 3"/><circle cx="9" cy="14" r=".7"/><circle cx="15" cy="14" r=".7"/></svg></div><h3>بلیت قطار</h3><p>بررسی مسیرها و گزینه‌های ریلی.</p></article>
+   <article class="service-card"><div class="service-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 10h16M8 19v2m8-2v2"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/></svg></div><h3>بلیت اتوبوس</h3><p>هماهنگی سفرهای بین‌شهری.</p></article>
+   <article class="service-card"><div class="service-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 19V5m0 9h18v7m-18-3h18M7 10h3a2 2 0 0 1 2 2v2M12 9h6a3 3 0 0 1 3 3v2"/></svg></div><h3>رزرو هتل</h3><p>انتخاب اقامتگاه بر اساس بودجه و ظرفیت.</p></article>
+   <article class="service-card"><div class="service-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div><h3>تور داخلی و خارجی</h3><p>برنامه‌ریزی سفرهای گروهی و انفرادی.</p></article>
+   <article class="service-card"><div class="service-icon"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="4"/><path d="M8 11h8m-4-4c-2 3-2 5 0 8m0-8c2 3 2 5 0 8M9 18h6"/></svg></div><h3>ویزا و تور زیارتی</h3><p>راهنمایی خدمات ویزا و سفرهای زیارتی.</p></article>
   </div>
  </div>
 </section>
@@ -534,15 +536,15 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
     <div class="field"><label for="formTrain">نوع قطار</label><select id="formTrain" name="train"><option value="raja">قطار رجا</option><option value="ghadir">قطار غدیر</option><option value="six">قطار ۶ تخته</option><option value="fadaak">قطار زندگی / فدک</option></select></div>
     <div class="field"><label for="formStay">مدت اقامت</label><select id="formStay" name="stay"><option value="2">۲ شب</option><option value="4">۴ شب</option></select></div>
     <div class="field"><label for="formRooms">تعداد اتاق</label><select id="formRooms" name="rooms"><option>۱ اتاق</option><option>۲ اتاق</option><option>۳ اتاق</option><option>۴ اتاق</option><option>۵ اتاق یا بیشتر</option></select></div>
-    <div class="field"><label for="formAdults">تعداد بزرگسال</label><select id="formAdults" name="adults"><option>۱</option><option selected>۲</option><option>۳</option><option>۴</option><option>۵</option><option>۶</option><option>۷</option><option>۸</option></select></div>
-    <div class="field"><label for="formChildren">تعداد کودک</label><select id="formChildren" name="children"><option selected>۰</option><option>۱</option><option>۲</option><option>۳</option><option>۴</option><option>۵</option></select></div>
-    <div class="field"><label for="formInfants">تعداد خردسال / نوزاد</label><select id="formInfants" name="infants"><option selected>۰</option><option>۱</option><option>۲</option><option>۳</option><option>۴</option></select></div>
+    <div class="field"><label for="formAdults">تعداد بزرگسال</label><select id="formAdults" name="adults"><option value="1">۱</option><option value="2" selected>۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option><option value="7">۷</option><option value="8">۸</option><option value="9">۹</option></select></div>
+    <div class="field"><label for="formChildren">تعداد کودک</label><select id="formChildren" name="children"><option value="0" selected>۰</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option><option value="7">۷</option><option value="8">۸</option><option value="9">۹</option></select></div>
+    <div class="field"><label for="formInfants">تعداد خردسال / نوزاد</label><select id="formInfants" name="infants"><option value="0" selected>۰</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option><option value="7">۷</option><option value="8">۸</option><option value="9">۹</option></select></div>
     <div class="field"><label for="formChildAges">سن دقیق کودکان</label><input id="formChildAges" name="childAges" placeholder="مثلاً ۵ و ۹ سال"></div>
     <div class="field"><label for="formInfantAges">سن دقیق خردسالان</label><input id="formInfantAges" name="infantAges" placeholder="مثلاً ۸ ماه"></div>
     <div class="field full"><label for="notes">توضیحات تکمیلی</label><textarea id="notes" name="notes" placeholder="مثلاً اتاق دو تخته، نزدیکی به حرم یا ساعت مناسب تماس…"></textarea></div>
     <label class="check-row full"><input type="checkbox" id="alternativeHotel" name="alternativeHotel"><span>اگر هتل انتخابی ظرفیت نداشت، هتل جایگزین با شرایط و بودجه مشابه پیشنهاد شود.</span></label>
    </div>
-   <div class="form-actions"><button class="btn btn-gold" type="submit">آماده‌سازی درخواست برای بله ←</button><a class="btn btn-light" href="tel:09128827008">تماس مستقیم</a></div>
+   <div class="form-actions"><a class="btn btn-dark" id="continueBooking" href="/booking.html">ادامه انتخاب در فرم رزرو ←</a><button class="btn btn-gold" type="submit">آماده‌سازی درخواست برای بله ←</button><a class="btn btn-light" href="tel:09128827008">تماس مستقیم</a></div>
    <p class="form-help">این نسخه هنوز به سامانه آنلاین هتل، درگاه پرداخت، بله یا Google Sheets متصل نیست. دکمه ارسال، متن درخواست را برای اشتراک‌گذاری آماده می‌کند؛ اطلاعات در سایت ذخیره نمی‌شود.</p>
    <div class="status" id="formStatus" role="status"></div>
   </form>
@@ -605,6 +607,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
 
 <dialog class="pv-dialog" id="compareDialog" aria-labelledby="compareTitle"><div class="dialog-head"><h2 id="compareTitle">مقایسه تور مشهد</h2><button class="dialog-close" type="button" data-close="compareDialog" aria-label="بستن">×</button></div><div class="dialog-body"><p id="compareContext"></p><div class="comparison-scroll" tabindex="0" aria-label="جدول مقایسه؛ قابل پیمایش افقی"><table class="comparison-table" id="compareTable"></table></div><p class="dialog-note">نرخ‌های مقایسه از نرخ‌نامه همین صفحه هستند و به معنای قیمت قطعی، موجودی یا رزرو تأییدشده نیستند. رنگ سبز کمترین نرخ یا فاصله در گزینه‌های انتخاب‌شده را مشخص می‌کند.</p></div></dialog>
 <dialog class="pv-dialog photo-dialog" id="photoDialog" aria-labelledby="photoTitle"><div class="dialog-head"><h2 id="photoTitle">نمایش تصویر</h2><button class="dialog-close" type="button" data-close="photoDialog" aria-label="بستن">×</button></div><div class="dialog-body"><img id="photoLarge" alt="" referrerpolicy="no-referrer"><p class="photo-error" id="photoError" hidden>تصویر در دسترس نیست.</p><div class="photo-caption" id="photoCaption"></div><a id="photoSource" target="_blank" rel="noopener noreferrer" hidden>منبع تصویر</a><div class="photo-nav" id="photoNav"><button type="button" id="photoPrev">قبلی</button><button type="button" id="photoNext">بعدی</button></div></div></dialog>
+<script src="/assets/booking-flow.js"></script>
 <script>
 const hotels = [{"name": "مرتضوی", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۸", "walk": 12, "meal": "انتخابی", "extra": 1200000, "prices": {"raja": 6180000, "ghadir": 6950000, "six": 5820000, "fadaak": 11500000}, "image": "https://www.bamekhalkhal.com/fa/user/pic/0924173501.jpeg", "source": "https://www.bamekhalkhal.com/fa/user/temp.php?idcity=91&idhotel=399&irantech_parvaz=iranhoteldetail&level22=15"}, {"name": "مدینه النور", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضا ۵", "walk": 6, "meal": "انتخابی", "extra": 1500000, "prices": {"raja": 6980000, "ghadir": 7800000, "six": 6620000, "fadaak": 12300000}, "image": "https://www.mashhadhotels.net/images/madinenoor/madineoor-6.jpg", "source": "https://www.mashhadhotels.net/mashhad-hotel-apartment/item/609"}, {"name": "زنبق", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "سرشور ۱۲", "walk": 2, "meal": "انتخابی", "extra": 1500000, "prices": {"raja": 6780000, "ghadir": 7600000, "six": 6420000, "fadaak": 12100000}, "image": null, "source": null}, {"name": "مارین", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۵", "walk": 10, "meal": "انتخابی", "extra": 1300000, "prices": {"raja": 6380000, "ghadir": 7140000, "six": 6020000, "fadaak": 11700000}, "image": null, "source": null}, {"name": "پایتخت", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۱", "walk": 3, "meal": "انتخابی", "extra": 1700000, "prices": {"raja": 7180000, "ghadir": 7940000, "six": 6820000, "fadaak": 12500000}, "image": "https://www.mashhadhotels.net/images/payetakht/payetakhat7.jpg", "source": "https://mashhadhotels.net/mashhad-hotel-apartment/item/45"}, {"name": "میبد", "kind": "هتل ۲ ستاره", "type": "2", "address": "خیابان شیرازی", "walk": 7, "meal": "انتخابی", "extra": 1600000, "prices": {"raja": 6980000, "ghadir": 7740000, "six": 6620000, "fadaak": 12300000}, "image": null, "source": "https://pasha24.net/hotel/هتل-میبد-مشهد/"}, {"name": "گوهر", "kind": "هتل ۳ ستاره", "type": "3", "address": "امام رضای ۵", "walk": 5, "meal": "انتخابی", "extra": 1900000, "prices": {"raja": 7580000, "ghadir": 8340000, "six": 7220000, "fadaak": 12900000}, "image": "https://www.mashhadhotels.net/images/gohar/gohar-19.jpg", "source": "https://www.mashhadhotels.net/mashhad-hotel-booking/three-star/item/598"}, {"name": "منجی", "kind": "هتل ۳ ستاره", "type": "3", "address": "جنوب بازار رضا", "walk": 3, "meal": "انتخابی", "extra": 3200000, "prices": {"raja": 10180000, "ghadir": 10940000, "six": 9820000, "fadaak": 15500000}, "image": "https://fa.tripyar.com/uploads/picture/1233/monji11.jpg", "source": "https://fa.tripyar.com/iran/خراسان-رضوی/مشهد/اقامت/هتل/مدرن/هتل-منجی-مشهد.html"}, {"name": "نور", "kind": "هتل ۳ ستاره", "type": "3", "address": "میدان بیت‌المقدس", "walk": 5, "meal": "بوفه", "extra": 3100000, "prices": {"raja": 9980000, "ghadir": 10740000, "six": 9620000, "fadaak": 15300000}, "image": "https://tripyar.com/uploads/picture/454/6.jpg", "source": "https://tripyar.com/iran/razavi-khorasan/mashhad/accommodations/hotels/modern/noor-hotel-mashhad.html"}, {"name": "حیات شرق", "kind": "هتل‌آپارتمان ۳ ستاره", "type": "3", "address": "نواب صفوی ۱۰", "walk": 12, "meal": "بوفه", "extra": 4080000, "prices": {"raja": 11940000, "ghadir": 12700000, "six": 11580000, "fadaak": 17260000}, "image": "https://hayaatgrandhotel.com/_nuxt/hotel01.74Vt2R2W.jpg", "source": "https://www.hayaatgrandhotel.com/"}, {"name": "کیانا", "kind": "هتل ۴ ستاره", "type": "4", "address": "امام رضا ۲", "walk": 4, "meal": "بوفه", "extra": 5600000, "prices": {"raja": 14980000, "ghadir": 15740000, "six": 14620000, "fadaak": 20300000}, "image": "https://iran.1stquest.com/storage/images/hotel/static/26e0727ad91cbcfe006d3eb6448e9cc8.jpg", "source": "https://iran.1stquest.com/hotel/mashhad/kiana-hotel"}];
 const trains = [
@@ -614,6 +617,13 @@ const trains = [
  {key:"fadaak",label:"قطار زندگی / فدک"}
 ];
 const state = {stay:2, adults:2, children:0, infants:0, selectedHotel:"", selectedTrain:"raja"};
+function refreshBookingLink(){
+ const count=state.adults+state.children+state.infants;
+ const href=ParvanFlow.bookingHref({hotel:state.selectedHotel,train:state.selectedTrain,nights:state.stay,count},hotels.map(h=>h.name));
+ const dock=document.querySelector('.dock-book');if(dock)dock.href=href;
+ const next=document.getElementById('continueBooking');if(next)next.href=href;
+}
+
 const fmt = n => new Intl.NumberFormat("fa-IR").format(Math.round(n));
 const toman = n => fmt(n) + " تومان";
 const stayPrice = (hotel, train, nights=state.stay) => hotel.prices[train] + (nights===4 ? hotel.extra*2 : 0);
@@ -632,7 +642,7 @@ document.querySelectorAll("[data-counter]").forEach(btn=>{
   const min=key==="adults"?1:0;
   state[key]=Math.max(min,Math.min(9,state[key]+delta));
   document.getElementById(key+"Value").textContent=fmt(state[key]);
-  updateAges();
+  updateAges();refreshBookingLink();
  });
 });
 document.querySelectorAll("[data-stay]").forEach(btn=>{
@@ -694,8 +704,8 @@ function renderHotels(){
   const trainLabel=trains.find(t=>t.key===state.selectedTrain).label;
   const extraRows=trains.map(t=>`<div class="price-option"><span>${t.label}</span><strong>${toman(stayPrice(h,t.key))}</strong></div>`).join("");
   const photo=h.image
-   ? `<img src="${h.image}" alt="تصویر معرفی ${h.name} مشهد" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('no-image');this.parentElement.querySelector('.photo-placeholder').style.display='flex';this.remove()"><div class="photo-placeholder" style="display:none"><span class="big">▣</span><span>تصویر هتل</span></div>`
-   : `<div class="photo-placeholder"><span class="big">▣</span><span>تصویر هتل در دسترس نیست</span></div>`;
+   ? `<img src="${h.image}" alt="تصویر معرفی ${h.name} مشهد" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('no-image');this.parentElement.querySelector('.photo-placeholder').style.display='flex';this.remove()"><div class="photo-placeholder" style="display:none"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 4 3 4-5 5 6"/></svg><span>تصویر هتل</span></div>`
+   : `<div class="photo-placeholder"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 4 3 4-5 5 6"/></svg><span>تصویر هتل در دسترس نیست</span></div>`;
   const credit=(h.image&&h.source)?`<a class="photo-credit" href="${h.source}" target="_blank" rel="noopener">منبع تصویر</a>`:"";
   const card=document.createElement("article");
   card.className="hotel-card";
@@ -703,7 +713,7 @@ function renderHotels(){
    <div class="hotel-photo">${photo}<span class="hotel-tag">${h.kind}</span><span class="capacity-tag">ظرفیت: استعلام شود</span>${credit}${h.image?`<button class="photo-view" type="button" data-photo="${h.name}">نمای بزرگ</button>`:""}</div>
    <div class="hotel-body">
     <div class="hotel-title-row"><div><h3>${h.name}</h3><span class="kind">${h.kind} · منوی غذایی ${h.meal}</span></div><span class="hotel-star">${h.type==="apartment"?"آپارتمان":h.type+" ستاره"}</span></div>
-    <div class="hotel-meta"><span>⌖ ${h.address}</span><span>◷ ${fmt(h.walk)} دقیقه تا حرم</span><span>🍽 ${h.meal}</span></div>
+    <div class="hotel-meta"><span><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg> ${h.address}</span><span><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> ${fmt(h.walk)} دقیقه تا حرم</span><span><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18m10-18c-2 3-3 6-3 9h4v9m0-18v9"/></svg> ${h.meal}</span></div>
     <div class="price-box">
      <div class="price-head"><span>نرخ ${fmt(state.stay)} شب · ${trainLabel}</span><b>به تومان</b></div>
      <div class="price-main"><strong>${fmt(p)}</strong><small>تومان</small></div>
@@ -718,7 +728,7 @@ function renderHotels(){
  grid.querySelectorAll("[data-select]").forEach(btn=>btn.addEventListener("click",()=>selectHotel(hotels.find(x=>x.name===btn.dataset.select))));
  grid.querySelectorAll("[data-compare]").forEach(el=>el.addEventListener("change",()=>chooseCompared(el)));
  grid.querySelectorAll("[data-photo]").forEach(btn=>btn.addEventListener("click",()=>{const h=hotels.find(x=>x.name===btn.dataset.photo);if(h?.image)showPhotos([{src:h.image,caption:"تصویر معرفی هتل "+h.name,source:h.source}])}));
- syncComparison();
+ syncComparison();refreshBookingLink();
  document.getElementById("hotelCount").textContent=fmt(rows.length)+" هتل";
  document.getElementById("emptyState").style.display=rows.length?"none":"block";
 }
@@ -732,6 +742,7 @@ function selectHotel(h){if(!h)return;
   document.getElementById("formChildren").value=String(state.children);
   document.getElementById("formInfants").value=String(state.infants);
   document.getElementById("formDate").value=document.getElementById("travelDate").value;
+  refreshBookingLink();
   document.getElementById("request").scrollIntoView({behavior:"smooth"});
 
 }
@@ -749,6 +760,9 @@ document.getElementById("searchHotels").addEventListener("click",()=>{
 });
 const hotelSelect=document.getElementById("formHotel");
 hotels.forEach(h=>{const opt=document.createElement("option");opt.value=h.name;opt.textContent=h.name;hotelSelect.appendChild(opt)});
+['formHotel','formTrain','formStay','formAdults','formChildren','formInfants'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{
+ state.selectedHotel=document.getElementById('formHotel').value;state.selectedTrain=document.getElementById('formTrain').value;state.stay=Number(document.getElementById('formStay').value);for(const [k,id] of [['adults','formAdults'],['children','formChildren'],['infants','formInfants']]){state[k]=Number(document.getElementById(id).value);document.getElementById(k+'Value').textContent=fmt(state[k]);}updateAges();refreshBookingLink();
+}));
 document.getElementById("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const f=new FormData(e.currentTarget);
@@ -800,9 +814,10 @@ document.getElementById("formTrain").addEventListener("change",e=>{
 });
 renderHotels();
 </script>
- <nav class="quick-dock" aria-label="دسترسی سریع"><a class="dock-contact" href="tel:09128827008">☎ تماس</a><a class="dock-book" href="booking.html">رزرو تور مشهد ←</a></nav>
+ <nav class="quick-dock" aria-label="دسترسی سریع"><a class="dock-contact" href="tel:09128827008"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 18 18 0 0 1-8-2.8 18 18 0 0 1-5.5-5.5 18 18 0 0 1-2.8-8A2 2 0 0 1 5.5 3h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 2l-1.3 1.2a14 14 0 0 0 5.2 5.2l1.2-1.3a2 2 0 0 1 1.7-.5l2.8.5a2 2 0 0 1 1.7 2z"/></svg> تماس</a><a class="dock-book" href="booking.html"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6zM15 6v2m0 3v2m0 3v2"/></svg> رزرو تور مشهد</a></nav>
 <script>
 (function(){
+ refreshBookingLink();
  const menu=document.getElementById('menuToggle'),nav=document.getElementById('mainNav');
  if(menu&&nav){menu.setAttribute('aria-controls','mainNav');function sync(){menu.setAttribute('aria-expanded',String(nav.classList.contains('open')))}sync();new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['class']});document.addEventListener('keydown',e=>{if(e.key==='Escape'){nav.classList.remove('open');if(document.activeElement&&nav.contains(document.activeElement))menu.focus()}});}
  if('IntersectionObserver' in window&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){

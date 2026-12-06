@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict');
+const f=require('./assets/booking-flow');
+const hotels=['مرتضوی','کیانا'];
+const chosen={hotel:'کیانا',train:'ghadir',nights:4,count:3};
+assert.deepEqual(f.fromSearch(f.bookingHref(chosen,hotels).split('?')[1],hotels),{...chosen,manual:false});
+assert.deepEqual(f.fromSearch('?hotel=bad&train=no&nights=5&count=-1',hotels),{hotel:'',train:'raja',nights:2,count:1,manual:false});
+assert.equal(f.normalizeTrip({...chosen,count:12},hotels).manual,true);
+assert.equal(f.normalizeTrip({...chosen,count:11},hotels).manual,false);
+assert.equal(f.fromSearch('?hotel=%FF&count=27',hotels).manual,true);
+console.log('Booking transfer checks passed');
