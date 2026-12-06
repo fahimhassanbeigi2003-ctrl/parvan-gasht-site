@@ -66,9 +66,9 @@ const server = http.createServer(async (req,res) => {
     }
     const pathname = decodeURIComponent(url.pathname);
     const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
-    const isPage = ['index.html','booking.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','tour-mashhad.html','tour-kish.html','tour-van.html','tour-istanbul.html','tour-armenia.html','tour-kusadasi.html','about.html'].includes(rel);
+    const isPage = ['index.html','booking.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','tour-mashhad.html','tour-kish.html','tour-van.html','tour-istanbul.html','tour-armenia.html','tour-kusadasi.html','about.html','travel-guide.html'].includes(rel);
     const isSeo = ['robots.txt','sitemap.xml'].includes(rel);
-    const isAsset = ['assets/brand-v2.css','assets/brand-v3.css','assets/brand-v4.css','assets/navigation-v1.css','assets/admin-unified-v1.css','assets/admin-shell-v2.css','assets/cinematic-v1.css','assets/booking-flow.js','assets/public-rates-v1.js'].includes(rel);
+    const isAsset = ['assets/brand-v2.css','assets/brand-v3.css','assets/brand-v4.css','assets/navigation-v1.css','assets/admin-unified-v1.css','assets/admin-shell-v2.css','assets/cinematic-v1.css','assets/cinematic-v2.css','assets/booking-flow.js','assets/public-rates-v1.js'].includes(rel);
     const isImage = /^images\/[a-zA-Z0-9_./-]+$/.test(rel) && !rel.split('/').some(s=>s==='..'||s==='.') && mime[path.extname(rel).toLowerCase()] && ['.png','.jpg','.jpeg','.webp','.svg','.gif','.avif','.ico'].includes(path.extname(rel).toLowerCase());
     if (!isPage && !isImage && !isSeo && !isAsset) return send(res,404,{error:'not_found'});
     const file = await fs.realpath(path.join(root,rel));
@@ -90,7 +90,9 @@ const server = http.createServer(async (req,res) => {
       let value=null;
       if(pool){try{value=await settings.publicRead(pool);}catch(e){if(e.code!=='42P01')console.error('Site settings unavailable');}}
       if(value){
-        const html=settingsRules.render(await fs.readFile(file,'utf8'),rel,value);
+        let heroImage=null;
+        if(rel==='index.html'&&value.heroImageSlot!=='0'){try{heroImage=(await gallery.list(pool,true)).find(x=>String(x.slot)===value.heroImageSlot)||null;}catch{}}
+        const html=settingsRules.render(await fs.readFile(file,'utf8'),rel,value,heroImage);
         const bytes=Buffer.from(html);
         res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Length':bytes.length,'Cache-Control':'no-store'});
         return res.end(req.method==='HEAD'?undefined:bytes);

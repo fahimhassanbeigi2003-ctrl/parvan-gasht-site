@@ -1,0 +1,51 @@
+/* Lightweight original vector destination scenes. No external photos or new scripts. */
+[data-scene="mashhad"]{--pv-scene:url("/images/brand/destination-mashhad-v1.svg")}
+[data-scene="kish"]{--pv-scene:url("/images/brand/destination-kish-v1.svg")}
+[data-scene="van"]{--pv-scene:url("/images/brand/destination-van-v1.svg")}
+[data-scene="istanbul"]{--pv-scene:url("/images/brand/destination-istanbul-v1.svg")}
+[data-scene="armenia"]{--pv-scene:url("/images/brand/destination-armenia-v1.svg")}
+[data-scene="kusadasi"]{--pv-scene:url("/images/brand/destination-kusadasi-v1.svg")}
+.home-page .hero{min-height:600px}
+.home-page .hero:before{background-position:center 42%;filter:saturate(.88) contrast(1.05)}
+.home-page .hero:after{background:radial-gradient(ellipse at 18% 25%,#d1ad6530,transparent 55%),linear-gradient(90deg,#08152328 0%,#08152386 45%,#081523ef 100%),linear-gradient(0deg,#081523e0,transparent 60%)}
+.home-page .hero-copy h1{color:#fff;text-shadow:0 6px 26px #0005;font-size:clamp(34px,4.8vw,64px)}
+.home-page .hero-copy h1 span{color:#f4dca3}
+.home-page .hero-copy .eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #e6c98260;background:#0f2239b0;padding:7px 12px;border-radius:30px}
+.pv-spark{font-size:19px;color:#edcf8e}
+.home-page .hero-side{background-image:url("/images/brand/travel-pattern-v2.svg"),linear-gradient(140deg,#29425cde,#0c1a2eeb);border:1px solid #e2c47d83}
+.home-page .booking-card{border:1px solid #decca6;box-shadow:0 22px 65px #0e223c1c}
+.home-page .destinations{background:radial-gradient(ellipse at 0% 5%,#e0cba644,transparent 45%),linear-gradient(145deg,#faf8f3,#f3eee3)}
+.home-page .dest-card{position:relative;overflow:hidden;border:1px solid #e1d2b2;border-radius:22px;background:#fffdf9;box-shadow:0 13px 30px #15294013;display:flex;flex-direction:column}
+.home-page .dest-art[data-scene]{height:clamp(160px,24vw,245px);background-image:linear-gradient(0deg,#091827e6,transparent 78%),var(--pv-scene);background-size:cover;background-position:center;isolation:isolate;overflow:hidden}
+.home-page .dest-art[data-scene] > svg{display:none}
+.home-page .dest-art[data-scene]:after{inset:9px;z-index:0;border-color:#f8e1ae55}
+.home-page .dest-art[data-scene] > div{z-index:1;position:relative;text-shadow:0 3px 12px #000b}
+.home-page .dest-art strong{font-size:clamp(19px,2.4vw,27px);letter-spacing:1.6px}
+.home-page .dest-card-body{display:flex;flex-direction:column;flex:1;padding:18px}
+.home-page .dest-card-body h3{margin:0 0 6px;font-size:22px}
+.home-page .dest-card-body p{flex:1}
+.home-page .dest-card-body .btn{margin-top:12px}
+.home-page .promo-slide[data-scene]:not([data-art="train"]){background-image:linear-gradient(90deg,#101b2d26,#101b2de8 72%),var(--pv-scene);background-position:center;background-size:cover;min-height:275px}
+.home-page .promo-slide[data-scene]:not([data-art="train"]) > svg{display:none}
+.home-page .promo-slide h3{font-size:clamp(29px,4.5vw,47px);color:#f8e0ad;text-shadow:0 3px 15px #101b2d80}
+.home-page .promo-slide p{max-width:540px;color:#fff;text-shadow:0 2px 6px #101b2d}
+.tour-page .hero[data-scene]{min-height:340px;background-image:linear-gradient(90deg,#0d1d2b30,#0d1d2bf0 80%),var(--pv-scene);background-position:center;background-size:cover;border-radius:24px;box-shadow:0 18px 40px #15294025}
+.tour-page .hero[data-scene] > svg{display:none}
+.tour-page .hero h1{color:#ffe0a2;text-shadow:0 3px 20px #0005}
+.tour-page .hero p{color:#f6f7fa;text-shadow:0 2px 7px #0007}
+.tour-page .scene-credit{font-size:11px;color:#626e7a;margin:5px 12px 0}
+.home-page .btn-gold,.tour-page .action:not(.secondary){background:linear-gradient(130deg,#f6e5bb 0%,#d8b46c 52%,#efd8a4 100%);box-shadow:0 5px 16px #ab84332a}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.home-page .dest-card,.home-page .hotel-card{transition:transform .24s ease,box-shadow .24s ease}.home-page .dest-card:hover,.home-page .hotel-card:hover{transform:translateY(-5px);box-shadow:0 20px 36px #15294020}.home-page .btn:active,.tour-page .action:active{transform:translateY(1px)}}
+@media(max-width:700px){.home-page .hero{min-height:unset}.home-page .hero-copy h1{font-size:clamp(29px,8.2vw,40px)}.home-page .hero:after{background:linear-gradient(0deg,#081523f5,#0815233d 100%),linear-gradient(90deg,#08152344,#081523b0)}.home-page .hero-content{padding-top:32px}.home-page .dest-art[data-scene]{height:185px}.home-page .dest-card-body{padding:14px}.home-page .dest-card-body h3{font-size:19px}.home-page .promo-slide[data-scene]:not([data-art="train"]){min-height:240px;background-image:linear-gradient(0deg,#0e2032ed,#0e203250 95%),var(--pv-scene)}.tour-page .hero[data-scene]{min-height:280px;background-image:linear-gradient(0deg,#0d1d2bef,#0d1d2b55),var(--pv-scene)}}
+
+/* A locally hosted, original editorial travel panorama. */
+.home-page .hero:before{background-image:var(--hero-art,url("/images/brand/hero-journey-v2.svg"));background-position:center 55%;background-size:cover;filter:none;transform:none}
+.home-page .hero:after{background:linear-gradient(90deg,#08152318,#08152368 45%,#081523f1 100%),linear-gradient(0deg,#081523e8,transparent 58%)}
+.home-page .hero-side{background-image:linear-gradient(140deg,#172e47a8,#0b192cde);border-color:#e2c47d95;backdrop-filter:blur(8px)}
+.travel-help-strip{padding:18px 0 8px;background:#fbfaf7}
+.travel-help-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.travel-help-grid a{display:flex;align-items:center;gap:12px;padding:14px;background:#fffefa;border:1px solid #e6dac1;border-radius:15px;box-shadow:0 6px 18px #15294008;min-height:84px;min-width:0}
+.travel-help-grid svg{color:#987438;width:27px;height:27px;flex:none}
+.travel-help-grid b,.travel-help-grid small{display:block}.travel-help-grid b{font-size:13px;color:#152940}.travel-help-grid small{font-size:11px;color:#526174;line-height:1.75}
+@media(max-width:700px){.home-page .hero:before{background-position:34% center}.home-page .hero:after{background:linear-gradient(0deg,#081523f3,#08152350 100%),linear-gradient(90deg,#08152328,#08152399)}.travel-help-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.travel-help-grid a{padding:11px;gap:8px;min-height:84px}.travel-help-grid svg{width:23px;height:23px}.travel-help-grid b{font-size:12px}.travel-help-grid small{font-size:10px}}
+@media(max-width:360px){.travel-help-grid a{flex-direction:column;align-items:flex-start}}
