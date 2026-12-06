@@ -4,6 +4,8 @@ const {allowedPost}=require('./admin-origin');
 const pricing=require('./pricing');
 const publicRates=require('./public-rates');
 const banners=require('./site-banners');
+const gallery=require('./site-gallery');
+const galleryRules=require('./gallery-rules');
 const bannerRules=require('./banner-rules');
 const finance=require('./demo-finance');
 const contracts=require('./demo-contract');
@@ -17,8 +19,8 @@ function authorized(req){
   const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);
   return !!token && (sessions.get(token)||0)>Date.now();
 }
-async function body(req){
-  let s='';for await(const chunk of req){s+=chunk;if(Buffer.byteLength(s)>4096)throw Error('body');}return JSON.parse(s||'{}');
+async function body(req,max=4096){
+  const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>max)throw Error('body');chunks.push(chunk);}return JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}');
 }
 module.exports=async function admin(req,res,url,pool,send){
   const route=url.pathname;
@@ -49,6 +51,26 @@ module.exports=async function admin(req,res,url,pool,send){
     await pool.query("ALTER TABLE demo_bookings ADD COLUMN IF NOT EXISTS trip JSONB");
 
     await finance.init(pool);
+    if(route==='/api/admin/gallery-image'&&req.method==='GET'){
+      const slot=Number(url.searchParams.get('slot')),version=url.searchParams.get('v');
+      if(!galleryRules.slot(slot)||!finance.validId(version))return reply(400,{error:'invalid_input'});
+      const image=await gallery.image(pool,slot,false,version);if(!image)return reply(404,{error:'not_found'});gallery.serve(res,image);return true;
+    }
+    if(route==='/api/admin/gallery'){
+      if(req.method==='GET')return reply(200,{items:await gallery.list(pool)});
+      if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
+      let b;try{b=await body(req,350000);}catch{return reply(400,{error:'invalid_input'});}
+      if(!galleryRules.slot(b?.slot))return reply(400,{error:'invalid_input'});
+      if(b.action==='upload'){
+        const meta=galleryRules.metadata(b);
+        if(!meta||typeof b.image!=='string'||b.image.length>333336||!/^[A-Za-z0-9+/]+={0,2}$/.test(b.image))return reply(400,{error:'invalid_input'});
+        const bytes=Buffer.from(b.image,'base64');if(bytes.toString('base64')!==b.image||!galleryRules.jpeg(bytes))return reply(400,{error:'invalid_image'});
+        return reply(200,{items:await gallery.save(pool,meta,bytes)});
+      }
+      if(b.action==='publish'&&b.confirmed===true&&finance.validId(b.version)){const items=await gallery.publish(pool,b.slot,b.version);return items?reply(200,{items}):reply(409,{error:'draft_changed'});}
+      if(b.action==='withdraw'&&b.confirmed===true)return reply(200,{items:await gallery.withdraw(pool,b.slot)});
+      return reply(400,{error:'invalid_input'});
+    }
     if(route==='/api/admin/banners'){
       if(req.method==='GET')return reply(200,await banners.read(pool));
       if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
