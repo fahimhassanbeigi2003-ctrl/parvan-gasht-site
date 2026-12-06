@@ -7,6 +7,11 @@ const { Pool } = require('pg');
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, max: 4, connectionTimeoutMillis: 3000, query_timeout: 3000, idleTimeoutMillis: 10000 }) : null;
 if (pool) pool.on('error', () => console.error('Database pool error'));
 const root = __dirname;
+const fontFiles = Object.freeze({
+  '/fonts/vazirmatn-arabic.woff2':'vazirmatn-arabic-wght-normal.woff2',
+  '/fonts/vazirmatn-latin.woff2':'vazirmatn-latin-wght-normal.woff2',
+  '/fonts/vazirmatn-latin-ext.woff2':'vazirmatn-latin-ext-wght-normal.woff2'
+});
 const admin = require('./admin');
 const publicRates = require('./public-rates');
 const banners = require('./site-banners');
@@ -22,6 +27,15 @@ const server = http.createServer(async (req,res) => {
     const url = new URL(req.url,'http://localhost');
     if (await admin(req,res,url,pool,send)) return;
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res,405,{error:'method_not_allowed'});
+    if (Object.hasOwn(fontFiles,url.pathname)) {
+      const file = path.join(root,'node_modules','@fontsource-variable','vazirmatn','files',fontFiles[url.pathname]);
+      try {
+        const stat=await fs.stat(file);if(!stat.isFile())return send(res,404,{error:'not_found'});
+        res.writeHead(200,{'Content-Type':'font/woff2','Content-Length':stat.size,'Cache-Control':'public, max-age=604800'});
+        if(req.method==='HEAD')return res.end();
+        const stream=createReadStream(file);stream.on('error',()=>res.destroy());return stream.pipe(res);
+      } catch { return send(res,503,{error:'font_not_ready'}); }
+    }
     if (url.pathname === '/api/gallery') {
       if (!pool) return send(res,503,{items:[]});
       try { return send(res,200,{items:await gallery.list(pool,true)}); }
@@ -50,9 +64,9 @@ const server = http.createServer(async (req,res) => {
     }
     const pathname = decodeURIComponent(url.pathname);
     const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
-    const isPage = ['index.html','booking.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','tour-mashhad.html','tour-kish.html','tour-van.html','tour-istanbul.html','tour-armenia.html','tour-kusadasi.html'].includes(rel);
+    const isPage = ['index.html','booking.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','tour-mashhad.html','tour-kish.html','tour-van.html','tour-istanbul.html','tour-armenia.html','tour-kusadasi.html','about.html'].includes(rel);
     const isSeo = ['robots.txt','sitemap.xml'].includes(rel);
-    const isAsset = ['assets/brand-v2.css','assets/brand-v3.css','assets/navigation-v1.css','assets/cinematic-v1.css','assets/booking-flow.js','assets/public-rates-v1.js'].includes(rel);
+    const isAsset = ['assets/brand-v2.css','assets/brand-v3.css','assets/brand-v4.css','assets/navigation-v1.css','assets/cinematic-v1.css','assets/booking-flow.js','assets/public-rates-v1.js'].includes(rel);
     const isImage = /^images\/[a-zA-Z0-9_./-]+$/.test(rel) && !rel.split('/').some(s=>s==='..'||s==='.') && mime[path.extname(rel).toLowerCase()] && ['.png','.jpg','.jpeg','.webp','.svg','.gif','.avif','.ico'].includes(path.extname(rel).toLowerCase());
     if (!isPage && !isImage && !isSeo && !isAsset) return send(res,404,{error:'not_found'});
     const file = await fs.realpath(path.join(root,rel));
