@@ -1,5 +1,6 @@
 'use strict';
 const crypto=require('node:crypto');
+const {allowedPost}=require('./admin-origin');
 const pricing=require('./pricing');
 const finance=require('./demo-finance');
 const contracts=require('./demo-contract');
@@ -21,7 +22,7 @@ module.exports=async function admin(req,res,url,pool,send){
   if(!route.startsWith('/api/admin/'))return false;
   const reply=(status,data)=>{send(res,status,data);return true;};
   if(!pool || !process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.length<16)return reply(503,{error:'admin_not_configured'});
-  if(req.method==='POST' && (req.headers.origin!=='https://parvan-gasht.liara.run' || req.headers['content-type']!=='application/json'))return reply(403,{error:'forbidden'});
+  if(req.method==='POST' && !allowedPost(req.headers))return reply(403,{error:'forbidden'});
   if(route==='/api/admin/login' && req.method==='POST'){
     const now=Date.now();attempts=attempts.filter(t=>now-t<300000);
     if(attempts.length>=12)return reply(429,{error:'too_many_attempts'});
