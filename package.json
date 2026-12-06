@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --check server.js && node --check admin.js && node --check pricing.js && node pricing.test.js && node --check passenger-rules.js && node passenger-rules.test.js && node --check demo-finance.js && node demo-finance.test.js && node --check demo-contract.js && node demo-contract.test.js && node admin-origin.test.js && node booking-flow.test.js && node --check public-rates.js && node public-rates-client.test.js && node --check site-banners.js && node banner-rules.test.js && node --check site-gallery.js && node gallery-rules.test.js && node --check site-settings.js && node site-settings.test.js && node --check catalog-content.js && node catalog-content.test.js"
+    "test": "node --check server.js && node --check admin.js && node --check pricing.js && node pricing.test.js && node --check passenger-rules.js && node passenger-rules.test.js && node --check demo-finance.js && node demo-finance.test.js && node --check demo-contract.js && node demo-contract.test.js && node admin-origin.test.js && node booking-flow.test.js && node --check public-rates.js && node public-rates-client.test.js && node --check site-banners.js && node banner-rules.test.js && node --check site-gallery.js && node gallery-rules.test.js && node --check site-settings.js && node site-settings.test.js && node --check catalog-content.js && node catalog-content.test.js && node inquiry.test.js"
   },
   "dependencies": {
     "pg": "8.16.3",

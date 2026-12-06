@@ -445,8 +445,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
      <div class="counter"><span>خردسال / نوزاد</span><div class="counter-controls"><button type="button" data-counter="infants" data-delta="-1" aria-label="کم کردن خردسال">−</button><output id="infantsValue">۰</output><button type="button" data-counter="infants" data-delta="1" aria-label="افزایش خردسال">+</button></div></div>
     </div>
     <div class="ages-row" id="agesRow" style="display:none">
-     <div class="field" id="childrenAgeWrap" style="display:none"><label for="childrenAges">سن دقیق کودکان</label><input id="childrenAges" type="text" placeholder="مثلاً ۵ و ۹ سال"></div>
-     <div class="field" id="infantsAgeWrap" style="display:none"><label for="infantsAges">سن دقیق خردسالان</label><input id="infantsAges" type="text" placeholder="مثلاً ۸ ماه و ۱ سال"></div>
+     <div class="field" id="childrenAgeWrap" style="display:none"><label for="childrenAges">سن کودکان (بدون تاریخ تولد)</label><input id="childrenAges" type="text" placeholder="مثلاً ۵ و ۹ سال"></div>
+     <div class="field" id="infantsAgeWrap" style="display:none"><label for="infantsAges">سن خردسالان (بدون تاریخ تولد)</label><input id="infantsAges" type="text" placeholder="مثلاً ۸ ماه و ۱ سال"></div>
     </div>
     <div class="search-actions">
      <small>سن دقیق کودک و خردسال را در صورت وجود وارد کنید. تعرفه نهایی آن‌ها با توجه به قوانین هتل و شرکت ریلی محاسبه و توسط آژانس تأیید می‌شود.</small>
@@ -537,8 +537,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
   <form class="booking-form" id="bookingForm">
    <h3>فرم درخواست سفر</h3>
    <div class="form-grid">
-    <div class="field"><label for="fullName">نام و نام خانوادگی *</label><input id="fullName" name="name" required placeholder="نام مسافر" autocomplete="name"></div>
-    <div class="field"><label for="mobile">شماره موبایل *</label><input id="mobile" name="phone" required type="tel" inputmode="tel" placeholder="۰۹۱۲۱۲۳۴۵۶۷"></div>
+    <p class="form-help full">در این مرحله فقط اطلاعات کلی سفر را وارد کنید؛ نام، شماره تماس، کد ملی و تاریخ تولد دریافت نمی‌شوند. اطلاعات هویتی برای رزرو واقعی پس از آماده‌شدن فرایند امن دریافت خواهد شد.</p>
     <div class="field"><label for="formDate">تاریخ رفت</label><input id="formDate" name="date" type="text" placeholder="مثلاً ۱۴۰۵/۰۹/۲۰"></div>
     <div class="field"><label for="formHotel">هتل انتخابی</label><select id="formHotel" name="hotel"><option value="">هنوز انتخاب نکرده‌ام</option></select></div>
     <div class="field"><label for="formTrain">نوع قطار</label><select id="formTrain" name="train"><option value="raja">قطار رجا</option><option value="ghadir">قطار غدیر</option><option value="six">قطار ۶ تخته</option><option value="fadaak">قطار زندگی / فدک</option></select></div>
@@ -547,13 +546,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
     <div class="field"><label for="formAdults">تعداد بزرگسال</label><select id="formAdults" name="adults"><option value="1">۱</option><option value="2" selected>۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option><option value="7">۷</option><option value="8">۸</option><option value="9">۹</option></select></div>
     <div class="field"><label for="formChildren">تعداد کودک</label><select id="formChildren" name="children"><option value="0" selected>۰</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option><option value="7">۷</option><option value="8">۸</option><option value="9">۹</option></select></div>
     <div class="field"><label for="formInfants">تعداد خردسال / نوزاد</label><select id="formInfants" name="infants"><option value="0" selected>۰</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option><option value="7">۷</option><option value="8">۸</option><option value="9">۹</option></select></div>
-    <div class="field"><label for="formChildAges">سن دقیق کودکان</label><input id="formChildAges" name="childAges" placeholder="مثلاً ۵ و ۹ سال"></div>
-    <div class="field"><label for="formInfantAges">سن دقیق خردسالان</label><input id="formInfantAges" name="infantAges" placeholder="مثلاً ۸ ماه"></div>
-    <div class="field full"><label for="notes">توضیحات تکمیلی</label><textarea id="notes" name="notes" placeholder="مثلاً اتاق دو تخته، نزدیکی به حرم یا ساعت مناسب تماس…"></textarea></div>
+    <div class="field"><label for="formChildAges">سن کودکان</label><input id="formChildAges" name="childAges" placeholder="مثلاً ۵ و ۹ سال"></div>
+    <div class="field"><label for="formInfantAges">سن خردسالان</label><input id="formInfantAges" name="infantAges" placeholder="مثلاً ۸ ماه"></div>
+    <div class="field full"><label for="roomPreference">ترجیح اتاق</label><select id="roomPreference" name="roomPreference"><option>نیازمند استعلام</option><option>دو تخته</option><option>سه تخته</option><option>خانوادگی</option><option>تک‌نفره (استعلام ویژه)</option></select></div>
     <label class="check-row full"><input type="checkbox" id="alternativeHotel" name="alternativeHotel"><span>اگر هتل انتخابی ظرفیت نداشت، هتل جایگزین با شرایط و بودجه مشابه پیشنهاد شود.</span></label>
    </div>
    <div class="form-actions"><a class="btn btn-dark" id="continueBooking" href="/booking.html">ادامه انتخاب در فرم رزرو ←</a><button class="btn btn-gold" type="submit">آماده‌سازی درخواست برای بله ←</button><a class="btn btn-light" href="tel:09128827008">تماس مستقیم</a></div>
-   <p class="form-help">این نسخه هنوز به سامانه آنلاین هتل، درگاه پرداخت، بله یا Google Sheets متصل نیست. دکمه ارسال، متن درخواست را برای اشتراک‌گذاری آماده می‌کند؛ اطلاعات در سایت ذخیره نمی‌شود.</p>
+   <p class="form-help">این نسخه هنوز به فروش آنلاین هتل، درگاه پرداخت یا بله متصل نیست. دکمه ارسال فقط متن اطلاعات کلی سفر را روی گوشی برای اشتراک‌گذاری آماده می‌کند. اطلاعات در سایت ذخیره نمی‌شود.</p>
    <div class="status" id="formStatus" role="status"></div>
   </form>
  </div>
@@ -606,7 +605,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
 
 <dialog class="pv-dialog" id="compareDialog" aria-labelledby="compareTitle"><div class="dialog-head"><h2 id="compareTitle">مقایسه تور مشهد</h2><button class="dialog-close" type="button" data-close="compareDialog" aria-label="بستن">×</button></div><div class="dialog-body"><p id="compareContext"></p><div class="comparison-scroll" tabindex="0" aria-label="جدول مقایسه؛ قابل پیمایش افقی"><table class="comparison-table" id="compareTable"></table></div><p class="dialog-note">نرخ‌های مقایسه از نرخ‌نامه همین صفحه هستند و به معنای قیمت قطعی، موجودی یا رزرو تأییدشده نیستند. رنگ سبز کمترین نرخ یا فاصله در گزینه‌های انتخاب‌شده را مشخص می‌کند.</p></div></dialog>
 <dialog class="pv-dialog photo-dialog" id="photoDialog" aria-labelledby="photoTitle"><div class="dialog-head"><h2 id="photoTitle">نمایش تصویر</h2><button class="dialog-close" type="button" data-close="photoDialog" aria-label="بستن">×</button></div><div class="dialog-body"><img id="photoLarge" alt="" referrerpolicy="no-referrer"><p class="photo-error" id="photoError" hidden>تصویر در دسترس نیست.</p><div class="photo-caption" id="photoCaption"></div><a id="photoSource" target="_blank" rel="noopener noreferrer" hidden>منبع تصویر</a><div class="photo-nav" id="photoNav"><button type="button" id="photoPrev">قبلی</button><button type="button" id="photoNext">بعدی</button></div></div></dialog>
-<script src="/assets/booking-flow.js"></script>
+<script src="/assets/booking-flow.js"></script><script src="/assets/inquiry-v1.js"></script>
 <script src="/assets/public-rates-v1.js"></script>
 <script>
 const hotels = [{"name": "مرتضوی", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۸", "walk": 12, "meal": "انتخابی", "extra": 1200000, "prices": {"raja": 6180000, "ghadir": 6950000, "six": 5820000, "fadaak": 11500000}, "image": "https://www.bamekhalkhal.com/fa/user/pic/0924173501.jpeg", "source": "https://www.bamekhalkhal.com/fa/user/temp.php?idcity=91&idhotel=399&irantech_parvaz=iranhoteldetail&level22=15"}, {"name": "مدینه النور", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضا ۵", "walk": 6, "meal": "انتخابی", "extra": 1500000, "prices": {"raja": 6980000, "ghadir": 7800000, "six": 6620000, "fadaak": 12300000}, "image": "https://www.mashhadhotels.net/images/madinenoor/madineoor-6.jpg", "source": "https://www.mashhadhotels.net/mashhad-hotel-apartment/item/609"}, {"name": "زنبق", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "سرشور ۱۲", "walk": 2, "meal": "انتخابی", "extra": 1500000, "prices": {"raja": 6780000, "ghadir": 7600000, "six": 6420000, "fadaak": 12100000}, "image": null, "source": null}, {"name": "مارین", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۵", "walk": 10, "meal": "انتخابی", "extra": 1300000, "prices": {"raja": 6380000, "ghadir": 7140000, "six": 6020000, "fadaak": 11700000}, "image": null, "source": null}, {"name": "پایتخت", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۱", "walk": 3, "meal": "انتخابی", "extra": 1700000, "prices": {"raja": 7180000, "ghadir": 7940000, "six": 6820000, "fadaak": 12500000}, "image": "https://www.mashhadhotels.net/images/payetakht/payetakhat7.jpg", "source": "https://mashhadhotels.net/mashhad-hotel-apartment/item/45"}, {"name": "میبد", "kind": "هتل ۲ ستاره", "type": "2", "address": "خیابان شیرازی", "walk": 7, "meal": "انتخابی", "extra": 1600000, "prices": {"raja": 6980000, "ghadir": 7740000, "six": 6620000, "fadaak": 12300000}, "image": null, "source": "https://pasha24.net/hotel/هتل-میبد-مشهد/"}, {"name": "گوهر", "kind": "هتل ۳ ستاره", "type": "3", "address": "امام رضای ۵", "walk": 5, "meal": "انتخابی", "extra": 1900000, "prices": {"raja": 7580000, "ghadir": 8340000, "six": 7220000, "fadaak": 12900000}, "image": "https://www.mashhadhotels.net/images/gohar/gohar-19.jpg", "source": "https://www.mashhadhotels.net/mashhad-hotel-booking/three-star/item/598"}, {"name": "منجی", "kind": "هتل ۳ ستاره", "type": "3", "address": "جنوب بازار رضا", "walk": 3, "meal": "انتخابی", "extra": 3200000, "prices": {"raja": 10180000, "ghadir": 10940000, "six": 9820000, "fadaak": 15500000}, "image": "https://fa.tripyar.com/uploads/picture/1233/monji11.jpg", "source": "https://fa.tripyar.com/iran/خراسان-رضوی/مشهد/اقامت/هتل/مدرن/هتل-منجی-مشهد.html"}, {"name": "نور", "kind": "هتل ۳ ستاره", "type": "3", "address": "میدان بیت‌المقدس", "walk": 5, "meal": "بوفه", "extra": 3100000, "prices": {"raja": 9980000, "ghadir": 10740000, "six": 9620000, "fadaak": 15300000}, "image": "https://tripyar.com/uploads/picture/454/6.jpg", "source": "https://tripyar.com/iran/razavi-khorasan/mashhad/accommodations/hotels/modern/noor-hotel-mashhad.html"}, {"name": "حیات شرق", "kind": "هتل‌آپارتمان ۳ ستاره", "type": "3", "address": "نواب صفوی ۱۰", "walk": 12, "meal": "بوفه", "extra": 4080000, "prices": {"raja": 11940000, "ghadir": 12700000, "six": 11580000, "fadaak": 17260000}, "image": "https://hayaatgrandhotel.com/_nuxt/hotel01.74Vt2R2W.jpg", "source": "https://www.hayaatgrandhotel.com/"}, {"name": "کیانا", "kind": "هتل ۴ ستاره", "type": "4", "address": "امام رضا ۲", "walk": 4, "meal": "بوفه", "extra": 5600000, "prices": {"raja": 14980000, "ghadir": 15740000, "six": 14620000, "fadaak": 20300000}, "image": "https://iran.1stquest.com/storage/images/hotel/static/26e0727ad91cbcfe006d3eb6448e9cc8.jpg", "source": "https://iran.1stquest.com/hotel/mashhad/kiana-hotel"}];
@@ -768,6 +767,12 @@ hotels.forEach(h=>{const opt=document.createElement("option");opt.value=h.name;o
 document.getElementById("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const f=new FormData(e.currentTarget);
+ const status=document.getElementById("formStatus");
+ const tripDate=ParvanInquiry.date(f.get("date"));
+ const adults=ParvanInquiry.count(f.get("adults"),1,9),children=ParvanInquiry.count(f.get("children"),0,9),infants=ParvanInquiry.count(f.get("infants"),0,9);
+ const childAges=ParvanInquiry.ages(f.get("childAges")),infantAges=ParvanInquiry.ages(f.get("infantAges"));
+ if(tripDate===null||[adults,children,infants,childAges,infantAges].includes(null)){status.textContent="تاریخ پیشنهادی، تعداد مسافران و سن‌ها را بدون اطلاعات هویتی بررسی کنید.";status.style.display="block";return;}
+ if(adults+children+infants>=12){status.textContent="درخواست گروه ۱۲ نفر و بیشتر باید مستقیماً با آژانس هماهنگ شود.";status.style.display="block";return;}
  const hotel=hotels.find(h=>h.name===f.get("hotel"));
  const trainKey=f.get("train");
  const nights=Number(f.get("stay"));
@@ -776,25 +781,22 @@ document.getElementById("bookingForm").addEventListener("submit",async e=>{
  const msg=[
   "درخواست رزرو تور مشهد | پروان گشت کاسپین",
   "",
-  "نام: "+f.get("name"),
-  "موبایل: "+f.get("phone"),
   "مبدأ: قزوین",
   "مقصد: مشهد",
-  "تاریخ رفت: "+(f.get("date")||"اعلام نشده"),
+  "تاریخ رفت پیشنهادی: "+(tripDate||"اعلام نشده"),
   "مدت اقامت: "+nights+" شب",
   "قطار: "+trainName,
   "هتل: "+(f.get("hotel")||"انتخاب نشده"),
   "اتاق: "+f.get("rooms"),
-  "بزرگسال: "+f.get("adults"),
-  "کودک: "+f.get("children")+" | سن: "+(f.get("childAges")||"اعلام نشده"),
-  "خردسال/نوزاد: "+f.get("infants")+" | سن: "+(f.get("infantAges")||"اعلام نشده"),
+  "بزرگسال: "+adults,
+  "کودک: "+children+" | سن: "+(childAges||"اعلام نشده"),
+  "خردسال/نوزاد: "+infants+" | سن: "+(infantAges||"اعلام نشده"),
   "نرخ درج‌شده برای این هتل و قطار: "+(price?toman(price):"نیازمند انتخاب هتل"),
   "درخواست هتل جایگزین در صورت تکمیل ظرفیت: "+(document.getElementById("alternativeHotel").checked?"بله":"خیر"),
-  "توضیحات: "+(f.get("notes")||"ندارد"),
+  "ترجیح اتاق: "+(["نیازمند استعلام","دو تخته","سه تخته","خانوادگی","تک‌نفره (استعلام ویژه)"].includes(f.get("roomPreference"))?f.get("roomPreference"):"نیازمند استعلام"),
   "",
   "لطفاً ظرفیت و مبلغ نهایی را بررسی و اعلام کنید. این پیام درخواست است و به‌معنای رزرو قطعی نیست."
  ].join("\n");
- const status=document.getElementById("formStatus");
  try{
   if(navigator.share){await navigator.share({title:"درخواست تور مشهد پروان گشت",text:msg});status.textContent="پنجره اشتراک‌گذاری باز شد؛ بله را انتخاب کنید و پیام را برای آژانس بفرستید.";}
   else if(navigator.clipboard){await navigator.clipboard.writeText(msg);status.textContent="متن درخواست کپی شد؛ آن را در گفتگوی بله با آژانس ارسال کنید.";}

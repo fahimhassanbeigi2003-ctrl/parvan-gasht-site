@@ -29,7 +29,7 @@ function render(html,page,published,images=[]){
   if(!key.startsWith('tour:'))continue;
   const slug=key.slice(5),base=defaults[key].description;
   if(page!=='index.html'&&page!=='tour-'+slug+'.html')continue;
-  html=html.replaceAll('<p>'+base+'</p>','<p>'+esc(v.description)+'</p>');
+  html=html.replaceAll('<p>'+base+'</p>',()=>'<p>'+esc(v.description)+'</p>');
   if(page==='tour-'+slug+'.html')html=html.replace(/(<meta (?:name|property)="(?:description|og:description)" content=")([^"]*)(")/g,(a,b,c,e)=>b+esc(v.description+' پروان گشت کاسپین، آژانس مسافرتی قزوین.')+e);
   const src=photo(v.imageSlot,images);if(src){html=html.replaceAll('data-scene="'+slug+'"','data-scene="'+slug+'" style="--pv-scene:url(\''+esc(src)+'\')"');if(page==='tour-'+slug+'.html')html=html.replace('تصویرسازی گرافیکی مقصد؛ عکس واقعی نیست.','تصویر معرفی منتشرشده توسط آژانس؛ جزئیات نیازمند استعلام است.');else html=html.replace('تصاویر مقصدها تصویرسازی گرافیکی هستند، نه عکس واقعی.','تصاویر مقصدها شامل تصویرسازی گرافیکی و تصاویر معرفی منتشرشده آژانس هستند.');}
  }
