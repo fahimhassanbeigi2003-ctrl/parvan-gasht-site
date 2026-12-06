@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),r=require('./site-settings-rules');
+const v={...r.defaults,mobile:'09120000000',landline:'02830000000',address:'آدرس جدید & دفتر',heroTitle:'سفر تازه',seoTitle:'عنوان جدید'};
+assert.ok(r.clean(v));
+assert.equal(r.clean({...v,mobile:'javascript:123'}),null);
+assert.equal(r.clean({...v,instagram:'../../other'}),null);
+assert.equal(r.clean({...v,heroTitle:'<script>'}),null);
+assert.equal(r.clean({...v,seoDescription:'x'.repeat(241)}),null);
+assert.equal(r.render('<a href="tel:09128827008">۰۹۱۲۸۸۲۷۰۰۸</a>','tour-kish.html',v),'<a href="tel:09120000000">۰۹۱۲۰۰۰۰۰۰۰</a>');
+assert.equal(r.render(r.defaults.address,'about.html',v),'آدرس جدید &amp; دفتر');
+assert.equal(r.render('<h1>سفر مشهد را<br><span>با خیال آسوده</span> برنامه‌ریزی کنید</h1>','index.html',v),'<h1>سفر تازه<br><span>با خیال آسوده</span> برنامه‌ریزی کنید</h1>');
+assert.equal(r.render('<title>'+r.defaults.seoTitle+'</title>','index.html',v),'<title>عنوان جدید</title>');
+assert.equal(r.render('tel:09128827008','index.html',null),'tel:09128827008');
+assert.ok(r.render('<script type="application/ld+json">{"@type":"TravelAgency","address":{}}</script>','index.html',v).includes('+989120000000'));

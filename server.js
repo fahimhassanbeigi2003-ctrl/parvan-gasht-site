@@ -15,6 +15,8 @@ const fontFiles = Object.freeze({
 const admin = require('./admin');
 const publicRates = require('./public-rates');
 const banners = require('./site-banners');
+const settings = require('./site-settings');
+const settingsRules = require('./site-settings-rules');
 const gallery = require('./site-gallery');
 const galleryRules = require('./gallery-rules');
 const mime = { '.css':'text/css; charset=utf-8', '.js':'application/javascript; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8', '.html':'text/html; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.gif':'image/gif', '.avif':'image/avif', '.ico':'image/x-icon' };
@@ -83,6 +85,16 @@ const server = http.createServer(async (req,res) => {
     if (['demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html'].includes(rel)) {
       res.setHeader('X-Frame-Options','SAMEORIGIN');
       res.setHeader('Content-Security-Policy',"frame-ancestors 'self'");
+    }
+    if(isPage && !['admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html'].includes(rel)){
+      let value=null;
+      if(pool){try{value=await settings.publicRead(pool);}catch(e){if(e.code!=='42P01')console.error('Site settings unavailable');}}
+      if(value){
+        const html=settingsRules.render(await fs.readFile(file,'utf8'),rel,value);
+        const bytes=Buffer.from(html);
+        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Length':bytes.length,'Cache-Control':'no-store'});
+        return res.end(req.method==='HEAD'?undefined:bytes);
+      }
     }
     res.writeHead(200,{'Content-Type':mime[path.extname(file).toLowerCase()],'Content-Length':stat.size});
     if (req.method==='HEAD') return res.end();
