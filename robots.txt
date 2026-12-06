@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /api/
+Disallow: /admin.html
+Disallow: /demo-booking.html
+Disallow: /passenger-preview.html
+Disallow: /voucher.html
+Disallow: /contract-preview.html
+Disallow: /customer-preview.html
+Sitemap: https://parvangashtcaspian.ir/sitemap.xml
