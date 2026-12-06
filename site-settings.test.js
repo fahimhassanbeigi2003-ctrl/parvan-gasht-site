@@ -22,3 +22,8 @@ assert.ok(r.render('<section class="hero" data-hero-art="default">','index.html'
 assert.ok(r.render('<section class="hero" data-hero-art="default">','index.html',chosen,{...photo,version:'x\'bad'}).includes('data-hero-art="default"'));
 
 assert.equal(r.clean({...r.defaults,support:'bad'}),null);assert.equal(r.clean({...r.defaults,officePhone:'bad'}),null);assert.equal(r.clean(r.defaults).support,'09397220939');assert.equal(r.render('<a href="tel:09397220939">۰۹۳۹۷۲۲۰۹۳۹</a>','booking.html',{...r.defaults,support:'09120000000'}),'<a href="tel:09120000000">۰۹۱۲۰۰۰۰۰۰۰</a>');
+assert.equal(r.clean(r.defaults).officeMapUrl,"https://maps.app.goo.gl/P3yqzJNJRQ9fiNAE9?g_st=ic");
+assert.equal(r.clean({...r.defaults,officeMapUrl:'javascript:alert(1)'}),null);
+assert.equal(r.clean({...r.defaults,officeMapUrl:'https://maps.app.goo.gl.evil.example/abc123'}),null);
+assert.equal(r.clean(Object.fromEntries(Object.entries(r.defaults).filter(([k])=>k!=='officeMapUrl'))).officeMapUrl,"https://maps.app.goo.gl/P3yqzJNJRQ9fiNAE9?g_st=ic");
+assert.equal(r.render('<a href="https://maps.app.goo.gl/P3yqzJNJRQ9fiNAE9?g_st=ic" data-office-map="true">نقشه</a>','about.html',{...r.defaults,officeMapUrl:'https://maps.app.goo.gl/Example123'}),'<a href="https://maps.app.goo.gl/Example123" data-office-map="true">نقشه</a>');
