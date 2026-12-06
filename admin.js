@@ -18,6 +18,8 @@ const passengerRules=require('./passenger-rules');
 const liveInquiries=require('./live-inquiries');
 const liveRules=require('./live-inquiry-rules');
 const liveRoute=require('./live-inquiry-route');
+const travelSources=require('./travel-sources');
+const travelSourceRules=require('./travel-source-rules');
 const sessions=new Map();
 let attempts=[];
 const digest=s=>crypto.createHash('sha256').update(s).digest();
@@ -54,6 +56,13 @@ module.exports=async function admin(req,res,url,pool,send){
     res.setHeader('Set-Cookie',cookieName+'=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0');return reply(200,{ok:true});
   }
   try{
+    if(route==='/api/admin/travel-sources'){
+      if(req.method==='GET')return reply(200,await travelSources.read(pool));
+      if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
+      let b;try{b=await body(req,24000)}catch{return reply(400,{error:'invalid_input'})}
+      if(!b||!(b.revision===null||liveRules.idValid(b.revision))||!travelSourceRules.clean(b.draft))return reply(400,{error:'invalid_input'});
+      const result=await travelSources.save(pool,b.draft,b.revision);return result?reply(200,result):reply(409,{error:'draft_changed'});
+    }
     if(route==='/api/admin/live-inquiries'){
       if(req.method==='GET'){const list=await liveInquiries.list(pool);let snapshot=null;try{snapshot=await publicRates.get(pool)}catch{}return reply(200,{enabled:liveRoute.enabled(),...list,items:list.items.map(item=>({...item,estimate:partyQuote.fromSnapshot(snapshot,item.trip),rateVersion:snapshot?.version??null}))});}
       if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
