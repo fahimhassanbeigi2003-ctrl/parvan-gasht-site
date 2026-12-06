@@ -121,7 +121,8 @@ module.exports=async function admin(req,res,url,pool,send){
         const acceptance=await contracts.accept(pool,row,b.hash);
         return acceptance?reply(200,{demo:true,acceptance}):reply(409,{error:'contract_changed'});
       }
-      return reply(200,{demo:true,snapshot,hash,acceptance:await contracts.find(pool,id)});
+      const saved=await contracts.find(pool,id);
+      return reply(200,{demo:true,snapshot,hash,createdAt:row.created_at,acceptance:saved?.snapshot_hash===hash?saved:null});
     }
     if(route==='/api/admin/demo-payment' && req.method==='POST'){
       let b;try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}
@@ -134,7 +135,7 @@ module.exports=async function admin(req,res,url,pool,send){
       const row=await finance.get(pool,id);if(!row||row.status!=='confirmed')return reply(404,{error:'not_found'});
       const amounts=finance.summary(row);if(amounts.paid===0)return reply(409,{error:'no_demo_payment'});
       const r=await pool.query("SELECT stage,amount_toman,created_at FROM demo_payments WHERE booking_id=$1 ORDER BY created_at",[id]);
-      return reply(200,{demo:true,id:row.id,trip:row.trip,...amounts,payments:r.rows});
+      return reply(200,{demo:true,id:row.id,createdAt:row.created_at,trip:row.trip,...amounts,payments:r.rows});
     }
     if(route==='/api/admin/passenger-preview'){
       if(req.method==='GET'){

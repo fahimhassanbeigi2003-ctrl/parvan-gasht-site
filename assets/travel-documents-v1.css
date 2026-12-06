@@ -1,0 +1,63 @@
+/* Parvan Gasht document system — screen and A4 printing */
+.control-page.document-page body{background:#f1eee8}
+.document-page main{max-width:880px}
+.document-page .document-sheet{position:relative;overflow:hidden;padding:0;background:#fff;border:1px solid #d8c49c;border-radius:20px;box-shadow:0 12px 35px #15294013}
+.document-page .document-sheet>header{border-radius:0;min-height:110px;padding:20px;box-shadow:none;background-image:linear-gradient(125deg,#263f58,#101b2d);border-bottom:4px solid #c9a45e}
+.document-page .document-sheet>header h1{font-size:clamp(20px,4vw,25px);color:#f5e1b5}
+.document-page .doc-en{font-size:10px;letter-spacing:1px;color:#dfc999;display:block}
+.document-page .document-sheet>section{padding:18px;border:0;margin:0;border-radius:0;box-shadow:none;background:#fff}
+.document-page .warning{background:#fff6ee;color:#823e27;border:1px solid #e6bfb0;font-size:13px;border-radius:10px;text-align:center;padding:10px}
+.document-page .document-title{font-size:23px;color:#152940;margin:16px 0 6px}
+.doc-reference{background:#f8f5ed;border:1px solid #e4d7bb;border-radius:12px;padding:12px;margin:12px 0;font-size:12px;overflow-wrap:anywhere}
+.doc-reference strong{display:block;color:#152940;font-size:14px}
+.doc-reference [dir=ltr]{display:block;text-align:left;font-variant-numeric:tabular-nums;font-size:12px}
+.doc-block{margin:18px 0;break-inside:avoid}
+.doc-block h3,.document-page #details>h3{font-size:16px;color:#152940;border-bottom:1px solid #e4d7bb;padding-bottom:8px;margin:12px 0}
+.doc-grid,.document-page #fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:12px 0;border:1px solid #e4dac7;border-radius:12px;overflow:hidden}
+.doc-grid dt,.doc-grid dd,.document-page #fields dt,.document-page #fields dd{margin:0;padding:9px 10px;border-bottom:1px solid #eae3d5;overflow-wrap:anywhere;min-width:0;font-size:13px;line-height:1.75}
+.doc-grid dt,.document-page #fields dt{color:#586575;background:#f8f6f0;font-weight:600}
+.doc-grid dd,.document-page #fields dd{color:#152940;background:#fff;font-weight:700}
+.doc-grid :nth-last-child(-n+2),.document-page #fields :nth-last-child(-n+2){border-bottom:0}
+.doc-amounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.doc-amount{padding:12px;background:#faf6ec;border:1px solid #e5d7b8;border-radius:10px;min-width:0}
+.doc-amount small{color:#667180;font-size:11px;display:block}
+.doc-amount strong{font-size:clamp(15px,3.8vw,22px);display:block;color:#152940;overflow-wrap:anywhere}
+.doc-amount.primary{background:#152940;border-color:#152940}.doc-amount.primary small{color:#e6d9bb}.doc-amount.primary strong{color:#f7e4b7}
+.doc-table-wrap{overflow:auto}
+.doc-table{width:100%;border-collapse:collapse;font-size:12px;text-align:right}
+.doc-table th{background:#f3ebd8;color:#152940;font-weight:700}
+.doc-table td,.doc-table th{padding:9px 7px;border:1px solid #e2d9c8;overflow-wrap:anywhere;vertical-align:top}
+.doc-note{font-size:12px;line-height:1.85;color:#536176}
+.doc-signatures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.doc-signature{border:1px dashed #c3ad80;min-height:80px;text-align:center;padding:10px;border-radius:10px;font-size:12px;color:#59677a}
+.doc-foot{margin-top:22px;border-top:2px solid #c9a45e;padding:12px 0 0;color:#526174;font-size:11px;text-align:center;break-inside:avoid}
+.document-page #terms{padding-right:22px;font-size:13px;line-height:2}.document-page #terms li{padding-bottom:8px;border-bottom:1px solid #eee8dc}
+.document-page #accepted{font-weight:700;background:#f6f1e5;padding:10px;border-radius:9px;font-size:13px}
+.document-page #fingerprint{font-size:10px;color:#526174;overflow-wrap:anywhere;word-break:break-all}
+.document-page #consent{background:#f9f7f1;border:1px solid #e4dac7;padding:12px;margin:16px 0;border-radius:11px}
+.document-page #consent label{font-size:13px}
+.document-page .doc-route{display:flex;align-items:center;justify-content:space-between;background:#f7f0e2;padding:14px;border:1px solid #e5d4ae;border-radius:12px;gap:8px;font-size:18px;color:#152940}
+.document-page .doc-route small{font-size:11px;color:#8f6c30}
+.document-page .doc-print{background:linear-gradient(125deg,#f6e5bb,#c9a45e);color:#152940;min-height:44px}
+@media(min-width:650px){.doc-amounts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:420px){.document-page .document-sheet>section{padding:12px}.document-page .document-sheet>header{padding:15px}.doc-grid dt,.doc-grid dd,.document-page #fields dt,.document-page #fields dd{font-size:12px;padding:8px}.doc-table td,.doc-table th{padding:7px 5px}}
+@page{size:A4 portrait;margin:13mm}
+@media print{
+ html.document-page,html.document-page body{background:white!important;color:#111!important;margin:0!important;padding:0!important;font-size:10pt!important}
+ .document-page main{max-width:none!important;width:100%!important;padding:0!important;margin:0!important}
+ .document-page .document-sheet{box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible!important}
+ .document-page .document-sheet>header{display:flex!important;min-height:auto!important;color:#152940!important;border-bottom:2px solid #9a7a3a!important;background:#fff!important;padding:0 0 10px!important;border-radius:0!important}
+ .document-page .document-sheet>header h1,.document-page .doc-en{color:#152940!important}
+ .document-page .document-sheet>section{padding:0!important}
+ .document-page .warning{border:1px solid #555!important;background:white!important;color:#222!important}
+ .document-page .doc-amounts{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .document-page .doc-amount,.document-page .doc-amount.primary{background:#fff!important;border:1px solid #c3c3c3!important}
+ .document-page .doc-amount strong,.document-page .doc-amount small{color:#111!important}
+ .document-page .doc-amount strong{font-size:13pt!important}
+ .document-page .doc-table th,.document-page .doc-grid dt,.document-page #fields dt{background:#f4f4f4!important}
+ .document-page .doc-block,.document-page .doc-reference,.document-page .doc-signatures,.document-page .doc-foot{break-inside:avoid}
+ .document-page .doc-table-wrap{overflow:visible!important}.document-page .doc-table thead{display:table-header-group}.document-page .doc-table tr{break-inside:avoid}
+ .document-page #terms li{break-inside:avoid}
+ .document-page button,.document-page a,.document-page .workspace-subnav,.document-page #consent,.document-page #msg{display:none!important}
+ .document-page .doc-print{display:none!important}
+}
