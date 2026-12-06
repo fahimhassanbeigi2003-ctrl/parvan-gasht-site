@@ -112,7 +112,7 @@ input[type=text],input[type=tel]{min-height:46px;border-radius:11px;font-size:16
   <p>پروان گشت کاسپین؛ قطار و هتل در یک بسته</p>
 </header>
 
-<p class="transfer-note" id="transferNote">درخواست اولیه؛ نرخ‌ها در حال تطبیق هستند و مبلغ قطعی پس از استعلام اعلام می‌شود. از ورود اطلاعات هویتی واقعی در این نسخه آزمایشی خودداری کنید.</p>
+<p class="transfer-note" id="rateStatus" role="status">در حال بررسی نرخ‌نامه آژانس...</p><p class="transfer-note" id="transferNote">درخواست اولیه؛ نرخ‌های منتشرشده از پنل آژانس دریافت می‌شوند و مبلغ قطعی پس از استعلام اعلام می‌شود. از ورود اطلاعات هویتی واقعی در این نسخه آزمایشی خودداری کنید.</p>
 <h2 data-step="۱">قطار و مدت اقامت</h2>
 <div class="lbl">قطار</div>
 <div class="seg t4" id="trains"></div>
@@ -150,6 +150,7 @@ input[type=text],input[type=tel]{min-height:46px;border-radius:11px;font-size:16
 </div>
 
 <script src="/assets/booking-flow.js"></script>
+<script src="/assets/public-rates-v1.js"></script>
 <script>
 /* ===== نرخ‌نامه (میلیون تومان، قیمت پایه ۲ شب) =====
    ترتیب: [نام، نوع، منو، آدرس، فاصله پیاده تا حرم (دقیقه)، هر شب اضافه، [رجا، غدیر، ۶ تخته، فدک/زندگی]] */
@@ -172,7 +173,9 @@ var HOTEL_PHOTOS={"مرتضوی":{"src":"https://www.bamekhalkhal.com/fa/user/pi
 var S={train:0,nights:2,hotel:-1};
 var $=function(i){return document.getElementById(i)};
 var fa=function(n){return Number(n).toLocaleString('fa-IR')};
-function price(h){var m=h[6][S.train]+(S.nights===4?2*h[5]:0);return Math.round(m*1e6)}
+var liveRates=null;
+function price(h){return ParvanRates.amount(liveRates?.[h[0]],ParvanFlow.trains[S.train],S.nights)}
+function rateText(n){return Number.isFinite(n)?fa(n)+" تومان":"استعلام قیمت"}
 function norm(s){return String(s).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).trim()}
 
 function seg(id,items,key){
@@ -191,10 +194,10 @@ function drawHotels(){
   $('hotels').innerHTML=HOTELS.map(function(h,i){
     return '<label class="row"><input type="radio" name="h" value="'+i+'"'+(S.hotel===i?' checked':'')+'>'
     +hotelPhoto(h[0])
-    +'<div class="top"><span class="nm">'+h[0]+'</span><span class="pr">'+fa(price(h))+'<small>تومان</small></span></div>'
+    +'<div class="top"><span class="nm">'+h[0]+'</span><span class="pr">'+rateText(price(h))+'</span></div>'
     +'<div class="meta">'+h[3]+'، '+fa(h[4])+' دقیقه پیاده تا حرم</div>'
     +'<div class="tags"><span>'+h[1]+'</span><span class="'+(h[2]==='بوفه'?'buf':'')+'">غذا: '+h[2]+'</span></div>'
-    +'<div class="xtra">هر شب اضافه: '+fa(Math.round(h[5]*1e6))+' تومان</div></label>';
+    +'<div class="xtra">هر شب اضافه: '+rateText(liveRates?.[h[0]]?.extra)+'</div></label>';
   }).join('');
 }
 $('hotels').onchange=function(e){S.hotel=+e.target.value;$('hotelErr').textContent='';drawSum()};
@@ -202,7 +205,7 @@ $('hotels').onchange=function(e){S.hotel=+e.target.value;$('hotelErr').textConte
 function drawSum(){
   var h=HOTELS[S.hotel];
   $('sum').innerHTML=h
-    ?'<div>'+h[0]+' | قطار '+TRAINS[S.train]+' | '+fa(S.nights)+' شب</div><div>قیمت پایه نرخ‌نامه: <b>'+fa(price(h))+'</b> تومان</div><div class="note">قیمت نهایی بعد از بررسی تعداد مسافران، سن‌ها و تخفیف‌ها توسط آژانس اعلام می‌شود.</div>'
+    ?'<div>'+h[0]+' | قطار '+TRAINS[S.train]+' | '+fa(S.nights)+' شب</div><div>قیمت پایه نرخ‌نامه: <b>'+rateText(price(h))+'</b></div><div class="note">قیمت نهایی بعد از بررسی تعداد مسافران، سن‌ها و تخفیف‌ها توسط آژانس اعلام می‌شود.</div>'
     :'<div>هتل را انتخاب کنید تا قیمت پایه اینجا نمایش داده شود.</div>';
 }
 function drawAll(){drawCtl();drawHotels();drawSum()}
@@ -284,7 +287,7 @@ function build(){
   var h=HOTELS[S.hotel];
   return 'درخواست رزرو تور مشهد | پروان گشت کاسپین\n'
   +'هتل: '+h[0]+' ('+h[1]+'، غذا '+h[2]+')\nقطار: '+TRAINS[S.train]+'\nمدت اقامت: '+fa(S.nights)+' شب\n'
-  +'قیمت پایه نرخ‌نامه: '+fa(price(h))+' تومان\n\nمسافران ('+fa(rows.length)+' نفر) | '+counts()+'\n'+rows.join('\n')
+  +'قیمت پایه نرخ‌نامه: '+rateText(price(h))+'\n\nمسافران ('+fa(rows.length)+' نفر) | '+counts()+'\n'+rows.join('\n')
   +'\n\nسرپرست: '+cn.value.trim()+' | '+norm(cp.value);
 }
 $('send').onclick=function(){
@@ -301,8 +304,9 @@ $('copy').onclick=function(){
 var selected=ParvanFlow.fromSearch(location.search,HOTELS.map(function(h){return h[0]}));
 S.train=ParvanFlow.trains.indexOf(selected.train);S.nights=selected.nights;S.hotel=HOTELS.findIndex(function(h){return h[0]===selected.hotel});
 drawAll();setCount(selected.manual?1:selected.count);
-if(location.search){$('transferNote').textContent=selected.manual?'گروه ۱۲ نفر و بیشتر نیازمند تماس مستقیم با آژانس است.':'انتخاب‌ها از صفحه اصلی منتقل شدند. نرخ‌ها نیازمند تطبیق و تأیید آژانس‌اند. در این نسخه اطلاعات هویتی واقعی وارد نکنید.';}
+if(location.search){$('transferNote').textContent=selected.manual?'گروه ۱۲ نفر و بیشتر نیازمند تماس مستقیم با آژانس است.':'انتخاب‌ها از صفحه اصلی منتقل شدند. مبلغ قطعی نیازمند تأیید آژانس است. در این نسخه اطلاعات هویتی واقعی وارد نکنید.';}
 if(selected.manual){$('send').disabled=true;$('send').textContent='برای گروه ۱۲ نفر و بیشتر تماس بگیرید';}
+fetch('/api/rates',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(b=>{liveRates=ParvanRates.rows(b,HOTELS.map(h=>h[0]));$('rateStatus').textContent=liveRates?'نرخ‌نامه منتشرشده آژانس؛ مبلغ قطعی پس از استعلام':'نرخ‌نامه عمومی هنوز منتشر نشده؛ لطفاً استعلام بگیرید.';drawAll()}).catch(()=>{$('rateStatus').textContent='نرخ‌نامه در دسترس نیست؛ لطفاً استعلام بگیرید.'});
 </script>
 </body>
 </html>

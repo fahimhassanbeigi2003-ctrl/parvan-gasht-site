@@ -472,9 +472,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
   </div>
   <div class="results-bar"><span><b id="hotelCount">۱۱ هتل</b> بر اساس نرخ‌نامه انتخابی</span><span class="capacity-note">● ظرفیت اتاق برای تاریخ شما باید استعلام شود</span></div>
   <div class="compare-toolbar"><div><strong>مقایسه مستقیم هتل‌ها</strong><small>تا سه هتل را انتخاب کنید و نرخ، فاصله تا حرم و امکانات ثبت‌شده را کنار هم ببینید.</small></div><div class="compare-actions"><button type="button" class="btn btn-dark" id="compareOpen" disabled>مقایسه (۰ از ۳)</button><button type="button" class="btn btn-light" id="compareClear" disabled>پاک کردن</button></div></div><p class="compare-status" id="compareStatus" role="status" aria-live="polite"></p>
-  <div class="hotel-grid" id="hotelGrid"></div>
+  <p id="publicRateStatus" class="price-note" role="status">در حال بررسی نرخ‌نامه آژانس...</p><div class="hotel-grid" id="hotelGrid"></div>
   <div class="empty-state" id="emptyState"><strong>هتلی با این مشخصات پیدا نشد.</strong> نام یا فیلتر درجه هتل را تغییر دهید.</div>
-  <p class="footnote">نرخ‌های این صفحه و فرم رزرو هنوز در حال تطبیق هستند؛ مبلغ نهایی را فقط از آژانس استعلام کنید.</p>
+  <p class="footnote">نرخ‌های منتشرشده از پنل آژانس دریافت می‌شوند؛ مبلغ نهایی را از آژانس استعلام کنید.</p>
   <p class="footnote">نکته: این فهرست، نرخ‌نامه و گزینه‌های معرفی‌شده توسط آژانس است؛ خالی یا پر بودن اتاق‌ها تا زمان اتصال به سامانه زنده هتل، فقط پس از استعلام دستی تأیید می‌شود.</p>
  </div>
 </section>
@@ -608,6 +608,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
 <dialog class="pv-dialog" id="compareDialog" aria-labelledby="compareTitle"><div class="dialog-head"><h2 id="compareTitle">مقایسه تور مشهد</h2><button class="dialog-close" type="button" data-close="compareDialog" aria-label="بستن">×</button></div><div class="dialog-body"><p id="compareContext"></p><div class="comparison-scroll" tabindex="0" aria-label="جدول مقایسه؛ قابل پیمایش افقی"><table class="comparison-table" id="compareTable"></table></div><p class="dialog-note">نرخ‌های مقایسه از نرخ‌نامه همین صفحه هستند و به معنای قیمت قطعی، موجودی یا رزرو تأییدشده نیستند. رنگ سبز کمترین نرخ یا فاصله در گزینه‌های انتخاب‌شده را مشخص می‌کند.</p></div></dialog>
 <dialog class="pv-dialog photo-dialog" id="photoDialog" aria-labelledby="photoTitle"><div class="dialog-head"><h2 id="photoTitle">نمایش تصویر</h2><button class="dialog-close" type="button" data-close="photoDialog" aria-label="بستن">×</button></div><div class="dialog-body"><img id="photoLarge" alt="" referrerpolicy="no-referrer"><p class="photo-error" id="photoError" hidden>تصویر در دسترس نیست.</p><div class="photo-caption" id="photoCaption"></div><a id="photoSource" target="_blank" rel="noopener noreferrer" hidden>منبع تصویر</a><div class="photo-nav" id="photoNav"><button type="button" id="photoPrev">قبلی</button><button type="button" id="photoNext">بعدی</button></div></div></dialog>
 <script src="/assets/booking-flow.js"></script>
+<script src="/assets/public-rates-v1.js"></script>
 <script>
 const hotels = [{"name": "مرتضوی", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۸", "walk": 12, "meal": "انتخابی", "extra": 1200000, "prices": {"raja": 6180000, "ghadir": 6950000, "six": 5820000, "fadaak": 11500000}, "image": "https://www.bamekhalkhal.com/fa/user/pic/0924173501.jpeg", "source": "https://www.bamekhalkhal.com/fa/user/temp.php?idcity=91&idhotel=399&irantech_parvaz=iranhoteldetail&level22=15"}, {"name": "مدینه النور", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضا ۵", "walk": 6, "meal": "انتخابی", "extra": 1500000, "prices": {"raja": 6980000, "ghadir": 7800000, "six": 6620000, "fadaak": 12300000}, "image": "https://www.mashhadhotels.net/images/madinenoor/madineoor-6.jpg", "source": "https://www.mashhadhotels.net/mashhad-hotel-apartment/item/609"}, {"name": "زنبق", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "سرشور ۱۲", "walk": 2, "meal": "انتخابی", "extra": 1500000, "prices": {"raja": 6780000, "ghadir": 7600000, "six": 6420000, "fadaak": 12100000}, "image": null, "source": null}, {"name": "مارین", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۵", "walk": 10, "meal": "انتخابی", "extra": 1300000, "prices": {"raja": 6380000, "ghadir": 7140000, "six": 6020000, "fadaak": 11700000}, "image": null, "source": null}, {"name": "پایتخت", "kind": "هتل‌آپارتمان", "type": "apartment", "address": "امام رضای ۱", "walk": 3, "meal": "انتخابی", "extra": 1700000, "prices": {"raja": 7180000, "ghadir": 7940000, "six": 6820000, "fadaak": 12500000}, "image": "https://www.mashhadhotels.net/images/payetakht/payetakhat7.jpg", "source": "https://mashhadhotels.net/mashhad-hotel-apartment/item/45"}, {"name": "میبد", "kind": "هتل ۲ ستاره", "type": "2", "address": "خیابان شیرازی", "walk": 7, "meal": "انتخابی", "extra": 1600000, "prices": {"raja": 6980000, "ghadir": 7740000, "six": 6620000, "fadaak": 12300000}, "image": null, "source": "https://pasha24.net/hotel/هتل-میبد-مشهد/"}, {"name": "گوهر", "kind": "هتل ۳ ستاره", "type": "3", "address": "امام رضای ۵", "walk": 5, "meal": "انتخابی", "extra": 1900000, "prices": {"raja": 7580000, "ghadir": 8340000, "six": 7220000, "fadaak": 12900000}, "image": "https://www.mashhadhotels.net/images/gohar/gohar-19.jpg", "source": "https://www.mashhadhotels.net/mashhad-hotel-booking/three-star/item/598"}, {"name": "منجی", "kind": "هتل ۳ ستاره", "type": "3", "address": "جنوب بازار رضا", "walk": 3, "meal": "انتخابی", "extra": 3200000, "prices": {"raja": 10180000, "ghadir": 10940000, "six": 9820000, "fadaak": 15500000}, "image": "https://fa.tripyar.com/uploads/picture/1233/monji11.jpg", "source": "https://fa.tripyar.com/iran/خراسان-رضوی/مشهد/اقامت/هتل/مدرن/هتل-منجی-مشهد.html"}, {"name": "نور", "kind": "هتل ۳ ستاره", "type": "3", "address": "میدان بیت‌المقدس", "walk": 5, "meal": "بوفه", "extra": 3100000, "prices": {"raja": 9980000, "ghadir": 10740000, "six": 9620000, "fadaak": 15300000}, "image": "https://tripyar.com/uploads/picture/454/6.jpg", "source": "https://tripyar.com/iran/razavi-khorasan/mashhad/accommodations/hotels/modern/noor-hotel-mashhad.html"}, {"name": "حیات شرق", "kind": "هتل‌آپارتمان ۳ ستاره", "type": "3", "address": "نواب صفوی ۱۰", "walk": 12, "meal": "بوفه", "extra": 4080000, "prices": {"raja": 11940000, "ghadir": 12700000, "six": 11580000, "fadaak": 17260000}, "image": "https://hayaatgrandhotel.com/_nuxt/hotel01.74Vt2R2W.jpg", "source": "https://www.hayaatgrandhotel.com/"}, {"name": "کیانا", "kind": "هتل ۴ ستاره", "type": "4", "address": "امام رضا ۲", "walk": 4, "meal": "بوفه", "extra": 5600000, "prices": {"raja": 14980000, "ghadir": 15740000, "six": 14620000, "fadaak": 20300000}, "image": "https://iran.1stquest.com/storage/images/hotel/static/26e0727ad91cbcfe006d3eb6448e9cc8.jpg", "source": "https://iran.1stquest.com/hotel/mashhad/kiana-hotel"}];
 const trains = [
@@ -625,8 +626,9 @@ function refreshBookingLink(){
 }
 
 const fmt = n => new Intl.NumberFormat("fa-IR").format(Math.round(n));
-const toman = n => fmt(n) + " تومان";
-const stayPrice = (hotel, train, nights=state.stay) => hotel.prices[train] + (nights===4 ? hotel.extra*2 : 0);
+const toman = n => Number.isFinite(n)?fmt(n)+" تومان":"استعلام قیمت";
+let liveRates=null;
+const stayPrice = (hotel, train, nights=state.stay) => ParvanRates.amount(liveRates?.[hotel.name],train,nights);
 const currentPrice = hotel => stayPrice(hotel, state.selectedTrain, state.stay);
 function updateAges(){
  const row=document.getElementById("agesRow");
@@ -675,7 +677,7 @@ function buildComparison(){
  const body=document.createElement("tbody");function row(label,values,best){const r=document.createElement("tr");cell(r,"th",label);values.forEach((v,i)=>cell(r,"td",v,best?best(i):""));body.append(r)}
  const prices=items.map(currentPrice),walks=items.map(h=>h.walk),minP=Math.min(...prices),minW=Math.min(...walks);
  document.getElementById("compareContext").textContent=fmt(state.stay)+" شب اقامت | "+trains.find(t=>t.key===state.selectedTrain).label;
- row("درجه",items.map(h=>h.kind));row("فاصله پیاده تا حرم",walks.map(n=>fmt(n)+" دقیقه"),i=>walks[i]===minW?"best-walk":"");row("آدرس",items.map(h=>h.address));row("منوی غذا",items.map(h=>h.meal));row("نرخ قطار انتخابی",prices.map(toman),i=>prices[i]===minP?"best-price":"");row("هر شب اضافه",items.map(h=>toman(h.extra)));trains.forEach(t=>row(t.label,items.map(h=>toman(stayPrice(h,t.key)))));
+ row("درجه",items.map(h=>h.kind));row("فاصله پیاده تا حرم",walks.map(n=>fmt(n)+" دقیقه"),i=>walks[i]===minW?"best-walk":"");row("آدرس",items.map(h=>h.address));row("منوی غذا",items.map(h=>h.meal));row("نرخ قطار انتخابی",prices.map(toman),i=>liveRates&&prices[i]===minP?"best-price":"");row("هر شب اضافه",items.map(h=>toman(liveRates?.[h.name]?.extra)));trains.forEach(t=>row(t.label,items.map(h=>toman(stayPrice(h,t.key)))));
  const actions=document.createElement("tr");cell(actions,"th","انتخاب");items.forEach(h=>{const td=document.createElement("td"),btn=document.createElement("button");btn.type="button";btn.className="btn btn-gold";btn.textContent="استعلام "+h.name;btn.addEventListener("click",()=>{cmpDialog.close();selectHotel(h)});td.append(btn);actions.append(td)});body.append(actions);table.append(body);cmpDialog.showModal();
 }
 cmpOpen.addEventListener("click",buildComparison);
@@ -694,8 +696,8 @@ function renderHotels(){
  const type=document.getElementById("classFilter").value;
  const sort=document.getElementById("sortFilter").value;
  let rows=hotels.filter(h=>(!q||h.name.includes(q))&&(type==="all"||h.type===type));
- if(sort==="low") rows.sort((a,b)=>currentPrice(a)-currentPrice(b));
- if(sort==="high") rows.sort((a,b)=>currentPrice(b)-currentPrice(a));
+ if(liveRates&&sort==="low") rows.sort((a,b)=>currentPrice(a)-currentPrice(b));
+ if(liveRates&&sort==="high") rows.sort((a,b)=>currentPrice(b)-currentPrice(a));
  if(sort==="near") rows.sort((a,b)=>a.walk-b.walk);
  const grid=document.getElementById("hotelGrid");
  grid.innerHTML="";
@@ -716,12 +718,12 @@ function renderHotels(){
     <div class="hotel-meta"><span><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg> ${h.address}</span><span><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> ${fmt(h.walk)} دقیقه تا حرم</span><span><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18m10-18c-2 3-3 6-3 9h4v9m0-18v9"/></svg> ${h.meal}</span></div>
     <div class="price-box">
      <div class="price-head"><span>نرخ ${fmt(state.stay)} شب · ${trainLabel}</span><b>به تومان</b></div>
-     <div class="price-main"><strong>${fmt(p)}</strong><small>تومان</small></div>
-     <div class="price-sub">${state.stay===4?"برآورد: نرخ ۲ شب + دو شب اضافه هتل":"نرخ پایه طبق PDF تایپی آبان"}</div>
+     <div class="price-main"><strong>${p===null?"استعلام قیمت":fmt(p)}</strong><small>${p===null?"":"تومان"}</small></div>
+     <div class="price-sub">${!liveRates?"در انتظار انتشار نرخ‌نامه تأییدشده":state.stay===4?"برآورد: نرخ ۲ شب + دو شب اضافه هتل":"نرخ پایه منتشرشده توسط آژانس"}</div>
      <details class="more-prices"><summary>مشاهده نرخ با سایر قطارها</summary><div class="price-list">${extraRows}</div></details>
     </div>
     <label class="compare-select"><input type="checkbox" data-compare="${h.name}"> افزودن به مقایسه</label>
-    <div class="hotel-bottom"><span class="extra-night">هر شب اضافه هتل<b>${toman(h.extra)}</b></span><button class="btn btn-gold" type="button" data-select="${h.name}">انتخاب و استعلام</button></div>
+    <div class="hotel-bottom"><span class="extra-night">هر شب اضافه هتل<b>${toman(liveRates?.[h.name]?.extra)}</b></span><button class="btn btn-gold" type="button" data-select="${h.name}">انتخاب و استعلام</button></div>
    </div>`;
   grid.appendChild(card);
  });
@@ -813,6 +815,7 @@ document.getElementById("formTrain").addEventListener("change",e=>{
  renderHotels();
 });
 renderHotels();
+fetch("/api/rates",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(b=>{liveRates=ParvanRates.rows(b,hotels.map(h=>h.name));document.getElementById("publicRateStatus").textContent=liveRates?"نرخ‌نامه منتشرشده آژانس؛ ظرفیت و مبلغ نهایی نیازمند استعلام":"نرخ‌نامه عمومی هنوز منتشر نشده؛ لطفاً استعلام بگیرید.";renderHotels()}).catch(()=>{document.getElementById("publicRateStatus").textContent="نرخ‌نامه در دسترس نیست؛ لطفاً استعلام بگیرید."});
 </script>
  <nav class="quick-dock" aria-label="دسترسی سریع"><a class="dock-contact" href="tel:09128827008"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 18 18 0 0 1-8-2.8 18 18 0 0 1-5.5-5.5 18 18 0 0 1-2.8-8A2 2 0 0 1 5.5 3h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 2l-1.3 1.2a14 14 0 0 0 5.2 5.2l1.2-1.3a2 2 0 0 1 1.7-.5l2.8.5a2 2 0 0 1 1.7 2z"/></svg> تماس</a><a class="dock-book" href="booking.html"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6zM15 6v2m0 3v2m0 3v2"/></svg> رزرو تور مشهد</a></nav>
 <script>

@@ -2,6 +2,7 @@
 const crypto=require('node:crypto');
 const {allowedPost}=require('./admin-origin');
 const pricing=require('./pricing');
+const publicRates=require('./public-rates');
 const finance=require('./demo-finance');
 const contracts=require('./demo-contract');
 const passengerRules=require('./passenger-rules');
@@ -96,6 +97,15 @@ module.exports=async function admin(req,res,url,pool,send){
       const row=(await pricing.list(pool)).find(h=>h.id===b.hotel);
       const result=passengerRules.preview(row,b);
       return result?reply(200,result):reply(400,{error:'invalid_input'});
+    }
+    if(route==='/api/admin/rate-publication'){
+      if(req.method==='GET')return reply(200,await publicRates.review(pool));
+      if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
+      let b;try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}
+      if(b?.action==='withdraw'&&b.confirmed===true){await publicRates.withdraw(pool);return reply(200,{published:false});}
+      if(b?.action!=='publish'||b.confirmed!==true||typeof b.version!=='string'||!/^[a-f0-9]{64}$/.test(b.version))return reply(400,{error:'invalid_input'});
+      const result=await publicRates.publish(pool,b.version);
+      return result?reply(200,result):reply(409,{error:'draft_changed'});
     }
     if(route==='/api/admin/rates' || route==='/api/admin/quote' || route==='/api/admin/demo-from-quote'){
       await pricing.init(pool);

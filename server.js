@@ -8,6 +8,7 @@ const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env
 if (pool) pool.on('error', () => console.error('Database pool error'));
 const root = __dirname;
 const admin = require('./admin');
+const publicRates = require('./public-rates');
 const mime = { '.css':'text/css; charset=utf-8', '.js':'application/javascript; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8', '.html':'text/html; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.gif':'image/gif', '.avif':'image/avif', '.ico':'image/x-icon' };
 const send = (res, status, body) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(body)); };
 const server = http.createServer(async (req,res) => {
@@ -18,6 +19,11 @@ const server = http.createServer(async (req,res) => {
     const url = new URL(req.url,'http://localhost');
     if (await admin(req,res,url,pool,send)) return;
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res,405,{error:'method_not_allowed'});
+    if (url.pathname === '/api/rates') {
+      if (!pool) return send(res,503,{published:false});
+      try { return send(res,200,await publicRates.get(pool)); }
+      catch { return send(res,503,{published:false}); }
+    }
     if (url.pathname === '/api/health') {
       if (!pool) return send(res,503,{status:'not_ready'});
       try { await pool.query('SELECT 1'); return send(res,200,{status:'ok',database:'connected'}); }
@@ -27,7 +33,7 @@ const server = http.createServer(async (req,res) => {
     const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
     const isPage = ['index.html','booking.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','tour-mashhad.html','tour-kish.html','tour-van.html','tour-istanbul.html','tour-armenia.html','tour-kusadasi.html'].includes(rel);
     const isSeo = ['robots.txt','sitemap.xml'].includes(rel);
-    const isAsset = ['assets/brand-v2.css','assets/booking-flow.js'].includes(rel);
+    const isAsset = ['assets/brand-v2.css','assets/booking-flow.js','assets/public-rates-v1.js'].includes(rel);
     const isImage = /^images\/[a-zA-Z0-9_./-]+$/.test(rel) && !rel.split('/').some(s=>s==='..'||s==='.') && mime[path.extname(rel).toLowerCase()] && ['.png','.jpg','.jpeg','.webp','.svg','.gif','.avif','.ico'].includes(path.extname(rel).toLowerCase());
     if (!isPage && !isImage && !isSeo && !isAsset) return send(res,404,{error:'not_found'});
     const file = await fs.realpath(path.join(root,rel));
