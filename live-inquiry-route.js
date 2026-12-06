@@ -1,5 +1,6 @@
 'use strict';
 const {allowedPost}=require('./admin-origin'),rules=require('./live-inquiry-rules'),store=require('./live-inquiries');
+const payment=require('./pre-registration-payment');
 const enabled=()=>process.env.INQUIRY_MODE==='pilot';
 const windows=new Map();
 function limit(key,max,now=Date.now()){const current=windows.get(key);if(!current||now-current.start>=60000){windows.set(key,{start:now,count:1});return true;}if(current.count>=max)return false;current.count++;return true;}
@@ -21,7 +22,7 @@ async function handle(req,res,url,pool,send){
  try{
  if(path.endsWith('/track')){
   if(!b||Object.keys(b).length!==1||!rules.tokenValid(b.token))return reply(400,{error:'invalid_input'});
-  const item=await store.track(pool,b.token);return item?reply(200,item):reply(404,{error:'not_found'});
+  const item=await store.track(pool,b.token);return item?reply(200,{...item,payment:payment.details(item.status)}):reply(404,{error:'not_found'});
  }
  const trip=rules.clean(b);if(!trip)return reply(400,{error:'invalid_input'});
  const result=await store.create(pool,b.token,trip);

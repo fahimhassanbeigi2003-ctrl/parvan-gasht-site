@@ -1,0 +1,16 @@
+/* Refined sales support and checkout information */
+.pv-contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin:12px 0}
+.pv-contact-card{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #dfd1b3;border-radius:14px;background:#fffefa;color:#152940;text-decoration:none;box-shadow:0 6px 18px #1529400b;min-width:0}
+.pv-contact-card svg{color:#987438;width:22px;height:22px;flex:none;margin-top:3px}
+.pv-contact-card b,.pv-contact-card small,.pv-contact-card strong{display:block}
+.pv-contact-card b{font-size:13px;font-weight:800}.pv-contact-card small{font-size:11px;color:#59677a;line-height:1.75}.pv-contact-card strong{margin-top:5px;font-size:15px;letter-spacing:.2px;text-align:right}
+.pv-contact-card:first-child{background:#152940;color:#f8e5b6;border-color:#c9a45e}.pv-contact-card:first-child svg{color:#e8d19a}.pv-contact-card:first-child small{color:#e5e9ef}
+.pv-office-address{line-height:2;color:#435368;font-size:14px}
+.pv-map-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;min-height:44px;background:linear-gradient(125deg,#f6e5bb,#d3ad61);border:1px solid #d5bd85;border-radius:11px;color:#152940;text-decoration:none;font-weight:700}
+.pv-map-note{display:block;color:#526174;font-size:11px;margin-top:5px}
+.pv-checkout-trust{display:flex;align-items:flex-start;gap:10px;background:#f8f5ed;border:1px solid #e4d7bb;border-radius:13px;padding:14px;margin:12px 0;color:#152940}.pv-checkout-trust svg{width:26px;height:26px;flex:none;color:#987438}.pv-checkout-trust b{font-weight:800}.pv-checkout-trust p{font-size:12px;line-height:1.9;margin:4px 0 0;color:#526174}
+.pv-payment-panel{margin:14px 0;padding:16px;border:1px solid #dfcda5;border-radius:14px;background:#fffefa;color:#152940}.pv-payment-panel h3{margin:0 0 8px;font-size:16px}.pv-payment-panel p{font-size:12px;line-height:1.9}
+.pv-card-number{background:#152940;color:#f5e1b5;border-radius:12px;padding:16px;text-align:center;direction:ltr;letter-spacing:1px;font-variant-numeric:tabular-nums;font-weight:800;overflow-wrap:anywhere;margin:10px 0}
+.home-page .contact-inner{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:24px}.pv-footer .pv-map-link{color:#152940!important}.pv-footer .pv-map-note{color:#e0e5ed}.pv-footer .footer-links .pv-map-link svg{color:#152940}
+@media(max-width:700px){.home-page .contact-inner{grid-template-columns:1fr;gap:8px}.pv-contact-card{padding:10px;gap:7px}.pv-contact-card svg{width:18px;height:18px}.pv-contact-card b{font-size:12px}.pv-contact-card strong{font-size:12px}.pv-contact-card small{font-size:10px}.pv-contact-grid{gap:7px}}
+@media(max-width:350px){.pv-contact-grid{grid-template-columns:1fr}}

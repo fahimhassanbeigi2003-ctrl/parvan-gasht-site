@@ -1,0 +1,1 @@
+'use strict';const a=require('node:assert/strict'),p=require('./pre-registration-payment');const env={PRE_REG_CARD_DISPLAY:'verified',PRE_REG_CARD_NUMBER:'',PRE_REG_CARD_HOLDER:'نمونه'};a.equal(p.details('new',env),null);a.equal(p.details('reviewed',env),null);a.equal(p.details('reviewed',{}),null);a.equal(p.validCard('123'),false);a.equal(p.validCard('0000000000000000'),false);

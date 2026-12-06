@@ -11,7 +11,7 @@ assert.equal(r.render(r.defaults.address,'about.html',v),'آدرس جدید &amp
 assert.equal(r.render('<h1>سفر مشهد را<br><span>با خیال آسوده</span> برنامه‌ریزی کنید</h1>','index.html',v),'<h1>سفر تازه<br><span>با خیال آسوده</span> برنامه‌ریزی کنید</h1>');
 assert.equal(r.render('<title>'+r.defaults.seoTitle+'</title>','index.html',v),'<title>عنوان جدید</title>');
 assert.equal(r.render('tel:09128827008','index.html',null),'tel:09128827008');
-assert.ok(r.render('<script type="application/ld+json">{"@type":"TravelAgency","address":{}}</script>','index.html',v).includes('+989120000000'));
+assert.ok(r.render('<script type="application/ld+json">{"@type":"TravelAgency","address":{}}</script>','index.html',v).includes('+989397220939'));
 
 assert.equal(r.clean({...r.defaults,heroImageSlot:'7'}),null);
 assert.equal(r.clean(r.defaults).heroImageSlot,'0');
@@ -20,3 +20,5 @@ const chosen={...r.defaults,heroImageSlot:'2'},photo={slot:2,version:'aaaaaaaa-b
 assert.ok(r.render('<section class="hero" data-hero-art="default">','index.html',chosen,photo).includes('/api/gallery-image?slot=2&amp;v='));
 assert.ok(r.render('<section class="hero" data-hero-art="default">','index.html',chosen,{...photo,slot:3}).includes('data-hero-art="default"'));
 assert.ok(r.render('<section class="hero" data-hero-art="default">','index.html',chosen,{...photo,version:'x\'bad'}).includes('data-hero-art="default"'));
+
+assert.equal(r.clean({...r.defaults,support:'bad'}),null);assert.equal(r.clean({...r.defaults,officePhone:'bad'}),null);assert.equal(r.clean(r.defaults).support,'09397220939');assert.equal(r.render('<a href="tel:09397220939">۰۹۳۹۷۲۲۰۹۳۹</a>','booking.html',{...r.defaults,support:'09120000000'}),'<a href="tel:09120000000">۰۹۱۲۰۰۰۰۰۰۰</a>');
