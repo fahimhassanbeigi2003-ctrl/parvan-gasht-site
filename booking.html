@@ -152,19 +152,7 @@ input[type=text],input[type=tel]{min-height:46px;border-radius:11px;font-size:16
 /* ===== نرخ‌نامه (میلیون تومان، قیمت پایه ۲ شب) =====
    ترتیب: [نام، نوع، منو، آدرس، فاصله پیاده تا حرم (دقیقه)، هر شب اضافه، [رجا، غدیر، ۶ تخته، فدک/زندگی]] */
 var TRAINS=['رجا','غدیر','۶ تخته','فدک / زندگی'];
-var HOTELS=[
-['مرتضوی','آپارتمان','انتخابی','امام رضا ۸',12,1.2,[7.4,7.7,6.4,13.1]],
-['مدینه النور','آپارتمان','انتخابی','امام رضا ۵',6,1.5,[8.2,8.56,7.2,13.9]],
-['زنبق','آپارتمان','انتخابی','سرشور ۱۲',2,1.5,[8,8.36,7,13.7]],
-['مارین','آپارتمان','انتخابی','امام رضا ۵',10,1.3,[7.6,7.9,6.6,13.3]],
-['پایتخت','آپارتمان','انتخابی','امام رضا ۱',3,1.7,[8.4,8.7,7.4,14.1]],
-['میبد','۲ ستاره','انتخابی','خیابان شیرازی',7,1.6,[8.2,8.5,7.2,13.9]],
-['گوهر','۳ ستاره','انتخابی','امام رضا ۵',5,1.9,[8.8,9.1,7.8,14.5]],
-['منجی','۳ ستاره','انتخابی','جنوب بازار رضا',3,3.2,[11.4,11.7,10.4,17.1]],
-['نور','۳ ستاره','بوفه','میدان بیت‌المقدس',5,3.1,[11.2,10.74,10.2,16.9]],
-['حیات شرق','آپارتمان ۳ ستاره','بوفه','نواب صفوی ۱۰',12,4.08,[13.16,13.46,12.16,18.86]],
-['کیانا','۴ ستاره','بوفه','امام رضا ۲',4,5.6,[16.2,16.5,15.2,21.9]]
-];
+var HOTELS=[["مرتضوی","آپارتمان","انتخابی","امام رضا ۸",12,1.2,[7.4,7.7,6.4,13.1]],["مدینه النور","آپارتمان","انتخابی","امام رضا ۵",6,1.5,[8.2,8.56,7.2,13.9]],["زنبق","آپارتمان","انتخابی","سرشور ۱۲",2,1.5,[8,8.36,7,13.7]],["مارین","آپارتمان","انتخابی","امام رضا ۵",10,1.3,[7.6,7.9,6.6,13.3]],["پایتخت","آپارتمان","انتخابی","امام رضا ۱",3,1.7,[8.4,8.7,7.4,14.1]],["میبد","۲ ستاره","انتخابی","خیابان شیرازی",7,1.6,[8.2,8.5,7.2,13.9]],["گوهر","۳ ستاره","انتخابی","امام رضا ۵",5,1.9,[8.8,9.1,7.8,14.5]],["منجی","۳ ستاره","انتخابی","جنوب بازار رضا",3,3.2,[11.4,11.7,10.4,17.1]],["نور","۳ ستاره","بوفه","میدان بیت‌المقدس",5,3.1,[11.2,10.74,10.2,16.9]],["حیات شرق","آپارتمان ۳ ستاره","بوفه","نواب صفوی ۱۰",12,4.08,[13.16,13.46,12.16,18.86]],["کیانا","۴ ستاره","بوفه","امام رضا ۲",4,5.6,[16.2,16.5,15.2,21.9]]];
 var SLUG=['mortazavi','madinat-al-nour','zanbagh','marine','paytakht','meybod','gohar','monji','noor','hayat-sharq','kiana'];
 var HOTEL_PHOTOS={"مرتضوی":{"src":"https://www.bamekhalkhal.com/fa/user/pic/0924173501.jpeg","source":"https://www.bamekhalkhal.com/fa/user/temp.php?idcity=91&idhotel=399&irantech_parvaz=iranhoteldetail&level22=15"},"مدینه النور":{"src":"https://www.mashhadhotels.net/images/madinenoor/madineoor-6.jpg","source":"https://www.mashhadhotels.net/mashhad-hotel-apartment/item/609"},"پایتخت":{"src":"https://www.mashhadhotels.net/images/payetakht/payetakhat7.jpg","source":"https://mashhadhotels.net/mashhad-hotel-apartment/item/45"},"گوهر":{"src":"https://www.mashhadhotels.net/images/gohar/gohar-19.jpg","source":"https://www.mashhadhotels.net/mashhad-hotel-booking/three-star/item/598"},"منجی":{"src":"https://fa.tripyar.com/uploads/picture/1233/monji11.jpg","source":"https://fa.tripyar.com/iran/خراسان-رضوی/مشهد/اقامت/هتل/مدرن/هتل-منجی-مشهد.html"},"نور":{"src":"https://tripyar.com/uploads/picture/454/6.jpg","source":"https://tripyar.com/iran/razavi-khorasan/mashhad/accommodations/hotels/modern/noor-hotel-mashhad.html"},"حیات شرق":{"src":"https://hayaatgrandhotel.com/_nuxt/hotel01.74Vt2R2W.jpg","source":"https://www.hayaatgrandhotel.com/"},"کیانا":{"src":"https://iran.1stquest.com/storage/images/hotel/static/26e0727ad91cbcfe006d3eb6448e9cc8.jpg","source":"https://iran.1stquest.com/hotel/mashhad/kiana-hotel"}};
 var S={train:0,nights:2,hotel:-1};
@@ -186,15 +174,16 @@ function drawCtl(){
 $('trains').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.train=+b.dataset.i;drawAll()};
 $('nights').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.nights=b.dataset.i==='0'?2:4;drawAll()};
 
-function hotelPhoto(name){var p=HOTEL_PHOTOS[name];var placeholder='<div class="photo-placeholder" '+(p?'hidden':'')+' ><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 4 3 4-5 5 6"/></svg><span>تصویر هتل در دسترس نیست</span></div>';return '<div class="photo-wrap">'+(p?'<img loading="lazy" referrerpolicy="no-referrer" alt="تصویر معرفی '+name+'" src="'+p.src+'" onerror="this.hidden=true;this.parentElement.querySelector(\'.photo-placeholder\').hidden=false">':'')+placeholder+'</div>'+(p?'<small class="source-note">تصویر معرفی؛ منبع در صفحه اصلی هتل‌ها</small>':'')}
+function safeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
+function hotelPhoto(name){var p=HOTEL_PHOTOS[name];var placeholder='<div class="photo-placeholder" '+(p?'hidden':'')+' ><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 4 3 4-5 5 6"/></svg><span>تصویر هتل در دسترس نیست</span></div>';return '<div class="photo-wrap">'+(p?'<img loading="lazy" referrerpolicy="no-referrer" alt="تصویر معرفی '+name+'" src="'+safeHtml(p.src)+'" onerror="this.hidden=true;this.parentElement.querySelector(\'.photo-placeholder\').hidden=false">':'')+placeholder+'</div>'+(p?'<small class="source-note">تصویر معرفی؛ منبع در صفحه اصلی هتل‌ها</small>':'')}
 function drawHotels(){
   $('hotels').innerHTML=HOTELS.map(function(h,i){
     return '<label class="row"><input type="radio" name="h" value="'+i+'"'+(S.hotel===i?' checked':'')+'>'
     +hotelPhoto(h[0])
     +'<div class="top"><span class="nm">'+h[0]+'</span><span class="pr">'+rateText(price(h))+'</span></div>'
-    +'<div class="meta">'+h[3]+'، '+fa(h[4])+' دقیقه پیاده تا حرم</div>'
-    +'<div class="tags"><span>'+h[1]+'</span><span class="'+(h[2]==='بوفه'?'buf':'')+'">غذا: '+h[2]+'</span></div>'
-    +'<div class="xtra">هر شب اضافه: '+rateText(liveRates?.[h[0]]?.extra)+'</div></label>';
+    +'<div class="meta">'+safeHtml(h[3])+'، '+fa(h[4])+' دقیقه پیاده تا حرم</div>'
+    +'<div class="tags"><span>'+safeHtml(h[1])+'</span><span class="'+(h[2]==='بوفه'?'buf':'')+'">غذا: '+safeHtml(h[2])+'</span></div>'
+    +(h[7]?'<div class="note">'+safeHtml(h[7])+'</div>':'')+'<div class="xtra">هر شب اضافه: '+rateText(liveRates?.[h[0]]?.extra)+'</div></label>';
   }).join('');
 }
 $('hotels').onchange=function(e){S.hotel=+e.target.value;$('hotelErr').textContent='';drawSum()};

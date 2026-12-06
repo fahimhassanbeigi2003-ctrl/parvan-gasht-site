@@ -1,0 +1,11 @@
+'use strict';const a=require('node:assert/strict'),r=require('./catalog-content-rules');
+const key='hotel:mortazavi',v={...r.defaults[key],address:'آدرس & جدید',kind:'4',walk:15,features:'خدمات نمونه',imageSlot:'2'};
+a.equal(Object.keys(r.defaults).length,17);
+a.equal(r.clean(key,{...v,walk:181}),null);a.equal(r.clean(key,{...v,kind:'9'}),null);a.equal(r.clean(key,{...v,features:'<script>'}),null);a.equal(r.clean(key,{...v,imageSlot:'7'}),null);a.equal(r.clean('hotel:fake',v),null);a.equal(r.clean(key,{...v,name:'نام جعلی'}).name,r.defaults[key].name);a.equal(r.clean('tour:kish',{description:'سفر نمونه',imageSlot:'0'}).description,'سفر نمونه');
+const p={slot:2,version:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'};
+const home='const hotels = [{"name":"مرتضوی","prices":{"raja":123},"image":null}];';
+const result=JSON.parse(r.render(home,'index.html',{[key]:v},[p]).match(/const hotels = (.*);/)[1])[0];
+a.equal(result.prices.raja,123);a.equal(result.walk,15);a.equal(result.type,'4');a.equal(result.image,'/api/gallery-image?slot=2&v='+p.version);
+const b='var HOTELS=[["مرتضوی","آپارتمان","انتخابی","قدیم",12,1,[1,2,3,4]]];\nvar HOTEL_PHOTOS={};';
+const updated=r.render(b,'booking.html',{[key]:v},[p]);a.ok(updated.includes('آدرس & جدید'));a.ok(updated.includes('[1,2,3,4]'));a.ok(updated.includes('/api/gallery-image'));
+const t='data-scene="kish"<p>'+r.defaults['tour:kish'].description+'</p>';a.ok(r.render(t,'tour-kish.html',{'tour:kish':{description:'سفر & استعلام',imageSlot:'2'}},[p]).includes('سفر &amp; استعلام'));

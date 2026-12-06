@@ -5,6 +5,8 @@ const pricing=require('./pricing');
 const publicRates=require('./public-rates');
 const banners=require('./site-banners');
 const settings=require('./site-settings');
+const catalogContent=require('./catalog-content');
+const catalogRules=require('./catalog-content-rules');
 const settingsRules=require('./site-settings-rules');
 const gallery=require('./site-gallery');
 const galleryRules=require('./gallery-rules');
@@ -72,6 +74,22 @@ module.exports=async function admin(req,res,url,pool,send){
       if(b.action==='publish'&&b.confirmed===true&&finance.validId(b.version)){const items=await gallery.publish(pool,b.slot,b.version);return items?reply(200,{items}):reply(409,{error:'draft_changed'});}
       if(b.action==='withdraw'&&b.confirmed===true)return reply(200,{items:await gallery.withdraw(pool,b.slot)});
       return reply(400,{error:'invalid_input'});
+    }
+    if(route==='/api/admin/catalog-content'){
+      if(req.method==='GET'){
+        const key=url.searchParams.get('key');if(!key)return reply(200,{items:Object.entries(catalogRules.defaults).map(([key,v])=>({key,name:v.name})),kinds:catalogRules.kinds,meals:catalogRules.meals});
+        if(!Object.hasOwn(catalogRules.defaults,key))return reply(400,{error:'invalid_input'});return reply(200,await catalogContent.read(pool,key));
+      }
+      if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
+      let b;try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}
+      if(typeof b?.key!=='string'||!Object.hasOwn(catalogRules.defaults,b.key))return reply(400,{error:'invalid_input'});
+      if(b.action==='withdraw'&&b.confirmed===true)return reply(200,await catalogContent.withdraw(pool,b.key));
+      if(!finance.validId(b.version))return reply(400,{error:'invalid_input'});
+      let result;
+      if(b.action==='save'&&catalogRules.clean(b.key,b.value))result=await catalogContent.save(pool,b.key,b.value,b.version);
+      else if(b.action==='publish'&&b.confirmed===true)result=await catalogContent.publish(pool,b.key,b.version);
+      else return reply(400,{error:'invalid_input'});
+      return result?reply(200,result):reply(409,{error:'draft_changed'});
     }
     if(route==='/api/admin/settings'){
       if(req.method==='GET')return reply(200,await settings.read(pool));

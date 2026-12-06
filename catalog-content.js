@@ -1,0 +1,10 @@
+'use strict';
+const crypto=require('node:crypto'),{defaults,clean}=require('./catalog-content-rules');
+const revision=()=>crypto.randomUUID();
+async function init(pool,key){await pool.query("CREATE TABLE IF NOT EXISTS site_catalog_content (entry_key TEXT PRIMARY KEY,draft JSONB NOT NULL,draft_version TEXT NOT NULL,published JSONB,published_version TEXT,published_at TIMESTAMPTZ)");await pool.query("INSERT INTO site_catalog_content(entry_key,draft,draft_version) VALUES($1,$2::jsonb,$3) ON CONFLICT(entry_key) DO NOTHING",[key,JSON.stringify(defaults[key]),revision()]);}
+async function read(pool,key){await init(pool,key);const r=(await pool.query("SELECT draft,draft_version,published,published_version,published_at FROM site_catalog_content WHERE entry_key=$1",[key])).rows[0];return r?{key,draft:clean(key,r.draft),version:r.draft_version,published:clean(key,r.published),publishedVersion:r.published_version,publishedAt:r.published_at}:null;}
+async function publicRead(pool){const r=await pool.query("SELECT entry_key,published FROM site_catalog_content WHERE published IS NOT NULL");return Object.fromEntries(r.rows.map(x=>[x.entry_key,clean(x.entry_key,x.published)]).filter(([,v])=>v));}
+async function save(pool,key,value,version){const v=clean(key,value);if(!v)return null;await init(pool,key);const r=await pool.query("UPDATE site_catalog_content SET draft=$2::jsonb,draft_version=$3 WHERE entry_key=$1 AND draft_version=$4",[key,JSON.stringify(v),revision(),version]);return r.rowCount?read(pool,key):null;}
+async function publish(pool,key,version){await init(pool,key);const r=await pool.query("UPDATE site_catalog_content SET published=draft,published_version=draft_version,published_at=now() WHERE entry_key=$1 AND draft_version=$2",[key,version]);return r.rowCount?read(pool,key):null;}
+async function withdraw(pool,key){await init(pool,key);await pool.query("UPDATE site_catalog_content SET published=NULL,published_version=NULL,published_at=NULL WHERE entry_key=$1",[key]);return read(pool,key);}
+module.exports={read,publicRead,save,publish,withdraw};

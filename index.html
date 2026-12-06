@@ -387,7 +387,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
 @media(min-width:700px){.promo-slide{min-height:250px}}@media(max-width:700px){.promo-slide{min-height:220px}}
 
 #tourGallery[hidden]{display:none!important}.tour-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tour-gallery-card{margin:0;border:1px solid #e1d3b6;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 12px 30px #15294010}.tour-gallery-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;background:#152940}.tour-gallery-card figcaption{padding:14px}.tour-gallery-card strong{display:block;overflow-wrap:anywhere}.tour-gallery-card .btn{width:100%;margin-top:10px}@media(max-width:700px){.tour-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tour-gallery-card figcaption{padding:10px}.tour-gallery-card strong{font-size:13px}}@media(max-width:360px){.tour-gallery-grid{grid-template-columns:1fr}}
-</style>
+ .hotel-features{font-size:12px;line-height:1.9;color:#526174;background:#f8f5ed;border-radius:9px;padding:8px 10px;margin:6px 0;overflow-wrap:anywhere}</style>
 <link rel="stylesheet" href="/assets/brand-v4.css"><link rel="stylesheet" href="/assets/navigation-v1.css"><link rel="stylesheet" href="/assets/cinematic-v2.css">
 </head>
 <body>
@@ -474,7 +474,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c9
    <div class="left"><span class="kicker">مقایسه اقامتگاه‌ها</span><h2>هتل‌های منتخب مشهد</h2><p>هتل موردنظرتان را پیدا کنید، قیمت قطارها را مقایسه کنید و برای ظرفیت اتاق استعلام بگیرید.</p></div>
    <div class="section-tools">
     <input id="hotelSearch" type="search" placeholder="جستجوی نام هتل…">
-    <select id="classFilter"><option value="all">همه درجه‌ها</option><option value="apartment">هتل‌آپارتمان</option><option value="2">۲ ستاره</option><option value="3">۳ ستاره</option><option value="4">۴ ستاره</option></select>
+    <select id="classFilter"><option value="all">همه درجه‌ها</option><option value="apartment">هتل‌آپارتمان</option><option value="1">۱ ستاره</option><option value="2">۲ ستاره</option><option value="3">۳ ستاره</option><option value="4">۴ ستاره</option><option value="5">۵ ستاره</option></select>
     <select id="sortFilter"><option value="default">ترتیب پیشنهادی</option><option value="low">ارزان‌ترین نرخ</option><option value="high">بالاترین نرخ</option><option value="near">نزدیک‌ترین به حرم</option></select>
    </div>
   </div>
@@ -690,6 +690,7 @@ document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>document.getE
 const officePhotos=[...document.querySelectorAll(".gallery-item img")].map(img=>({src:img.getAttribute("src"),caption:img.alt}));
 document.querySelectorAll(".gallery-item").forEach((el,index)=>{const b=document.createElement("button");b.type="button";b.className="photo-view";b.textContent="نمای بزرگ";b.setAttribute("aria-label","نمای بزرگ "+officePhotos[index].caption);b.onclick=()=>showPhotos(officePhotos,index);el.append(b)});
 
+function safeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
 function renderHotels(){
  const q=document.getElementById("hotelSearch").value.trim();
  const type=document.getElementById("classFilter").value;
@@ -705,17 +706,17 @@ function renderHotels(){
   const trainLabel=trains.find(t=>t.key===state.selectedTrain).label;
   const extraRows=trains.map(t=>`<div class="price-option"><span>${t.label}</span><strong>${toman(stayPrice(h,t.key))}</strong></div>`).join("");
   const photo=h.image
-   ? `<img src="${h.image}" alt="تصویر معرفی ${h.name} مشهد" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('no-image');this.parentElement.querySelector('.photo-placeholder').style.display='flex';this.remove()"><div class="photo-placeholder" style="display:none"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 4 3 4-5 5 6"/></svg><span>تصویر هتل</span></div>`
+   ? `<img src="${safeHtml(h.image)}" alt="تصویر معرفی ${h.name} مشهد" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('no-image');this.parentElement.querySelector('.photo-placeholder').style.display='flex';this.remove()"><div class="photo-placeholder" style="display:none"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 4 3 4-5 5 6"/></svg><span>تصویر هتل</span></div>`
    : `<div class="photo-placeholder"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M3 17l5-4 4 3 4-5 5 6"/></svg><span>تصویر هتل در دسترس نیست</span></div>`;
-  const credit=(h.image&&h.source)?`<a class="photo-credit" href="${h.source}" target="_blank" rel="noopener">منبع تصویر</a>`:"";
+  const credit=(h.image&&h.source)?`<a class="photo-credit" href="${safeHtml(h.source)}" target="_blank" rel="noopener">منبع تصویر</a>`:"";
   const card=document.createElement("article");
   card.className="hotel-card";
   card.innerHTML=`
    <div class="hotel-photo">${photo}<span class="hotel-tag">${h.kind}</span><span class="capacity-tag">ظرفیت: استعلام شود</span>${credit}${h.image?`<button class="photo-view" type="button" data-photo="${h.name}">نمای بزرگ</button>`:""}</div>
    <div class="hotel-body">
-    <div class="hotel-title-row"><div><h3>${h.name}</h3><span class="kind">${h.kind} · منوی غذایی ${h.meal}</span></div><span class="hotel-star">${h.type==="apartment"?"آپارتمان":h.type+" ستاره"}</span></div>
-    <div class="hotel-meta"><span><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg> ${h.address}</span><span><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> ${fmt(h.walk)} دقیقه تا حرم</span><span><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18m10-18c-2 3-3 6-3 9h4v9m0-18v9"/></svg> ${h.meal}</span></div>
-    <div class="price-box">
+    <div class="hotel-title-row"><div><h3>${h.name}</h3><span class="kind">${h.kind} · منوی غذایی ${safeHtml(h.meal)}</span></div><span class="hotel-star">${h.type==="apartment"?"آپارتمان":h.type+" ستاره"}</span></div>
+    <div class="hotel-meta"><span><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></svg> ${safeHtml(h.address)}</span><span><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> ${fmt(h.walk)} دقیقه تا حرم</span><span><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18m10-18c-2 3-3 6-3 9h4v9m0-18v9"/></svg> ${safeHtml(h.meal)}</span></div>
+    ${h.features?`<p class="hotel-features">${safeHtml(h.features)}</p>`:""}<div class="price-box">
      <div class="price-head"><span>نرخ ${fmt(state.stay)} شب · ${trainLabel}</span><b>به تومان</b></div>
      <div class="price-main"><strong>${p===null?"استعلام قیمت":fmt(p)}</strong><small>${p===null?"":"تومان"}</small></div>
      <div class="price-sub">${!liveRates?"در انتظار انتشار نرخ‌نامه تأییدشده":state.stay===4?"برآورد: نرخ ۲ شب + دو شب اضافه هتل":"نرخ پایه منتشرشده توسط آژانس"}</div>

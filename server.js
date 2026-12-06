@@ -17,6 +17,8 @@ const publicRates = require('./public-rates');
 const banners = require('./site-banners');
 const settings = require('./site-settings');
 const settingsRules = require('./site-settings-rules');
+const catalogContent = require('./catalog-content');
+const catalogRules = require('./catalog-content-rules');
 const gallery = require('./site-gallery');
 const galleryRules = require('./gallery-rules');
 const mime = { '.css':'text/css; charset=utf-8', '.js':'application/javascript; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8', '.html':'text/html; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.gif':'image/gif', '.avif':'image/avif', '.ico':'image/x-icon' };
@@ -89,10 +91,15 @@ const server = http.createServer(async (req,res) => {
     if(isPage && !['admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','itinerary.html'].includes(rel)){
       let value=null;
       if(pool){try{value=await settings.publicRead(pool);}catch(e){if(e.code!=='42P01')console.error('Site settings unavailable');}}
-      if(value){
-        let heroImage=null;
-        if(rel==='index.html'&&value.heroImageSlot!=='0'){try{heroImage=(await gallery.list(pool,true)).find(x=>String(x.slot)===value.heroImageSlot)||null;}catch{}}
-        const html=settingsRules.render(await fs.readFile(file,'utf8'),rel,value,heroImage);
+      let overrides={};
+      if(pool&&(rel==='index.html'||rel==='booking.html'||rel.startsWith('tour-'))){try{overrides=await catalogContent.publicRead(pool);}catch(e){if(e.code!=='42P01')console.error('Catalog content unavailable');}}
+      if(value||Object.keys(overrides).length){
+        let images=[];
+        if(pool&&((rel==='index.html'&&value?.heroImageSlot!=='0'&&value?.heroImageSlot)||Object.values(overrides).some(x=>/^[1-6]$/.test(x.imageSlot)))){try{images=await gallery.list(pool,true);}catch{}}
+        const heroImage=images.find(x=>String(x.slot)===value?.heroImageSlot)||null;
+        let html=await fs.readFile(file,'utf8');
+        if(value)html=settingsRules.render(html,rel,value,heroImage);
+        if(Object.keys(overrides).length)html=catalogRules.render(html,rel,overrides,images);
         const bytes=Buffer.from(html);
         res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Length':bytes.length,'Cache-Control':'no-store'});
         return res.end(req.method==='HEAD'?undefined:bytes);
