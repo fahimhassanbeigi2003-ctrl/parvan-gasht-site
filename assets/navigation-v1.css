@@ -1,0 +1,15 @@
+/* Mobile navigation and management workspace */
+.admin-nav{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px;background:#101b2d;border:1px solid #c9a45e70;border-radius:16px;box-shadow:0 10px 24px #15294025;margin:14px 0;scroll-margin-top:8px}
+.control-page .admin-nav button{background:transparent;color:#e3e7ed;border:1px solid transparent;box-shadow:none;padding:9px 3px;margin:0;font-size:12px;line-height:1.55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:64px}
+.control-page .admin-nav button[aria-current=page]{background:#e8d19a;color:#152940;border-color:#e8d19a}
+.admin-nav .pv-icon{width:22px;height:22px}.admin-nav span{overflow-wrap:anywhere}
+.control-page #reservations article{border-inline-start:4px solid #b99a51;border-right-width:1px}
+.control-page #dashboard .toolbar{margin-top:16px}
+.control-page #reservations #filters{margin-top:0}
+.control-page #ratesPanel,.control-page #galleryPanel,.control-page #bannerPanel{scroll-margin-top:95px}
+.nav-links a{display:flex;align-items:center;gap:7px}.nav-links .pv-icon{width:17px;height:17px;color:#987438}
+@media(min-width:701px){.nav-links{gap:10px;flex-wrap:wrap;justify-content:center}.nav-links a{font-size:12px;white-space:nowrap}.nav-links .pv-icon{display:none}.nav-links a[href='#home']{display:none}}
+@media(max-width:700px){.nav-links.open{padding:10px 12px;max-height:calc(100dvh - 160px);overflow:auto;background:#fffdf8;border:1px solid #decfae;border-radius:0 0 18px 18px;box-shadow:0 20px 34px #101b2d24}.nav-links a{padding:11px 12px;border-bottom:1px solid #eee6d6;font-size:14px;font-weight:600}.nav-links a:last-child{border-bottom:0}.nav-links .pv-icon{width:22px;height:22px}.nav-links a:after{display:none}.nav-links a:active{background:#f4ead1;border-radius:8px}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.admin-nav button,.nav-links a{transition:background .18s,color .18s}.admin-nav button:hover:not([aria-current]){background:#ffffff18}.nav-links a:hover{color:#987438}}
+@media(prefers-reduced-motion:no-preference){.nav-links.open{animation:pv-menu-enter .18s ease-out}@keyframes pv-menu-enter{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}}
+@media(max-width:360px){.control-page .admin-nav button{font-size:10px}.admin-nav .pv-icon{width:19px;height:19px}}
