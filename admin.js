@@ -3,6 +3,8 @@ const crypto=require('node:crypto');
 const {allowedPost}=require('./admin-origin');
 const pricing=require('./pricing');
 const publicRates=require('./public-rates');
+const banners=require('./site-banners');
+const bannerRules=require('./banner-rules');
 const finance=require('./demo-finance');
 const contracts=require('./demo-contract');
 const passengerRules=require('./passenger-rules');
@@ -47,6 +49,18 @@ module.exports=async function admin(req,res,url,pool,send){
     await pool.query("ALTER TABLE demo_bookings ADD COLUMN IF NOT EXISTS trip JSONB");
 
     await finance.init(pool);
+    if(route==='/api/admin/banners'){
+      if(req.method==='GET')return reply(200,await banners.read(pool));
+      if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
+      let b;try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}
+      if(b?.action==='withdraw'&&b.confirmed===true)return reply(200,await banners.withdraw(pool));
+      if(typeof b?.version!=='string'||!finance.validId(b.version))return reply(400,{error:'invalid_input'});
+      let result;
+      if(b.action==='save'&&bannerRules.clean(b.slides))result=await banners.save(pool,b.slides,b.version);
+      else if(b.action==='publish'&&b.confirmed===true)result=await banners.publish(pool,b.version);
+      else return reply(400,{error:'invalid_input'});
+      return result?reply(200,result):reply(409,{error:'draft_changed'});
+    }
     if(route==='/api/admin/customer-preview' && req.method==='GET'){
       const id=url.searchParams.get('id');if(!finance.validId(id))return reply(400,{error:'invalid_input'});
       const row=await finance.get(pool,id);if(!row)return reply(404,{error:'not_found'});

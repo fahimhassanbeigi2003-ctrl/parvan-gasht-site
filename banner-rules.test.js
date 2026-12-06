@@ -1,0 +1,15 @@
+'use strict';
+const assert=require('node:assert/strict');
+const r=require('./banner-rules');
+const one=r.defaults[0];
+assert.equal(r.clean(r.defaults).length,3);
+assert.equal(r.clean([]),null);
+assert.equal(r.clean([...r.defaults,one]),null);
+assert.equal(r.clean([{...one,destination:'../admin'}]),null);
+assert.equal(r.clean([{...one,title:'<script>'}]),null);
+assert.equal(r.clean([{...one,subtitle:'x'.repeat(181)}]),null);
+assert.equal(r.clean([{...one,destination:'kish',art:'train'}]),null);
+assert.equal(r.clean([{...one,theme:'evil'}]),null);
+assert.equal(r.clean([{...one,title:'  سلام  '}])[0].title,'سلام');
+assert.equal(r.clean([{...one,href:'https://evil.example'}])[0].href,undefined);
+console.log('Banner validation checks passed');
