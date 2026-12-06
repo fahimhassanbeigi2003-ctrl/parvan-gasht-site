@@ -125,8 +125,8 @@ input[type=text],input[type=tel]{min-height:46px;border-radius:11px;font-size:16
 <div class="card"><div class="f"><div><label class="fl" for="young">کودک ۲ تا ۴ سال</label><input id="young" type="number" min="0" max="27" value="0" inputmode="numeric"></div><div><label class="fl" for="child">کودک ۵ تا ۱۱ سال</label><input id="child" type="number" min="0" max="27" value="0" inputmode="numeric"></div><div><label class="fl" for="infant">نوزاد زیر ۲ سال</label><input id="infant" type="number" min="0" max="27" value="0" inputmode="numeric"></div><div><label class="fl">تعداد بزرگسال (۱۲ سال به بالا)</label><output id="adult">۱</output></div></div><div class="cs" id="cs" role="status"></div><p class="note">گروه سنی را مطابق تعداد واقعی بررسی کنید. تعرفه گروه‌های سنی هنوز قطعی نشده است؛ قیمت پایه هتل و قطار به معنی مبلغ نهایی کل مسافران نیست.</p></div>
 <h2 data-step="۴">تاریخ پیشنهادی سفر و استعلام</h2><div class="card"><label class="fl" for="tripDate">تاریخ پیشنهادی رفت (شمسی، اختیاری)</label><input type="text" id="tripDate" class="ltr" inputmode="numeric" maxlength="10" placeholder="1405/09/20" autocomplete="off"><p class="note">تا آماده‌شدن فرایند امن، نام، کد ملی، تاریخ تولد و شماره تماس مسافر در این صفحه دریافت نمی‌شوند. برای رزرو واقعی با دفتر آژانس هماهنگ کنید.</p><a class="btn go" href="tel:09128827008" style="display:block;text-align:center;text-decoration:none">تماس مستقیم با آژانس</a></div>
 <div class="sum" id="sum"></div><div class="chk"><input type="checkbox" id="ok"><label for="ok">متن فقط شامل اطلاعات کلی سفر است؛ آن را برای آژانس ارسال می‌کنم و می‌دانم این درخواست رزرو قطعی نیست.</label></div><span class="err" id="okErr" role="status"></span>
-<button type="button" class="btn go" id="send">آماده‌سازی درخواست اولیه</button><p class="note">اطلاعات در سایت ذخیره نمی‌شوند. متن درخواست روی گوشی ساخته می‌شود؛ ثبت قطعی سفر، دریافت مدارک و پرداخت فقط پس از هماهنگی با آژانس انجام می‌شود.</p>
-<div id="out"><textarea id="txt" readonly></textarea><button type="button" class="btn go" id="copy">کپی متن درخواست</button></div>
+<button type="button" class="btn go" id="send">آماده‌سازی درخواست اولیه</button><p class="note">در روش آماده‌سازی متن، اطلاعات در سایت ذخیره نمی‌شوند. ثبت آنلاین (در صورت فعال بودن) جداگانه است؛ ثبت قطعی سفر، دریافت مدارک و پرداخت فقط پس از هماهنگی با آژانس انجام می‌شود.</p>
+<div id="onlineInquiry" hidden class="card"><h3>ثبت آنلاین درخواست اولیه</h3><p class="note">اطلاعات کلی سفر در سامانه آژانس ذخیره می‌شود. نام، کد ملی و شماره تماس دریافت نمی‌شوند؛ کد خصوصی پیگیری صادر می‌شود.</p><label class="chk"><input type="checkbox" id="onlineConsent">با ذخیره اطلاعات غیرهویتی سفر برای بررسی آژانس موافقم.</label><button type="button" class="btn go" id="onlineSubmit">ثبت در سامانه و دریافت کد پیگیری</button><p id="onlineStatus" role="status"></p><div id="onlineResult" hidden><label class="fl" for="onlineCode">کد خصوصی پیگیری (نگه دارید)</label><input id="onlineCode" type="text" dir="ltr" readonly autocomplete="off" style="font-size:13px;width:100%"><button id="onlineCopy" class="btn go" type="button">کپی کد پیگیری</button><p id="onlineRef" style="overflow-wrap:anywhere"></p><p class="note">کد خصوصی را در اختیار دیگران قرار ندهید. شناسه عمومی درخواست را هنگام تماس به دفتر اعلام کنید. هیچ رزرو قطعی یا پرداختی انجام نشده است.</p><a href="/travel-guide.html#follow">رفتن به پیگیری درخواست</a></div></div><div id="out"><textarea id="txt" readonly></textarea><button type="button" class="btn go" id="copy">کپی متن درخواست</button></div>
 </div>
 
 <script src="/assets/booking-flow.js"></script><script src="/assets/inquiry-v1.js"></script>
@@ -208,6 +208,22 @@ var selected=ParvanFlow.fromSearch(location.search,HOTELS.map(function(h){return
 S.train=ParvanFlow.trains.indexOf(selected.train);S.nights=selected.nights;S.hotel=HOTELS.findIndex(function(h){return h[0]===selected.hotel});
 drawAll();setCount(selected.count);
 if(location.search){$('transferNote').textContent=selected.manual?'گروه ۱۲ نفر و بیشتر نیازمند تماس مستقیم با آژانس است.':'انتخاب‌ها از صفحه اصلی منتقل شدند. مبلغ قطعی نیازمند تأیید آژانس است. ترکیب سنی مسافران را بررسی کنید؛ اطلاعات هویتی دریافت نمی‌شود.';}
+
+
+let onlineBusy=false,onlineToken='',onlinePayload='',onlineDone=false;
+async function onlineSubmit(){
+ if(onlineBusy||onlineDone)return;const p=currentParty(),date=ParvanInquiry.date($('tripDate').value);
+ if(S.hotel<0||!p||p.manual||p.adult<1||date===null||!$('onlineConsent').checked){$('onlineStatus').textContent='هتل، تاریخ، گروه سنی و رضایت ذخیره را بررسی کنید؛ حداقل یک بزرگسال لازم است.';return;}
+ const data={hotel:HOTELS[S.hotel][0],train:ParvanFlow.trains[S.train],nights:S.nights,date,adult:p.adult,young:p.young,child:p.child,infant:p.infant,consent:true};
+ const key=JSON.stringify(data);if(key!==onlinePayload||!onlineToken){try{onlineToken=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');onlinePayload=key}catch{$('onlineStatus').textContent='مرورگر برای ایجاد کد امن آماده نیست. با آژانس تماس بگیرید.';return;}}
+ onlineBusy=true;$('onlineSubmit').disabled=true;$('onlineStatus').textContent='در حال ثبت…';
+ try{const r=await fetch('/api/inquiries/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token:onlineToken})}),b=await r.json();if(!r.ok||!b.reference){throw Error(r.status===429?'سقف موقت ثبت درخواست تکمیل شده؛ تماس بگیرید.':r.status===400?'اطلاعات یا تاریخ پیشنهادی نامعتبر است.':'ثبت تأیید نشد؛ دوباره با همین انتخاب‌ها امتحان کنید.')}
+ onlineDone=true;$('onlineResult').hidden=false;$('onlineCode').value=onlineToken;$('onlineRef').textContent='شناسه عمومی درخواست: '+b.reference;$('onlineStatus').textContent='درخواست ثبت شد؛ کد را ذخیره کنید. رزرو قطعی نیست.';$('onlineSubmit').textContent='درخواست ثبت شده است';
+ }catch(e){$('onlineStatus').textContent=e.message||'ارتباط برقرار نشد؛ دوباره تلاش کنید.';}finally{onlineBusy=false;$('onlineSubmit').disabled=onlineDone;}
+}
+$('onlineSubmit').onclick=onlineSubmit;
+$('onlineCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('onlineCode').value);$('onlineCopy').textContent='کد کپی شد'}catch{$('onlineCode').select();$('onlineStatus').textContent='کد را انتخاب و کپی کنید.'}};
+fetch('/api/inquiries/availability',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(b=>{$('onlineInquiry').hidden=b?.enabled!==true}).catch(()=>{});
 
 fetch('/api/rates',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(b=>{liveRates=ParvanRates.rows(b,HOTELS.map(h=>h[0]));$('rateStatus').textContent=liveRates?'نرخ‌نامه منتشرشده آژانس؛ مبلغ قطعی پس از استعلام':'نرخ‌نامه عمومی هنوز منتشر نشده؛ لطفاً استعلام بگیرید.';drawAll()}).catch(()=>{$('rateStatus').textContent='نرخ‌نامه در دسترس نیست؛ لطفاً استعلام بگیرید.'});
 </script>

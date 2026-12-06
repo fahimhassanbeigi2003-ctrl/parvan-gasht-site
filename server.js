@@ -21,6 +21,7 @@ const catalogContent = require('./catalog-content');
 const catalogRules = require('./catalog-content-rules');
 const gallery = require('./site-gallery');
 const galleryRules = require('./gallery-rules');
+const liveInquiry = require('./live-inquiry-route');
 const mime = { '.css':'text/css; charset=utf-8', '.js':'application/javascript; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8', '.html':'text/html; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.gif':'image/gif', '.avif':'image/avif', '.ico':'image/x-icon' };
 const send = (res, status, body) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(body)); };
 const server = http.createServer(async (req,res) => {
@@ -30,6 +31,7 @@ const server = http.createServer(async (req,res) => {
   try {
     const url = new URL(req.url,'http://localhost');
     if (await admin(req,res,url,pool,send)) return;
+    if (await liveInquiry.handle(req,res,url,pool,send)) return;
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res,405,{error:'method_not_allowed'});
     if (Object.hasOwn(fontFiles,url.pathname)) {
       const file = path.join(root,'node_modules','@fontsource-variable','vazirmatn','files',fontFiles[url.pathname]);

@@ -1,0 +1,27 @@
+'use strict';
+const crypto=require('node:crypto'),rules=require('./live-inquiry-rules');
+const initPromises=new WeakMap();
+function init(pool){
+ if(!initPromises.has(pool)){
+  const p=pool.query("CREATE TABLE IF NOT EXISTS travel_inquiries (id UUID PRIMARY KEY, token_hash TEXT UNIQUE NOT NULL, trip JSONB NOT NULL, status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','reviewing','reviewed','closed')), revision INTEGER NOT NULL DEFAULT 1, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), history JSONB NOT NULL DEFAULT '[]'::jsonb)").then(()=>pool.query("CREATE INDEX IF NOT EXISTS travel_inquiries_created_idx ON travel_inquiries(created_at DESC)")).catch(e=>{initPromises.delete(pool);throw e;});
+  initPromises.set(pool,p);
+ }
+ return initPromises.get(pool);
+}
+const hash=token=>crypto.createHash('sha256').update(token).digest('hex');
+const publicFields=r=>({reference:r.id,status:r.status,updatedAt:r.updated_at});
+async function create(pool,token,trip){
+ await init(pool);const c=await pool.connect();try{
+ await c.query('BEGIN');await c.query('SELECT pg_advisory_xact_lock(168317301)');
+ const existing=(await c.query('SELECT id,trip,status,updated_at FROM travel_inquiries WHERE token_hash=$1',[hash(token)])).rows[0];
+ if(existing){await c.query('COMMIT');return rules.same(existing.trip,trip)?{item:publicFields(existing),reused:true}:{conflict:true};}
+ const counts=(await c.query("SELECT COUNT(*) AS all_count, COUNT(*) FILTER (WHERE created_at>now()-interval '24 hours') AS daily_count FROM travel_inquiries")).rows[0];
+ if(Number(counts.daily_count)>=100||Number(counts.all_count)>=2000){await c.query('COMMIT');return {capacity:true};}
+ const r=(await c.query('INSERT INTO travel_inquiries(id,token_hash,trip) VALUES($1,$2,$3::jsonb) RETURNING id,status,updated_at',[crypto.randomUUID(),hash(token),JSON.stringify(trip)])).rows[0];
+ await c.query('COMMIT');return {item:publicFields(r),reused:false};
+ }catch(e){try{await c.query('ROLLBACK')}catch{}throw e;}finally{c.release();}
+}
+async function track(pool,token){await init(pool);const r=(await pool.query('SELECT id,status,updated_at FROM travel_inquiries WHERE token_hash=$1',[hash(token)])).rows[0];return r?publicFields(r):null;}
+async function list(pool){await init(pool);const r=await pool.query('SELECT id,trip,status,revision,created_at,updated_at,history FROM travel_inquiries ORDER BY created_at DESC LIMIT 100');const totals=(await pool.query('SELECT status,COUNT(*)::int AS count FROM travel_inquiries GROUP BY status')).rows;return {items:r.rows,totals};}
+async function update(pool,b){await init(pool);const r=await pool.query("UPDATE travel_inquiries SET status=$2,revision=revision+1,updated_at=now(),history=history||jsonb_build_array(jsonb_build_object('from',status,'to',$2::text,'at',now())) WHERE id=$1 AND revision=$3 AND status=$4 RETURNING id,status,revision,updated_at",[b.id,b.to,b.revision,b.from]);return r.rows[0]||null;}
+module.exports={init,create,track,list,update};

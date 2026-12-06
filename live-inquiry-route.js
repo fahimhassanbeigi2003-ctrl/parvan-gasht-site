@@ -1,0 +1,33 @@
+'use strict';
+const {allowedPost}=require('./admin-origin'),rules=require('./live-inquiry-rules'),store=require('./live-inquiries');
+const enabled=()=>process.env.INQUIRY_MODE==='pilot';
+const windows=new Map();
+function limit(key,max,now=Date.now()){const current=windows.get(key);if(!current||now-current.start>=60000){windows.set(key,{start:now,count:1});return true;}if(current.count>=max)return false;current.count++;return true;}
+async function body(req){const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>2048)throw Error('body');chunks.push(chunk);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
+async function handle(req,res,url,pool,send){
+ const path=url.pathname;
+ if(!['/api/inquiries/availability','/api/inquiries/create','/api/inquiries/track'].includes(path))return false;
+ const reply=(status,data)=>{send(res,status,data);return true;};
+ if(path.endsWith('/availability')){
+  if(req.method!=='GET')return reply(405,{error:'method_not_allowed'});
+  if(!enabled()||!pool)return reply(200,{enabled:false});
+  try{await store.init(pool);await pool.query('SELECT 1');return reply(200,{enabled:true});}catch{return reply(200,{enabled:false});}
+ }
+ if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
+ if(!allowedPost(req.headers))return reply(403,{error:'forbidden'});
+ if(!pool||(path.endsWith('/create')&&!enabled()))return reply(503,{error:'not_ready'});
+ if(!limit(path,path.endsWith('/create')?20:60))return reply(429,{error:'rate_limit'});
+ let b;try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}
+ try{
+ if(path.endsWith('/track')){
+  if(!b||Object.keys(b).length!==1||!rules.tokenValid(b.token))return reply(400,{error:'invalid_input'});
+  const item=await store.track(pool,b.token);return item?reply(200,item):reply(404,{error:'not_found'});
+ }
+ const trip=rules.clean(b);if(!trip)return reply(400,{error:'invalid_input'});
+ const result=await store.create(pool,b.token,trip);
+ if(result.conflict)return reply(409,{error:'conflict'});
+ if(result.capacity)return reply(429,{error:'pilot_capacity'});
+ return reply(result.reused?200:201,result.item);
+ }catch{return reply(503,{error:'not_ready'});}
+}
+module.exports={handle,enabled,limit};

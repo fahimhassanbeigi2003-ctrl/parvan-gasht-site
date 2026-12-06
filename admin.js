@@ -14,6 +14,9 @@ const bannerRules=require('./banner-rules');
 const finance=require('./demo-finance');
 const contracts=require('./demo-contract');
 const passengerRules=require('./passenger-rules');
+const liveInquiries=require('./live-inquiries');
+const liveRules=require('./live-inquiry-rules');
+const liveRoute=require('./live-inquiry-route');
 const sessions=new Map();
 let attempts=[];
 const digest=s=>crypto.createHash('sha256').update(s).digest();
@@ -50,6 +53,13 @@ module.exports=async function admin(req,res,url,pool,send){
     res.setHeader('Set-Cookie',cookieName+'=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0');return reply(200,{ok:true});
   }
   try{
+    if(route==='/api/admin/live-inquiries'){
+      if(req.method==='GET')return reply(200,{enabled:liveRoute.enabled(),...await liveInquiries.list(pool)});
+      if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
+      let b;try{b=await body(req,2048);}catch{return reply(400,{error:'invalid_input'});}
+      if(!b||!liveRules.idValid(b.id)||!Number.isSafeInteger(b.revision)||b.revision<1||!liveRules.transition(b.from,b.to))return reply(400,{error:'invalid_input'});
+      const item=await liveInquiries.update(pool,b);return item?reply(200,{item}):reply(409,{error:'changed'});
+    }
     await pool.query("CREATE TABLE IF NOT EXISTS demo_bookings (id UUID PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), total_toman BIGINT NOT NULL CHECK(total_toman>0), status TEXT NOT NULL DEFAULT 'pending_review' CHECK(status IN ('pending_review','confirmed')))");
 
     await pool.query("ALTER TABLE demo_bookings ADD COLUMN IF NOT EXISTS trip JSONB");
