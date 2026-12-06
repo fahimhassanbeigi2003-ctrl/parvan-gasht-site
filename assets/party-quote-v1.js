@@ -1,17 +1,17 @@
 (function(root){
 'use strict';
-const labels={adult:'بزرگسال (۱۲ سال به بالا)',young:'کودک ۲ تا ۴ سال',child:'کودک ۵ تا ۱۱ سال',infant:'نوزاد زیر ۲ سال',unclassified:'کودک ۲ تا ۱۱ سال (گروه سنی نیازمند تفکیک)'};
+const labels={adult:'بزرگسال (۱۲ سال به بالا)',young:'کودک ۲ تا ۴ سال',child:'کودک ۵ تا ۱۱ سال',infant:'نوزاد زیر ۲ سال (مهمان امام رضا؛ رایگان)',unclassified:'کودک ۲ تا ۱۱ سال (گروه سنی نیازمند تفکیک)'};
 const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=10000000000;
 function calculate(unit,party,policy={}){
  const keys=Object.keys(labels);
  if(!party||keys.some(k=>!Number.isInteger(party[k]??0)||(party[k]??0)<0||(party[k]??0)>27))return null;
  const n=keys.reduce((s,k)=>s+(party[k]??0),0);if(!n||n>27)return null;
  const adult=amount(unit)&&unit>0?unit:null;
- const units={adult,young:amount(policy.young)?policy.young:null,child:amount(policy.child)?policy.child:null,infant:amount(policy.infant)?policy.infant:null,unclassified:null};
+ const units={adult,young:amount(policy.young)?policy.young:null,child:amount(policy.child)?policy.child:null,infant:0,unclassified:null};
  const lines=keys.filter(k=>(party[k]??0)>0).map(k=>({key:k,label:labels[k],count:party[k],unit:units[k],subtotal:units[k]===null?null:units[k]*party[k]}));
  const known=lines.filter(x=>x.subtotal!==null);
  const knownSubtotal=known.length?known.reduce((s,x)=>s+x.subtotal,0):null;
- const complete=lines.every(x=>x.subtotal!==null)&&n<12&&amount(knownSubtotal);
+ const complete=(party.adult??0)>0&&lines.every(x=>x.subtotal!==null)&&n<12&&amount(knownSubtotal);
  const total=complete?knownSubtotal:null,deposit=total===null?null:Math.ceil(total*3/10);
  return {lines,knownSubtotal,total,deposit,remainder:total===null?null:total-deposit,manual:n>=12};
 }
