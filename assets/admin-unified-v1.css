@@ -1,0 +1,51 @@
+
+/* Unified management workspace */
+.control-page{--admin-paper:#fffefa;--admin-line:#e4dac7;--admin-navy:#152940;--admin-gold:#e8d19a}
+.control-page body{font-size:15px;line-height:1.85}
+.control-page h1,.control-page h2,.control-page h3{font-weight:800;letter-spacing:0}
+.control-page main{max-width:980px}
+.control-page :is(section,article){background:var(--admin-paper);border:1px solid var(--admin-line);border-radius:16px}
+.control-page :is(button,input,select,textarea){font-size:15px}
+.control-page :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px;box-shadow:inset 0 1px 3px #15294006}
+.control-page button{font-weight:700;min-height:44px}
+.control-page :is(button,a):focus-visible{outline:2px solid #a87e35;outline-offset:3px}
+.control-page .pv-subtitle{display:block}
+.workspace-notice{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;background:#fff8e6;border:1px solid #e6d3a7;border-radius:12px;font-size:12px;color:#614c26;margin:14px 0}
+.workspace-notice svg{color:#987438;width:20px;height:20px}
+.admin-workspace header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.workspace-header-actions{display:flex;gap:8px;align-items:center}
+.admin-workspace header .workspace-header-actions :is(a,button){display:flex;align-items:center;justify-content:center;gap:6px;color:#f5e1b5;border:1px solid #e8d19a55;border-radius:10px;padding:9px 10px;text-decoration:none;background:#ffffff0b;min-height:40px;width:auto;margin:0;font-size:12px}
+.admin-workspace header .workspace-header-actions button::before{display:none}
+.workspace-header-actions svg{width:18px;height:18px}
+.admin-workspace #login{max-width:480px;margin:26px auto;padding:24px}
+.workspace-kicker{font-size:12px;color:#80602a;font-weight:700}
+.workspace-title{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 4px 2px}
+.workspace-title h2{font-size:clamp(23px,4vw,30px);margin:2px 0;color:#152940}
+.workspace-title p{font-size:13px;color:#526174;margin:2px 0}
+.workspace-session{font-size:11px;color:#526174;background:#f1ede4;border:1px solid #e0d7c6;padding:6px 10px;border-radius:20px;white-space:nowrap}
+.workspace-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.control-page .workspace-shortcuts a{display:flex;align-items:center;gap:10px;text-decoration:none;color:#152940;background:#f6eedc;border:1px solid #ddcca5;border-radius:12px;padding:14px}
+.control-page .workspace-shortcuts a::before{display:none}
+.workspace-shortcuts a svg{color:#93713a;width:27px;height:27px}
+.workspace-shortcuts small{display:block;font-size:11px;color:#526174}
+.workspace-section-heading{font-size:17px;margin:18px 0 6px}
+.admin-workspace .metric{padding:14px;border:1px solid #e1d6c1;position:relative;min-width:0;background:#fbf9f4}
+.admin-workspace .metric strong{font-size:clamp(16px,3vw,23px);line-height:1.5;margin-top:8px}
+.admin-workspace .metric[data-metric=pending]{background:#fff7e2;border-color:#e8d3a1}
+.admin-workspace .metric[data-metric=settled]{background:#edf5ee;border-color:#cfdfd1}
+.admin-workspace .metric[data-metric=paid_total]{background:#edf3f7;border-color:#d0dde5}
+.admin-workspace .reservation-card .status[data-state=settled]{background:#e5f1e7;color:#235a36}
+.admin-workspace .reservation-card .status[data-state=pending_review]{background:#fff0ca;color:#694b14}
+.admin-workspace .reservation-card .status[data-state=deposit_paid]{background:#e6eef7;color:#25496c}
+.admin-workspace .workspace-content section{margin-top:12px;min-width:0}
+.admin-workspace .workspace-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-workspace #msg{position:fixed;inset:auto 16px max(86px,env(safe-area-inset-bottom)) 16px;z-index:10;max-width:680px;margin:auto;border:1px solid #e0c995;background:#fff8e5;box-shadow:0 10px 24px #15294020;border-radius:12px;padding:12px;color:#152940;pointer-events:none}
+.admin-workspace #msg:empty{display:none}
+.admin-workspace #loginStatus{font-size:13px;color:#775c2b}
+.control-page .workspace-subnav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.control-page .workspace-subnav a{flex:1;min-width:120px;display:flex;align-items:center;justify-content:center;gap:8px;color:#152940!important;background:#f4ead1!important;border:1px solid #decca6;text-decoration:none;border-radius:11px;padding:10px;margin:0!important;font-size:13px;font-weight:700;min-height:44px}
+.control-page .workspace-subnav a::before{display:none}
+.control-page .workspace-subnav .pv-icon{color:#8f6c30;width:19px;height:19px}
+@media(min-width:1000px){.admin-workspace main{max-width:1250px}.admin-workspace.workspace-ready main{display:grid;grid-template-columns:225px minmax(0,1fr);column-gap:18px;align-items:start}.admin-workspace main>header,.admin-workspace .workspace-notice,.admin-workspace #login{grid-column:1/-1}.admin-workspace .admin-nav{position:sticky;top:16px;display:flex;flex-direction:column;grid-column:1;grid-row:auto;padding:12px;margin:10px 0}.admin-workspace .admin-nav button{flex-direction:row;justify-content:flex-start;padding:12px;min-height:48px;gap:12px;font-size:14px}.admin-workspace .workspace-content{grid-column:2;min-width:0}.admin-workspace .workspace-tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:999px){.admin-workspace.workspace-ready main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}.admin-workspace .admin-nav{position:fixed;inset:auto 10px max(8px,env(safe-area-inset-bottom));z-index:8;margin:0 auto;width:auto;max-width:700px}.admin-workspace .admin-nav button{min-height:55px;font-size:11px}.admin-workspace .workspace-title{align-items:flex-start}.admin-workspace .workspace-shortcuts{gap:7px}.workspace-shortcuts a{flex-direction:column;text-align:center;padding:11px!important}.workspace-shortcuts small{font-size:10px}.admin-workspace header .pv-brandline{gap:9px}.admin-workspace header h1{font-size:20px}.admin-workspace header .workspace-header-actions{margin-inline-start:auto}.admin-workspace #msg{bottom:calc(90px + env(safe-area-inset-bottom))}}
+@media print{.control-page .workspace-subnav,.admin-workspace .admin-nav,.workspace-header-actions,.workspace-notice{display:none!important}.control-page :is(section,article){background:white;box-shadow:none}}
