@@ -3,6 +3,7 @@ const crypto=require('node:crypto');
 const {allowedPost}=require('./admin-origin');
 const pricing=require('./pricing');
 const publicRates=require('./public-rates');
+const partyQuote=require('./assets/party-quote-v1');
 const banners=require('./site-banners');
 const settings=require('./site-settings');
 const catalogContent=require('./catalog-content');
@@ -54,7 +55,7 @@ module.exports=async function admin(req,res,url,pool,send){
   }
   try{
     if(route==='/api/admin/live-inquiries'){
-      if(req.method==='GET')return reply(200,{enabled:liveRoute.enabled(),...await liveInquiries.list(pool)});
+      if(req.method==='GET'){const list=await liveInquiries.list(pool);let snapshot=null;try{snapshot=await publicRates.get(pool)}catch{}return reply(200,{enabled:liveRoute.enabled(),...list,items:list.items.map(item=>({...item,estimate:partyQuote.fromSnapshot(snapshot,item.trip),rateVersion:snapshot?.version??null}))});}
       if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
       let b;try{b=await body(req,2048);}catch{return reply(400,{error:'invalid_input'});}
       if(!b||!liveRules.idValid(b.id)||!Number.isSafeInteger(b.revision)||b.revision<1||!liveRules.transition(b.from,b.to))return reply(400,{error:'invalid_input'});

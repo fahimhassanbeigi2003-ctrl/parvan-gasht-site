@@ -100,7 +100,7 @@ input[type=text],input[type=tel]{min-height:46px;border-radius:11px;font-size:16
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="/assets/brand-v4.css">
-<link rel="stylesheet" href="/assets/sales-support-v1.css"><link rel="stylesheet" href="/assets/hotel-display-v2.css"></head>
+<link rel="stylesheet" href="/assets/sales-support-v1.css"><link rel="stylesheet" href="/assets/hotel-display-v2.css"><link rel="stylesheet" href="/assets/party-quote-v1.css"></head>
 <body>
 <div class="wrap">
 <header>
@@ -122,7 +122,7 @@ input[type=text],input[type=tel]{min-height:46px;border-radius:11px;font-size:16
 
 <h2 data-step="۳">تعداد و گروه سنی مسافران</h2>
 <div class="lbl">تعداد کل مسافران</div><div class="step"><button type="button" class="btn" id="plus" aria-label="افزایش تعداد مسافران">+</button><span id="cnt">۱</span><button type="button" class="btn" id="minus" aria-label="کاهش تعداد مسافران">−</button></div>
-<div class="card"><div class="f"><div><label class="fl" for="young">کودک ۲ تا ۴ سال</label><input id="young" type="number" min="0" max="27" value="0" inputmode="numeric"></div><div><label class="fl" for="child">کودک ۵ تا ۱۱ سال</label><input id="child" type="number" min="0" max="27" value="0" inputmode="numeric"></div><div><label class="fl" for="infant">نوزاد زیر ۲ سال</label><input id="infant" type="number" min="0" max="27" value="0" inputmode="numeric"></div><div><label class="fl">تعداد بزرگسال (۱۲ سال به بالا)</label><output id="adult">۱</output></div></div><div class="cs" id="cs" role="status"></div><p class="note">گروه سنی را مطابق تعداد واقعی بررسی کنید. تعرفه گروه‌های سنی هنوز قطعی نشده است؛ قیمت پایه هتل و قطار به معنی مبلغ نهایی کل مسافران نیست.</p></div>
+<div class="card"><div class="f"><div><label class="fl" for="young">کودک ۲ تا ۴ سال</label><input id="young" type="number" min="0" max="27" value="0" inputmode="numeric"></div><div><label class="fl" for="child">کودک ۵ تا ۱۱ سال</label><input id="child" type="number" min="0" max="27" value="0" inputmode="numeric"></div><div><label class="fl" for="infant">نوزاد زیر ۲ سال</label><input id="infant" type="number" min="0" max="27" value="0" inputmode="numeric"></div><div><label class="fl">تعداد بزرگسال (۱۲ سال به بالا)</label><output id="adult">۱</output></div></div><div class="cs" id="cs" role="status"></div><p class="note">گروه سنی را مطابق سن فعلی مسافران انتخاب کنید. ریز برآورد زیر با تغییر تعداد نفرات به‌روز می‌شود؛ تعرفه نامشخص صفر محاسبه نمی‌شود.</p></div>
 <h2 data-step="۴">تاریخ پیشنهادی سفر و استعلام</h2><div class="card"><label class="fl" for="tripDate">تاریخ پیشنهادی رفت (شمسی، اختیاری)</label><input type="text" id="tripDate" data-jalali-date class="ltr" inputmode="numeric" maxlength="10" placeholder="۱۴۰۵/۰۹/۲۰" autocomplete="off"><p class="note">تا آماده‌شدن فرایند امن، نام، کد ملی، تاریخ تولد و شماره تماس مسافر در این صفحه دریافت نمی‌شوند. برای رزرو واقعی با دفتر آژانس هماهنگ کنید.</p><a class="btn go" href="tel:09397220939" style="display:block;text-align:center;text-decoration:none">تماس مستقیم با آژانس</a></div>
 <div class="pv-checkout-trust"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3zM8 12l3 3 5-6"/></svg><div><b>رزرو شفاف، همراهی واقعی</b><p>پیش‌ثبت‌نام به‌معنی رزرو قطعی نیست. مبلغ، ظرفیت، شرایط لغو و مدارک سفر پیش از تأیید نهایی به شما اعلام می‌شوند. در این مرحله رمز، CVV2 و اطلاعات کارت بانکی مشتری دریافت نمی‌شود.</p></div></div><div class="sum" id="sum"></div><div class="chk"><input type="checkbox" id="ok"><label for="ok">متن فقط شامل اطلاعات کلی سفر است؛ آن را برای آژانس ارسال می‌کنم و می‌دانم این درخواست رزرو قطعی نیست.</label></div><span class="err" id="okErr" role="status"></span>
 <button type="button" class="btn go" id="send">آماده‌سازی درخواست اولیه</button><p class="note">در روش آماده‌سازی متن، اطلاعات در سایت ذخیره نمی‌شوند. ثبت آنلاین (در صورت فعال بودن) جداگانه است؛ ثبت قطعی سفر، دریافت مدارک و پرداخت فقط پس از هماهنگی با آژانس انجام می‌شود.</p>
@@ -130,7 +130,7 @@ input[type=text],input[type=tel]{min-height:46px;border-radius:11px;font-size:16
 </div>
 
 <script src="/assets/booking-flow-v2.js"></script><script src="/assets/inquiry-v2.js"></script>
-<script src="/assets/public-rates-v2.js"></script>
+<script src="/assets/public-rates-v2.js"></script><script src="/assets/party-quote-v1.js"></script>
 <script>
 /* ===== نرخ‌نامه (میلیون تومان، قیمت پایه ۲ شب) =====
    ترتیب: [نام، نوع، منو، آدرس، فاصله پیاده تا حرم (دقیقه)، هر شب اضافه، [رجا، غدیر، ۶ تخته، فدک/زندگی]] */
@@ -175,12 +175,8 @@ function drawHotels(){
 }
 $('hotels').onchange=function(e){if(!e.target.matches('input[name=h]'))return;S.hotel=+e.target.value;$('hotelErr').textContent='';drawSum()};
 
-function drawSum(){
-  var h=HOTELS[S.hotel];
-  $('sum').innerHTML=h
-    ?'<div>'+h[0]+' | قطار '+TRAINS[S.train]+' | '+fa(S.nights)+' شب</div><div>برآورد پایه هر بزرگسال: <b>'+rateText(price(h))+'</b></div><div class="note">قیمت نهایی بعد از بررسی نوع اتاق، تعداد مسافران، سن‌ها و تخفیف‌ها توسط آژانس اعلام می‌شود.</div>'
-    :'<div>هتل را انتخاب کنید تا قیمت پایه اینجا نمایش داده شود.</div>';
-}
+function currentQuote(){const h=HOTELS[S.hotel];return h?ParvanQuote.calculate(price(h),currentParty()):null;}
+function drawSum(){ParvanQuote.draw($('sum'),currentQuote());}
 function drawAll(){drawCtl();drawHotels();drawSum()}
 
 
@@ -190,7 +186,7 @@ function counts(){
  const p=currentParty();$('cnt').textContent=fa(totalCount);$('adult').textContent=p?fa(p.adult):'—';
  $('cs').textContent=totalCount>=12?'گروه ۱۲ نفر و بیشتر: تماس مستقیم با آژانس':p?'ترکیب سنی پیشنهادی؛ لطفاً بررسی کنید.':'مجموع گروه‌های سنی نباید از تعداد مسافران بیشتر باشد.';
  $('send').disabled=!p||p.manual;$('send').textContent=totalCount>=12?'برای گروه ۱۲ نفر و بیشتر تماس بگیرید':'آماده‌سازی درخواست اولیه';
- return p;
+ drawSum();return p;
 }
 function setCount(n){totalCount=Math.max(1,Math.min(27,Number(n)||1));counts();}
 $('plus').onclick=()=>setCount(totalCount+1);$('minus').onclick=()=>setCount(totalCount-1);
@@ -203,7 +199,7 @@ function build(){
  if(date===null){$('okErr').textContent='تاریخ پیشنهادی را به صورت ۱۴۰۵/۰۹/۲۰ وارد کنید.';return null;}
  if(!$('ok').checked){$('okErr').textContent='ابتدا تأیید کنید که درخواست قطعی نیست.';return null;}
  const h=HOTELS[S.hotel];
- return ['درخواست اولیه تور مشهد | پروان گشت کاسپین','مبدأ: قزوین','مقصد: مشهد','هتل: '+h[0],'قطار: '+TRAINS[S.train],'اقامت: '+fa(S.nights)+' شب','نوع اتاق: '+fa($('roomBeds').value)+' تخته','تعداد اتاق: '+fa($('roomQty').value),'تاریخ پیشنهادی: '+(date?ParvanInquiry.maskDate(date,false):'اعلام نشده'),'تعداد کل: '+fa(p.total),'بزرگسال: '+fa(p.adult),'کودک ۲ تا ۴ سال: '+fa(p.young),'کودک ۵ تا ۱۱ سال: '+fa(p.child),'نوزاد زیر ۲ سال: '+fa(p.infant),'قیمت پایه نرخ‌نامه: '+rateText(price(h)),'لطفاً ظرفیت و مبلغ نهایی را استعلام کنید. این پیام رزرو قطعی نیست.'].join('\n');
+ return ['درخواست اولیه تور مشهد | پروان گشت کاسپین','مبدأ: قزوین','مقصد: مشهد','هتل: '+h[0],'قطار: '+TRAINS[S.train],'اقامت: '+fa(S.nights)+' شب','نوع اتاق: '+fa($('roomBeds').value)+' تخته','تعداد اتاق: '+fa($('roomQty').value),'تاریخ پیشنهادی: '+(date?ParvanInquiry.maskDate(date,false):'اعلام نشده'),'تعداد کل: '+fa(p.total),'بزرگسال: '+fa(p.adult),'کودک ۲ تا ۴ سال: '+fa(p.young),'کودک ۵ تا ۱۱ سال: '+fa(p.child),'نوزاد زیر ۲ سال: '+fa(p.infant),...ParvanQuote.textLines(currentQuote()),'لطفاً ظرفیت و مبلغ نهایی را استعلام کنید. این پیام رزرو قطعی نیست.'].join('\n');
 }
 $('send').onclick=function(){const t=build();if(!t)return;$('txt').value=t;$('out').style.display='block';if(navigator.share){navigator.share({title:'درخواست اولیه تور مشهد',text:t}).catch(()=>{})}};
 $('copy').onclick=function(){const t=$('txt');if(!t.value)return;t.select();if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>{$('copy').textContent='کپی شد'},()=>{});else if(document.execCommand('copy'))$('copy').textContent='کپی شد';};
