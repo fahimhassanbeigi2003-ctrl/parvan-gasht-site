@@ -21,7 +21,7 @@ async function create(pool,token,trip){
  await c.query('COMMIT');return {item:publicFields(r),reused:false};
  }catch(e){try{await c.query('ROLLBACK')}catch{}throw e;}finally{c.release();}
 }
-async function track(pool,token){await init(pool);const r=(await pool.query('SELECT id,status,updated_at FROM travel_inquiries WHERE token_hash=$1',[hash(token)])).rows[0];return r?publicFields(r):null;}
+async function track(pool,token){await init(pool);const r=(await pool.query('SELECT id,status,updated_at,trip FROM travel_inquiries WHERE token_hash=$1',[hash(token)])).rows[0];return r?{...publicFields(r),trip:r.trip}:null;}
 async function list(pool){await init(pool);const r=await pool.query('SELECT id,trip,status,revision,created_at,updated_at,history FROM travel_inquiries ORDER BY created_at DESC LIMIT 100');const totals=(await pool.query('SELECT status,COUNT(*)::int AS count FROM travel_inquiries GROUP BY status')).rows;return {items:r.rows,totals};}
 async function update(pool,b){await init(pool);const r=await pool.query("UPDATE travel_inquiries SET status=$2,revision=revision+1,updated_at=now(),history=history||jsonb_build_array(jsonb_build_object('from',status,'to',$2::text,'at',now())) WHERE id=$1 AND revision=$3 AND status=$4 RETURNING id,status,revision,updated_at",[b.id,b.to,b.revision,b.from]);return r.rows[0]||null;}
 module.exports={init,create,track,list,update};
