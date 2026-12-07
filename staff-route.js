@@ -1,5 +1,6 @@
 'use strict';
 const crypto=require('node:crypto'),accounts=require('./staff-accounts'),policy=require('./access-policy'),{allowedPost}=require('./admin-origin'),inquiries=require('./live-inquiries'),rules=require('./live-inquiry-rules'),finance=require('./demo-finance'),settings=require('./site-settings'),settingsRules=require('./site-settings-rules');
+const costs=require('./inquiry-costs');
 const COOKIE='__Host-pgstaff';
 const token=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
 const digest=s=>crypto.createHash('sha256').update(s).digest();
@@ -48,6 +49,12 @@ async function handle(req,res,url,pool,send){
     }
    }
    return reply(200,result);
+  }
+  if(path==='/api/staff/costs'){
+   if(!can('finance.read'))return reply(403,{error:'forbidden'});
+   if(req.method==='GET'){const id=url.searchParams.get('history');if(id){const items=await costs.history(pool,id);return items?reply(200,{items}):reply(400,{error:'invalid_input'});}return reply(200,{items:await costs.list(pool),report:await costs.report(pool),editable:can('finance.record')});}
+   if(!can('finance.record'))return reply(403,{error:'forbidden'});
+   const item=await costs.save(pool,b.id,b.revision,b.data,actor.id);return item?reply(200,{item}):reply(409,{error:'invalid_or_changed'});
   }
   if(path==='/api/staff/review'&&req.method==='POST'){
    if(!can('bookings.review'))return reply(403,{error:'forbidden'});
