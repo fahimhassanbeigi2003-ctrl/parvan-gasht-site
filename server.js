@@ -23,6 +23,7 @@ const hotelFallback = require('./hotel-display');
 const gallery = require('./site-gallery');
 const galleryRules = require('./gallery-rules');
 const liveInquiry = require('./live-inquiry-route');
+const staff = require('./staff-route');
 const mime = { '.css':'text/css; charset=utf-8', '.js':'application/javascript; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.xml':'application/xml; charset=utf-8', '.html':'text/html; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.gif':'image/gif', '.avif':'image/avif', '.ico':'image/x-icon' };
 const send = (res, status, body) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}); res.end(JSON.stringify(body)); };
 const server = http.createServer(async (req,res) => {
@@ -31,6 +32,7 @@ const server = http.createServer(async (req,res) => {
   res.setHeader('X-Frame-Options','DENY');
   try {
     const url = new URL(req.url,'http://localhost');
+    if (await staff.handle(req,res,url,pool,send)) return;
     if (await admin(req,res,url,pool,send)) return;
     if (await liveInquiry.handle(req,res,url,pool,send)) return;
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res,405,{error:'method_not_allowed'});
@@ -71,7 +73,7 @@ const server = http.createServer(async (req,res) => {
     }
     const pathname = decodeURIComponent(url.pathname);
     const rel = pathname === '/' ? 'index.html' : pathname.slice(1);
-    const isPage = ['index.html','booking.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','itinerary.html','tour-mashhad.html','tour-kish.html','tour-van.html','tour-istanbul.html','tour-armenia.html','tour-kusadasi.html','about.html','travel-guide.html'].includes(rel);
+    const isPage = ['index.html','booking.html','staff.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','itinerary.html','tour-mashhad.html','tour-kish.html','tour-van.html','tour-istanbul.html','tour-armenia.html','tour-kusadasi.html','about.html','travel-guide.html'].includes(rel);
     const isSeo = ['robots.txt','sitemap.xml'].includes(rel);
     const isAsset = ['assets/brand-v2.css','assets/brand-v3.css','assets/brand-v4.css','assets/navigation-v1.css','assets/admin-unified-v1.css','assets/admin-shell-v2.css','assets/travel-documents-v1.css','assets/cinematic-v1.css','assets/cinematic-v2.css','assets/sales-support-v1.css','assets/booking-flow.js','assets/inquiry-v1.js','assets/public-rates-v1.js','assets/inquiry-v2.js','assets/booking-flow-v2.js','assets/public-rates-v2.js','assets/hotel-display-v2.css','assets/party-quote-v1.js','assets/party-quote-v1.css','assets/rail-schedule-v1.js','assets/stay-plan-v1.js'].includes(rel);
     const isImage = /^images\/[a-zA-Z0-9_./-]+$/.test(rel) && !rel.split('/').some(s=>s==='..'||s==='.') && mime[path.extname(rel).toLowerCase()] && ['.png','.jpg','.jpeg','.webp','.svg','.gif','.avif','.ico'].includes(path.extname(rel).toLowerCase());
@@ -81,7 +83,7 @@ const server = http.createServer(async (req,res) => {
     if (!file.startsWith(permitted+path.sep)) return send(res,404,{error:'not_found'});
     const stat = await fs.stat(file);
     if (!stat.isFile()) return send(res,404,{error:'not_found'});
-    if (['admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','itinerary.html'].includes(rel)) {
+    if (['staff.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','itinerary.html'].includes(rel)) {
       res.setHeader('Cache-Control','no-store');
       res.setHeader('X-Robots-Tag','noindex, nofollow');
     } else if (isImage || isAsset) {
@@ -91,7 +93,7 @@ const server = http.createServer(async (req,res) => {
       res.setHeader('X-Frame-Options','SAMEORIGIN');
       res.setHeader('Content-Security-Policy',"frame-ancestors 'self'");
     }
-    if(isPage && !['admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','itinerary.html'].includes(rel)){
+    if(isPage && !['staff.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','itinerary.html'].includes(rel)){
       let value=null;
       if(pool){try{value=await settings.publicRead(pool);}catch(e){if(e.code!=='42P01')console.error('Site settings unavailable');}}
       let overrides={};
