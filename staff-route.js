@@ -1,0 +1,69 @@
+'use strict';
+const crypto=require('node:crypto'),accounts=require('./staff-accounts'),policy=require('./access-policy'),{allowedPost}=require('./admin-origin'),inquiries=require('./live-inquiries'),rules=require('./live-inquiry-rules'),finance=require('./demo-finance'),settings=require('./site-settings'),settingsRules=require('./site-settings-rules');
+const COOKIE='__Host-pgstaff';
+const token=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
+const digest=s=>crypto.createHash('sha256').update(s).digest();
+let attempts=[];
+async function body(req){const chunks=[];let n=0;for await(const x of req){n+=x.length;if(n>16000)throw Error('body');chunks.push(x);}return JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}');}
+async function handle(req,res,url,pool,send){
+ const path=url.pathname;if(!path.startsWith('/api/staff/'))return false;
+ const reply=(status,data)=>{send(res,status,data);return true;};
+ if(process.env.STAFF_MODE!=='enabled'||!pool)return reply(503,{error:'staff_disabled'});
+ if(!['GET','POST'].includes(req.method))return reply(405,{error:'method_not_allowed'});
+ if(req.method==='POST'&&!allowedPost(req.headers))return reply(403,{error:'forbidden'});
+ let b={};if(req.method==='POST'){try{b=await body(req)}catch{return reply(400,{error:'invalid_input'});}}
+ try{
+  if(['/api/staff/bootstrap','/api/staff/login'].includes(path)&&req.method==='POST'){
+   const now=Date.now();attempts=attempts.filter(x=>now-x<300000);if(attempts.length>=15)return reply(429,{error:'rate_limit'});attempts.push(now);
+   if(path.endsWith('/bootstrap')){
+    const secret=process.env.STAFF_BOOTSTRAP_SECRET;if(typeof secret!=='string'||secret.length<32||typeof b.secret!=='string'||!crypto.timingSafeEqual(digest(secret),digest(b.secret)))return reply(403,{error:'forbidden'});
+    const a=await accounts.bootstrap(pool,b.username,b.password);return a?reply(201,{created:true}):reply(409,{error:'not_created'});
+   }
+   const result=await accounts.login(pool,b.username,b.password);if(!result)return reply(401,{error:'invalid_credentials'});
+   res.setHeader('Set-Cookie',COOKIE+'='+result.token+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=3600');
+   return reply(200,{account:result.account});
+  }
+  const actor=await accounts.session(pool,token(req));if(!actor)return reply(401,{error:'login_required'});
+  const can=a=>policy.allowed(actor.role,a);
+  if(path==='/api/staff/logout'&&req.method==='POST'){await accounts.logout(pool,token(req));res.setHeader('Set-Cookie',COOKIE+'=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0');return reply(200,{ok:true});}
+  if(path==='/api/staff/me'&&req.method==='GET')return reply(200,{account:actor,grants:policy.grants[actor.role]});
+  if(path==='/api/staff/accounts'){
+   if(!can('accounts.manage'))return reply(403,{error:'forbidden'});
+   if(req.method==='GET'){const r=await pool.query("SELECT id,username,role,active FROM staff_accounts ORDER BY created_at");return reply(200,{items:r.rows});}
+   const item=b.action==='create'?await accounts.create(pool,actor,b):b.action==='active'?await accounts.setActive(pool,actor,b.id,b.active):null;return item?reply(200,{item}):reply(400,{error:'invalid_input'});
+  }
+  if(path==='/api/staff/dashboard'&&req.method==='GET'){
+   const result={account:actor,grants:policy.grants[actor.role],realSalesEnabled:false};
+   if(can('reports.acquisition')){await inquiries.init(pool);result.acquisition=(await pool.query("SELECT COALESCE(trip->>'hotel','نامشخص') AS hotel,COALESCE(trip->>'channel','unknown') AS channel,status,COUNT(*)::int AS count FROM travel_inquiries GROUP BY 1,2,3")).rows;}
+   if(can('bookings.read'))result.inquiries=(await inquiries.list(pool)).items;
+   if(can('finance.read')||can('reports.sales')){
+    const exists=(await pool.query("SELECT to_regclass('demo_bookings') AS b,to_regclass('demo_payments') AS p")).rows[0];
+    result.demoFinance={items:[],total:0,paid:0,remaining:0};
+    if(exists.b&&exists.p){
+     const rows=(await pool.query(finance.select+" ORDER BY b.created_at DESC LIMIT 100")).rows;
+     result.demoFinance.items=rows.map(x=>({id:x.id,status:x.status,created_at:x.created_at,hotel:x.trip?.hotel??null,finance:finance.summary(x)}));
+     const totals=(await pool.query("WITH p AS (SELECT booking_id,SUM(amount_toman) AS paid FROM demo_payments GROUP BY booking_id) SELECT COALESCE(SUM(b.total_toman),0) AS total,COALESCE(SUM(p.paid),0) AS paid FROM demo_bookings b LEFT JOIN p ON p.booking_id=b.id WHERE b.status='confirmed'")).rows[0];
+     result.demoFinance.total=Number(totals.total);result.demoFinance.paid=Number(totals.paid);result.demoFinance.remaining=result.demoFinance.total-result.demoFinance.paid;
+     result.demoFinance.payments=(await pool.query("SELECT booking_id,stage,amount_toman,created_at FROM demo_payments ORDER BY created_at DESC LIMIT 100")).rows;
+    }
+   }
+   return reply(200,result);
+  }
+  if(path==='/api/staff/review'&&req.method==='POST'){
+   if(!can('bookings.review'))return reply(403,{error:'forbidden'});
+   if(!rules.idValid(b.id)||!Number.isSafeInteger(b.revision)||b.revision<1||!rules.transition(b.from,b.to))return reply(400,{error:'invalid_input'});
+   const item=await inquiries.update(pool,b);return item?reply(200,{item}):reply(409,{error:'changed'});
+  }
+  if(path==='/api/staff/site-settings'){
+   if(!can('content.manage'))return reply(403,{error:'forbidden'});
+   if(req.method==='GET')return reply(200,await settings.read(pool));
+   if(!finance.validId(b.version))return reply(400,{error:'invalid_input'});
+   let result;if(b.action==='save'&&settingsRules.clean(b.value))result=await settings.save(pool,b.value,b.version);
+   else if(b.action==='publish'&&b.confirmed===true&&can('content.publish'))result=await settings.publish(pool,b.version);
+   else return reply(400,{error:'invalid_input'});
+   return result?reply(200,result):reply(409,{error:'changed'});
+  }
+  return reply(404,{error:'not_found'});
+ }catch{return reply(503,{error:'not_ready'});}
+}
+module.exports={handle};
