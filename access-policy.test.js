@@ -1,0 +1,17 @@
+'use strict';
+const a=require('node:assert/strict'),p=require('./access-policy');
+a.equal(p.allowed('owner','accounts.manage'),true);
+a.equal(p.allowed('manager','accounts.manage'),false);
+a.equal(p.allowed('manager','bookings.confirm'),true);
+a.equal(p.allowed('accountant','finance.record'),true);
+a.equal(p.allowed('accountant','bookings.confirm'),false);
+a.equal(p.allowed('accountant','content.publish'),false);
+a.equal(p.allowed('sales','finance.record'),false);
+a.equal(p.allowed('site_manager','content.publish'),true);
+a.equal(p.allowed('site_manager','finance.read'),false);
+a.equal(p.allowed('passenger','own.documents.read',{accountId:'a',resourceAccountId:'a'}),true);
+a.equal(p.allowed('passenger','own.documents.read',{accountId:'a',resourceAccountId:'b'}),false);
+a.equal(p.allowed('passenger','own.documents.read',{}),false);
+a.equal(p.allowed('passenger','bookings.read'),false);
+a.equal(p.allowed('toString','finance.read'),false);
+a.equal(p.allowed('owner','unknown'),false);
