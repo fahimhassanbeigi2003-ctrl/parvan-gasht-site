@@ -112,7 +112,7 @@ input[type=text],input[type=tel]{min-height:46px;border-radius:11px;font-size:16
 <p class="transfer-note" id="rateStatus" role="status">در حال بررسی نرخ‌نامه آژانس...</p><p class="transfer-note" id="transferNote">درخواست اولیه؛ نرخ‌های منتشرشده از پنل آژانس دریافت می‌شوند و مبلغ قطعی پس از استعلام اعلام می‌شود. اطلاعات هویتی در این فرم دریافت نمی‌شود.</p>
 <h2 data-step="۱">قطار و مدت اقامت</h2>
 <div class="lbl">قطار</div>
-<div class="seg t4" id="trains"></div>
+<div class="seg t4" id="trains"></div><section class="pv-rail-card"><label class="fl" for="railExact">قطار و مبدأ پیشنهادی</label><select id="railExact"><option value="">هنوز انتخاب نشده</option></select><div id="railTimes" aria-live="polite"></div><small>ساعت‌ها مطابق نرخ‌نامه اولیه، مشروط به ظرفیت و تأیید آژانس هستند. ساعت رسیدن به مقصد هنوز اعلام نشده است.</small></section>
 <div class="lbl">مدت اقامت</div>
 <div class="seg t2" id="nights" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div><div class="card"><div class="f"><div><label class="fl" for="roomBeds">نوع اتاق پیشنهادی</label><select id="roomBeds" style="width:100%;padding:12px;border:1px solid #d6c6a9;border-radius:10px"><option value="2">۲ تخته</option><option value="3">۳ تخته</option><option value="4">۴ تخته</option><option value="5">۵ تخته</option><option value="6">۶ تخته</option><option value="7">۷ تخته</option></select></div><div><label class="fl" for="roomQty">تعداد اتاق</label><select id="roomQty" style="width:100%;padding:12px;border:1px solid #d6c6a9;border-radius:10px"><option value="1">۱ اتاق</option><option value="2">۲ اتاق</option><option value="3">۳ اتاق</option><option value="4">۴ اتاق</option><option value="5">۵ اتاق</option><option value="6">۶ اتاق</option><option value="7">۷ اتاق</option><option value="8">۸ اتاق</option><option value="9">۹ اتاق</option><option value="10">۱۰ اتاق</option><option value="11">۱۱ اتاق</option></select></div></div><p class="note">نوع اتاق پیشنهادی است؛ ظرفیت و مبلغ نهایی به تأیید آژانس نیاز دارد.</p></div>
 
@@ -129,7 +129,7 @@ input[type=text],input[type=tel]{min-height:46px;border-radius:11px;font-size:16
 <div id="onlineInquiry" hidden class="card"><h3>ثبت آنلاین درخواست اولیه</h3><p class="note">اطلاعات کلی سفر در سامانه آژانس ذخیره می‌شود. نام، کد ملی و شماره تماس دریافت نمی‌شوند؛ کد خصوصی پیگیری صادر می‌شود.</p><label class="chk"><input type="checkbox" id="onlineConsent">با ذخیره اطلاعات غیرهویتی سفر برای بررسی آژانس موافقم.</label><button type="button" class="btn go" id="onlineSubmit">ثبت در سامانه و دریافت کد پیگیری</button><p id="onlineStatus" role="status"></p><div id="onlineResult" hidden><label class="fl" for="onlineCode">کد خصوصی پیگیری (نگه دارید)</label><input id="onlineCode" type="text" dir="ltr" readonly autocomplete="off" style="font-size:13px;width:100%"><button id="onlineCopy" class="btn go" type="button">کپی کد پیگیری</button><p id="onlineRef" style="overflow-wrap:anywhere"></p><p class="note">کد خصوصی را در اختیار دیگران قرار ندهید. شناسه عمومی درخواست را هنگام تماس به دفتر اعلام کنید. هیچ رزرو قطعی یا پرداختی انجام نشده است.</p><a href="/travel-guide.html#follow">رفتن به پیگیری درخواست</a></div></div><section class="pv-payment-panel" aria-label="اطلاعات مالی پیش‌ثبت‌نام"><h3>اطلاعات پرداخت پیش‌ثبت‌نام</h3><div class="pv-card-number" id="preRegCard">پس از تأیید آژانس</div><p id="preRegPaymentNote">شماره کارت مقصد و مبلغ قابل پرداخت پس از بررسی درخواست و تأیید رسمی آژانس اعلام می‌شود. در حال حاضر هیچ مبلغی واریز نکنید.</p><a href="tel:09397220939">تماس با پشتیبانی: ۰۹۳۹۷۲۲۰۹۳۹</a></section><div id="out"><textarea id="txt" readonly></textarea><button type="button" class="btn go" id="copy">کپی متن درخواست</button></div>
 </div>
 
-<script src="/assets/booking-flow-v2.js"></script><script src="/assets/inquiry-v2.js"></script>
+<script src="/assets/rail-schedule-v1.js"></script><script src="/assets/booking-flow-v2.js"></script><script src="/assets/inquiry-v2.js"></script>
 <script src="/assets/public-rates-v2.js"></script><script src="/assets/party-quote-v1.js?v=2"></script>
 <script>
 /* ===== نرخ‌نامه (میلیون تومان، قیمت پایه ۲ شب) =====
@@ -177,7 +177,10 @@ $('hotels').onchange=function(e){if(!e.target.matches('input[name=h]'))return;S.
 
 function currentQuote(){const h=HOTELS[S.hotel];return h?ParvanQuote.calculate(price(h),currentParty()):null;}
 function drawSum(){ParvanQuote.draw($('sum'),currentQuote());}
-function drawAll(){drawCtl();drawHotels();drawSum()}
+function drawRail(){const select=$('railExact'),old=select.value,rows=ParvanRail.options(ParvanFlow.trains[S.train]);select.replaceChildren(new Option('هنوز انتخاب نشده', ''));for(const x of rows)select.add(new Option(ParvanRail.label(x),x.id));if(rows.some(x=>x.id===old))select.value=old;else if(rows.length===1)select.value=rows[0].id;drawRailTimes();}
+function drawRailTimes(){const x=ParvanRail.get($('railExact').value),el=$('railTimes');el.replaceChildren();if(!x)return;for(const [a,b] of [['مسیر رفت',x.origin+' ← '+x.destination],['حضور در ایستگاه مبدأ',x.presentOut],['حرکت رفت',x.departOut],['مسیر برگشت',x.destination+' ← '+x.origin],['حضور در ایستگاه برگشت',x.presentBack],['حرکت برگشت',x.departBack]]){const p=document.createElement('p');p.textContent=a+' : '+b.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);el.append(p)}}
+$('railExact').onchange=()=>{drawRailTimes();drawSum();};
+function drawAll(){drawCtl();drawRail();drawHotels();drawSum()}
 
 
 let totalCount=1;
@@ -199,7 +202,7 @@ function build(){
  if(date===null){$('okErr').textContent='تاریخ پیشنهادی را به صورت ۱۴۰۵/۰۹/۲۰ وارد کنید.';return null;}
  if(!$('ok').checked){$('okErr').textContent='ابتدا تأیید کنید که درخواست قطعی نیست.';return null;}
  const h=HOTELS[S.hotel];
- return ['درخواست اولیه تور مشهد | پروان گشت کاسپین','مبدأ: قزوین','مقصد: مشهد','هتل: '+h[0],'قطار: '+TRAINS[S.train],'اقامت: '+fa(S.nights)+' شب','نوع اتاق: '+fa($('roomBeds').value)+' تخته','تعداد اتاق: '+fa($('roomQty').value),'تاریخ پیشنهادی: '+(date?ParvanInquiry.maskDate(date,false):'اعلام نشده'),'تعداد کل: '+fa(p.total),'بزرگسال: '+fa(p.adult),'کودک ۲ تا ۴ سال: '+fa(p.young),'کودک ۵ تا ۱۱ سال: '+fa(p.child),'نوزاد زیر ۲ سال: '+fa(p.infant),...ParvanQuote.textLines(currentQuote()),'لطفاً ظرفیت و مبلغ نهایی را استعلام کنید. این پیام رزرو قطعی نیست.'].join('\n');
+ return ['درخواست اولیه تور مشهد | پروان گشت کاسپین','مبدأ: '+(ParvanRail.get($('railExact').value)?.origin||'نیازمند تعیین'),'مقصد: مشهد','هتل: '+h[0],'قطار: '+(ParvanRail.get($('railExact').value)?ParvanRail.label(ParvanRail.get($('railExact').value)):TRAINS[S.train]),'اقامت: '+fa(S.nights)+' شب','نوع اتاق: '+fa($('roomBeds').value)+' تخته','تعداد اتاق: '+fa($('roomQty').value),'تاریخ پیشنهادی: '+(date?ParvanInquiry.maskDate(date,false):'اعلام نشده'),'تعداد کل: '+fa(p.total),'بزرگسال: '+fa(p.adult),'کودک ۲ تا ۴ سال: '+fa(p.young),'کودک ۵ تا ۱۱ سال: '+fa(p.child),'نوزاد زیر ۲ سال: '+fa(p.infant),...ParvanQuote.textLines(currentQuote()),'لطفاً ظرفیت و مبلغ نهایی را استعلام کنید. این پیام رزرو قطعی نیست.'].join('\n');
 }
 $('send').onclick=function(){const t=build();if(!t)return;$('txt').value=t;$('out').style.display='block';if(navigator.share){navigator.share({title:'درخواست اولیه تور مشهد',text:t}).catch(()=>{})}};
 $('copy').onclick=function(){const t=$('txt');if(!t.value)return;t.select();if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>{$('copy').textContent='کپی شد'},()=>{});else if(document.execCommand('copy'))$('copy').textContent='کپی شد';};
@@ -215,7 +218,7 @@ let onlineBusy=false,onlineToken='',onlinePayload='',onlineDone=false;
 async function onlineSubmit(){
  if(onlineBusy||onlineDone)return;const p=currentParty(),date=ParvanInquiry.date($('tripDate').value);
  if(S.hotel<0||!p||p.manual||p.adult<1||date===null||!$('onlineConsent').checked){$('onlineStatus').textContent='هتل، تاریخ، گروه سنی و رضایت ذخیره را بررسی کنید؛ حداقل یک بزرگسال لازم است.';return;}
- const data={hotel:HOTELS[S.hotel][0],train:ParvanFlow.trains[S.train],nights:S.nights,roomBeds:Number($('roomBeds').value),rooms:Number($('roomQty').value),date,adult:p.adult,young:p.young,child:p.child,infant:p.infant,consent:true};
+ const data={hotel:HOTELS[S.hotel][0],train:ParvanFlow.trains[S.train],railId:$('railExact').value||null,nights:S.nights,roomBeds:Number($('roomBeds').value),rooms:Number($('roomQty').value),date,adult:p.adult,young:p.young,child:p.child,infant:p.infant,consent:true};
  const key=JSON.stringify(data);if(key!==onlinePayload||!onlineToken){try{onlineToken=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');onlinePayload=key}catch{$('onlineStatus').textContent='مرورگر برای ایجاد کد امن آماده نیست. با آژانس تماس بگیرید.';return;}}
  onlineBusy=true;$('onlineSubmit').disabled=true;$('onlineStatus').textContent='در حال ثبت…';
  try{const r=await fetch('/api/inquiries/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,token:onlineToken})}),b=await r.json();if(!r.ok||!b.reference){throw Error(r.status===429?'سقف موقت ثبت درخواست تکمیل شده؛ تماس بگیرید.':r.status===400?'اطلاعات یا تاریخ پیشنهادی نامعتبر است.':'ثبت تأیید نشد؛ دوباره با همین انتخاب‌ها امتحان کنید.')}
