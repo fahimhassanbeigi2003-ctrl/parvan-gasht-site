@@ -3,7 +3,7 @@ const crypto=require('node:crypto');
 const MAX=2*1024*1024;
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(x);
 function decode(value){
- if(typeof value!=='string'||value.length>Math.ceil(MAX/3)*4||!/^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value))return null;
+ if(typeof value!=='string'||value.length>Math.ceil(MAX/3)*4||value.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(value))return null;
  const data=Buffer.from(value,'base64');
  if(data.length<22||data.length>MAX||data.toString('base64')!==value||data.readUInt32LE(0)!==0x04034b50)return null;
  // Only store opaque bytes. Never extract or execute an uploaded archive.
