@@ -19,6 +19,7 @@ const liveInquiries=require('./live-inquiries');
 const liveRules=require('./live-inquiry-rules');
 const liveRoute=require('./live-inquiry-route');
 const travelSources=require('./travel-sources');
+const privateContract=require('./private-contract-source');
 const travelSourceRules=require('./travel-source-rules');
 const sessions=new Map();
 let attempts=[];
@@ -56,6 +57,18 @@ module.exports=async function admin(req,res,url,pool,send){
     res.setHeader('Set-Cookie',cookieName+'=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0');return reply(200,{ok:true});
   }
   try{
+    if(route==='/api/admin/contract-source'){
+      if(req.method==='GET'){
+        const revision=url.searchParams.get('revision');
+        if(revision!==null){const source=await privateContract.get(pool,revision);return source?reply(200,source):reply(404,{error:'not_found'});}
+        return reply(200,{draft:await privateContract.current(pool),published:false});
+      }
+      if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
+      let b;try{b=await body(req,Math.ceil(privateContract.MAX/3)*4+1024)}catch{return reply(400,{error:'invalid_input'});}
+      if(!b||!(b.revision===null||privateContract.uuid(b.revision)))return reply(400,{error:'invalid_input'});
+      const data=privateContract.decode(b.data);if(!data)return reply(400,{error:'invalid_docx'});
+      const draft=await privateContract.save(pool,data,b.revision);return draft?reply(201,{draft,published:false}):reply(409,{error:'draft_changed'});
+    }
     if(route==='/api/admin/travel-estimate'){
       if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
       let b;try{b=await body(req,2048)}catch{return reply(400,{error:'invalid_input'})}
