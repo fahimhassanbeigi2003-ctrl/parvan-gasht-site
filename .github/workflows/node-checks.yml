@@ -1,0 +1,20 @@
+name: Node checks
+on:
+  push:
+    branches: [production-prep-contract, backend-setup]
+  pull_request:
+    branches: [backend-setup]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - name: Syntax-check embedded scripts
+        run: node verify-inline-scripts.js
