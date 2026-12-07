@@ -1,0 +1,10 @@
+'use strict';
+const a=require('node:assert/strict'),p=require('./assets/profit-v1'),policy=require('./access-policy');
+const b={sale:8000000,received:8000000,refund:0,outbound:1000000,inbound:1000000,hotel:2000000,other:0,plannedOutbound:1000000,plannedInbound:1000000,plannedHotel:2000000,plannedOther:0,note:''};
+const q=p.calculate(b);a.equal(q.cost,4000000);a.equal(q.profit,4000000);a.equal(q.margin,50);a.equal(q.cashAfterCost,4000000);a.equal(q.outstanding,0);
+const partial=p.calculate({...b,received:2400000});a.equal(partial.profit,4000000);a.equal(partial.cashAfterCost,-1600000);a.equal(partial.outstanding,5600000);
+const expensive=p.calculate({...b,outbound:5500000,note:'خرید گران‌تر'});a.equal(expensive.profit,-500000);a.equal(expensive.variance,4500000);a.equal(expensive.componentVariance.outbound,4500000);a.equal(expensive.state,'loss');
+const missing=p.calculate({...b,hotel:null});a.equal(missing.profit,null);a.equal(missing.cost,null);a.equal(missing.state,'incomplete');
+const refunded=p.calculate({...b,refund:1000000});a.equal(refunded.netRevenue,7000000);a.equal(refunded.profit,3000000);a.equal(refunded.outstanding,0);
+a.equal(p.calculate({...b,refund:9000000}),null);a.equal(p.calculate({...b,received:9000000}),null);a.equal(p.calculate({...b,hotel:-1}),null);a.equal(p.calculate({...b,hotel:0.1}),null);a.equal(p.calculate({...b,extra:1}),null);a.equal(p.calculate({...b,sale:0}),null);
+a.equal(policy.allowed('owner','finance.record'),true);a.equal(policy.allowed('accountant','finance.record'),true);a.equal(policy.allowed('manager','finance.record'),false);a.equal(policy.allowed('site_manager','finance.read'),false);a.equal(policy.allowed('passenger','finance.read'),false);
