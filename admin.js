@@ -56,6 +56,14 @@ module.exports=async function admin(req,res,url,pool,send){
     res.setHeader('Set-Cookie',cookieName+'=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0');return reply(200,{ok:true});
   }
   try{
+    if(route==='/api/admin/travel-estimate'){
+      if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
+      let b;try{b=await body(req,2048)}catch{return reply(400,{error:'invalid_input'})}
+      const source=await travelSources.read(pool);
+      if(!source.draft)return reply(409,{error:'source_missing'});
+      const result=travelSourceRules.estimate(source.draft,b);
+      return result?reply(200,result):reply(400,{error:'invalid_input'});
+    }
     if(route==='/api/admin/travel-sources'){
       if(req.method==='GET')return reply(200,await travelSources.read(pool));
       if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
