@@ -20,6 +20,7 @@ const liveRules=require('./live-inquiry-rules');
 const liveRoute=require('./live-inquiry-route');
 const travelSources=require('./travel-sources');
 const privateContract=require('./private-contract-source');
+const stayPlan=require('./assets/stay-plan-v1');
 const travelSourceRules=require('./travel-source-rules');
 const sessions=new Map();
 let attempts=[];
@@ -83,6 +84,12 @@ module.exports=async function admin(req,res,url,pool,send){
       let b;try{b=await body(req,24000)}catch{return reply(400,{error:'invalid_input'})}
       if(!b||!(b.revision===null||liveRules.idValid(b.revision))||!travelSourceRules.clean(b.draft))return reply(400,{error:'invalid_input'});
       const result=await travelSources.save(pool,b.draft,b.revision);return result?reply(200,result):reply(409,{error:'draft_changed'});
+    }
+    if(route==='/api/admin/inquiry-analytics'&&req.method==='GET'){
+      await liveInquiries.init(pool);
+      const groups=await pool.query("SELECT COALESCE(trip->>'hotel','نامشخص') AS hotel,COALESCE(trip->>'channel','unknown') AS channel,status,COUNT(*)::int AS count FROM travel_inquiries GROUP BY 1,2,3");
+      const daily=await pool.query("SELECT to_char(created_at AT TIME ZONE 'Asia/Tehran','YYYY-MM-DD') AS day,COUNT(*)::int AS count FROM travel_inquiries WHERE created_at>=now()-interval '30 days' GROUP BY 1 ORDER BY 1");
+      return reply(200,{scope:'inquiries_only',groups:groups.rows,daily:daily.rows});
     }
     if(route==='/api/admin/live-inquiries'){
       if(req.method==='GET'){const list=await liveInquiries.list(pool);let snapshot=null;try{snapshot=await publicRates.get(pool)}catch{}return reply(200,{enabled:liveRoute.enabled(),...list,items:list.items.map(item=>({...item,estimate:partyQuote.fromSnapshot(snapshot,item.trip),rateVersion:snapshot?.version??null}))});}
@@ -159,7 +166,7 @@ module.exports=async function admin(req,res,url,pool,send){
     if(route==='/api/admin/customer-preview' && req.method==='GET'){
       const id=url.searchParams.get('id');if(!finance.validId(id))return reply(400,{error:'invalid_input'});
       const row=await finance.get(pool,id);if(!row)return reply(404,{error:'not_found'});
-      const confirmed=row.status==='confirmed',trip=row.trip?{hotel:row.trip.hotel,train:row.trip.train,nights:row.trip.nights,count:row.trip.count}:null;
+      const confirmed=row.status==='confirmed',trip=row.trip?{hotel:row.trip.hotel,train:row.trip.train,nights:row.trip.nights,count:row.trip.count,roomPlan:row.trip.roomPlan??null,mealPlan:row.trip.mealPlan??'pending'}:null;
       let acceptance=null;
       if(confirmed&&trip){await contracts.init(pool);const candidate=await contracts.find(pool,id);if(candidate?.snapshot_hash===contracts.hash(contracts.snapshot(row)))acceptance={version:candidate.version,accepted_at:candidate.accepted_at};}
       const f=finance.summary(row);
@@ -230,15 +237,16 @@ module.exports=async function admin(req,res,url,pool,send){
       const row=(await pricing.list(pool)).find(h=>h.id===b.hotel);
       const q=pricing.quote(row,b.train,b.nights,b.count);
       if(!q)return reply(400,{error:'invalid_input'});
+      const roomPlan=b.roomPlan==null?null:stayPlan.rooms(b.roomPlan,b.count),mealPlan=b.mealPlan??'pending';if((b.roomPlan!=null&&!roomPlan)||!stayPlan.meals(mealPlan,b.nights))return reply(400,{error:'invalid_input'});
       if(route==='/api/admin/quote')return reply(200,{...q,demo:true});
       const fromForm=b.source==='demo_form';
       if(fromForm && (typeof b.requestId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(b.requestId)))return reply(400,{error:'invalid_input'});
       const id=fromForm?b.requestId:crypto.randomUUID();
-      const trip={hotel:row.name,train:pricing.catalog.trains[b.train],nights:b.nights,count:b.count,unit:q.unit,originalTotal:q.total,source:fromForm?'demo_form':'admin'};
+      const trip={hotel:row.name,train:pricing.catalog.trains[b.train],nights:b.nights,count:b.count,unit:q.unit,originalTotal:q.total,source:fromForm?'demo_form':'admin',roomPlan:roomPlan?.items??null,mealPlan};
       const saved=await pool.query("INSERT INTO demo_bookings(id,total_toman,trip) VALUES($1,$2,$3::jsonb) ON CONFLICT(id) DO NOTHING RETURNING id",[id,q.total,JSON.stringify(trip)]);
       if(!saved.rowCount){
         const old=(await pool.query("SELECT trip FROM demo_bookings WHERE id=$1",[id])).rows[0]?.trip;
-        if(!old||old.source!=='demo_form'||old.hotel!==trip.hotel||old.train!==trip.train||old.nights!==trip.nights||old.count!==trip.count)return reply(409,{error:'duplicate_request'});
+        if(!old||old.source!=='demo_form'||old.hotel!==trip.hotel||old.train!==trip.train||old.nights!==trip.nights||old.count!==trip.count||JSON.stringify(old.roomPlan??null)!==JSON.stringify(trip.roomPlan)||(old.mealPlan??'pending')!==trip.mealPlan)return reply(409,{error:'duplicate_request'});
         const total=old.originalTotal,deposit=Math.ceil(total*3/10);
         return reply(200,{id,unit:old.unit,total,deposit,remainder:total-deposit,demo:true});
       }
