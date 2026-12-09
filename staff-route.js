@@ -11,14 +11,17 @@ async function handle(req,res,url,pool,send){
  const reply=(status,data)=>{send(res,status,data);return true;};
  if(process.env.STAFF_MODE!=='enabled'||!pool)return reply(503,{error:'staff_disabled'});
  if(!['GET','POST'].includes(req.method))return reply(405,{error:'method_not_allowed'});
- if(req.method==='POST'&&!allowedPost(req.headers))return reply(403,{error:'forbidden'});
+ if(req.method==='POST'&&!allowedPost(req.headers))return reply(403,{error:'origin_rejected'});
  let b={};if(req.method==='POST'){try{b=await body(req)}catch{return reply(400,{error:'invalid_input'});}}
  try{
   if(['/api/staff/bootstrap','/api/staff/login'].includes(path)&&req.method==='POST'){
    const now=Date.now();attempts=attempts.filter(x=>now-x<300000);if(attempts.length>=15)return reply(429,{error:'rate_limit'});attempts.push(now);
    if(path.endsWith('/bootstrap')){
-    const secret=process.env.STAFF_BOOTSTRAP_SECRET;if(typeof secret!=='string'||secret.length<32||typeof b.secret!=='string'||!crypto.timingSafeEqual(digest(secret),digest(b.secret)))return reply(403,{error:'forbidden'});
-    const a=await accounts.bootstrap(pool,b.username,b.password);return a?reply(201,{created:true}):reply(409,{error:'not_created'});
+    const secret=process.env.STAFF_BOOTSTRAP_SECRET;
+    if(typeof secret!=='string'||secret.length<32)return reply(503,{error:'bootstrap_unavailable'});
+    if(typeof b.secret!=='string'||!crypto.timingSafeEqual(digest(secret),digest(b.secret)))return reply(403,{error:'bootstrap_key_invalid'});
+    if(!accounts.usernameValid(b.username)||!accounts.passwordValid(b.password))return reply(400,{error:'bootstrap_input_invalid'});
+    const a=await accounts.bootstrap(pool,b.username,b.password);return a?reply(201,{created:true}):reply(409,{error:'bootstrap_already_initialized'});
    }
    const result=await accounts.login(pool,b.username,b.password);if(!result)return reply(401,{error:'invalid_credentials'});
    res.setHeader('Set-Cookie',COOKIE+'='+result.token+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=3600');
