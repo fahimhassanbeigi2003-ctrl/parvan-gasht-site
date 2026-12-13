@@ -163,3 +163,10 @@ html.admin-workspace .workspace-content .metric{background:#f8f7f3;border-color:
 @media print{html body{background:#fff!important}.pv-rail-overview{display:none!important}}
 
 .pv-report-row{margin:8px 0}.pv-report-row p{margin:3px 0;font-size:13px;font-weight:650}.pv-report-row progress{width:100%;height:10px;accent-color:#b88f49}.pv-report-row progress::-webkit-progress-bar{background:#ece7df;border-radius:20px}.pv-report-row progress::-webkit-progress-value{background:#b88f49;border-radius:20px}#inquiryAnalytics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}#inquiryAnalytics>p{grid-column:1/-1}#inquiryAnalytics>section{padding:14px}#inquiryAnalytics h3{margin:0 0 8px;font-size:16px}
+
+/* Consistent original-brand visibility on destinations and printed documents. */
+.tour-page header>img[src*="logo-v1"],.document-page header img[src*="logo-v1"],.booking-page header img[src*="logo-v1"],.control-page header img[src*="logo-v1"]{background:#10263b;border:1px solid #d3ad68;border-radius:12px;padding:4px;object-fit:contain;flex-shrink:0}
+.tour-page header>a{color:#142b41!important;font-weight:800;text-decoration:none}
+.tour-page header>a small{display:block;color:#70501f;font-weight:650}
+.tour-page header{background:#fffaf0;border-bottom:1px solid #dfc99e}
+.document-page header h1,.document-page header .doc-en{color:#fff3d4!important}
