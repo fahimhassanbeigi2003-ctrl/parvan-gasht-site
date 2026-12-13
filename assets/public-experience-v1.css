@@ -1,0 +1,21 @@
+/* Public journey, clear contact roles and responsive status cards. */
+.pg-foreign-strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;padding:7px 12px;color:#142b41;background:#f8ecd0;border-top:1px solid #e8d6aa;font-size:12px}
+.pg-foreign-strip a{color:#142b41;font-weight:800;text-decoration:none}
+.pg-foreign-strip svg,.pg-journal-link svg{width:17px;height:17px;vertical-align:middle;flex-shrink:0}
+.pg-journal-link{display:inline-flex;align-items:center;gap:6px}
+.pg-journey-band{padding:24px 0;background:#faf6ed}
+.pg-journey-band .pg-journey-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.pg-journey-tile{background:white;border:1px solid #e5d6b8;border-radius:15px;padding:16px;box-shadow:0 6px 18px #172b4108}
+.pg-journey-tile h3{margin:8px 0;color:#142b41;font-size:16px}
+.pg-journey-tile a{color:#77541f;font-weight:800;text-decoration:none}
+.pg-journey-tile svg{width:28px;height:28px;color:#a27a36}
+.pg-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0;list-style:none;padding:0}
+.pg-steps li{background:#fffaf0;border:1px solid #dbcaa7;color:#142b41;border-radius:10px;padding:8px 5px;text-align:center;font-size:12px}
+.pg-steps b{display:block;color:#9a6f2a;font-size:16px}
+#onlineResult:not([hidden]){background:#f1faf3;border:1px solid #aacdb4;border-radius:14px;padding:14px;margin:12px 0}
+#onlineResult h4{color:#256a4c;margin:0 0 8px}
+.pg-status-actions{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.pg-status-actions a,.pg-status-actions button{border:1px solid #c9ab72;border-radius:9px;padding:9px;background:#fff9e9;color:#142b41;text-decoration:none;font-weight:700;font-size:13px;flex:1;min-width:120px;text-align:center}
+.pg-foreign-contact{background:#fffaf0;color:#142b41;border:1px solid #d5bd85;border-radius:13px;padding:13px;margin:12px 0}
+.pg-foreign-contact a{color:#77541f;font-weight:800}
+@media(max-width:480px){.pg-steps li{font-size:10px;padding:6px 2px}.pg-foreign-strip{font-size:11px}}
