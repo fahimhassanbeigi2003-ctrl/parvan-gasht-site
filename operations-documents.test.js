@@ -1,0 +1,12 @@
+'use strict';
+const a=require('node:assert/strict'),d=require('./assets/operations-documents-v1'),r=require('./assets/archive-review-v1'),nav=require('./assets/staff-navigation-v1'),policy=require('./access-policy');
+const id='11111111-1111-4111-8111-111111111111',base={id,type:'receipt',person:'مسافر آزمایشی',reference:'نمونه ۱',issued:'1404/02/03',details:'دریافت نمونه',destination:'مشهد',source:'آزمایشی',amount:1000,proof:'رسید نمونه',terms:'',method:'bank',confirmed:true};
+a.ok(d.document(base));a.equal(d.document({...base,confirmed:false}),null);a.equal(d.document({...base,proof:''}),null);a.equal(d.document({...base,amount:0}),null);
+const contract={...base,type:'contract',terms:'شرایط بررسی‌شده نمونه'};a.ok(d.document(contract));a.equal(d.document({...contract,terms:''}),null);
+const v={...base,type:'voucher',hotel:'هتل نمونه',arrival:'1405/09/10',departure:'1405/09/12',guests:2,rooms:'دو تخته',meal:'صبحانه'};a.ok(d.document(v));a.equal(d.document({...v,departure:v.arrival}),null);
+const p={id,kind:'cheque',direction:'receivable',amount:1000,status:'pending',person:'نمونه',reference:'نمونه',note:'',proof:'',due:'1405/09/05',actual:''};a.ok(d.instrument(p));a.equal(d.instrument({...p,status:'cleared'}),null);const c=d.instrument({...p,status:'cleared',actual:'1405/09/05',proof:'رسید نمونه'});a.ok(c);a.equal(d.instrumentSummary([p],'1405/09/10').overdueReceivable,1000);a.equal(d.instrumentSummary([c],'1405/09/10').receivable,0);a.equal(d.instrumentSummary([c]).clearedReceivable,1000);
+a.ok(d.csv([['=HYPERLINK("x")','hello']]).includes("'=HYPERLINK"));a.equal(d.clean({documents:[base,base],instruments:[]}),null);
+const old={version:1,balances:{},office:{}};a.deepEqual(r.clean([],old).operations,{documents:[],instruments:[]});const current={...old,operations:{documents:[base],instruments:[p]}};a.equal(r.clean([],current).operations.documents[0].id,id);a.equal(r.clean([],current).operations.instruments[0].amount,1000);
+const rows=[{kind:'office',sheet:'آذر 405',row:3,cells:{A:{value:'هزینه نمونه'},B:{value:500},C:{value:'3 دی'}}}];const e=r.entries(rows)[0];a.equal(e.withdrawalPeriod,'1405/09');a.equal(e.date,'1405/10/03');
+for(const role of Object.keys(policy.grants)){for(const key of ['documents','instruments'])a.equal(nav.visible({role},policy.grants[role]).some(x=>x.id===key),role==='owner');}
+console.log('Operations documents: manual receipt validation, draft voucher dates, cheque collection, withdrawal versus spend date, CSV safety and owner restrictions passed');
