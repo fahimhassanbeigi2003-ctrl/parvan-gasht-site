@@ -30,6 +30,9 @@ const server = http.createServer(async (req,res) => {
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Frame-Options','DENY');
+  res.setHeader('Strict-Transport-Security','max-age=31536000');
+  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Content-Security-Policy',"object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
   try {
     const url = new URL(req.url,'http://localhost');
     if (await staff.handle(req,res,url,pool,send)) return;
@@ -91,7 +94,7 @@ const server = http.createServer(async (req,res) => {
     } else res.setHeader('Cache-Control','no-cache');
     if (['demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','itinerary.html'].includes(rel)) {
       res.setHeader('X-Frame-Options','SAMEORIGIN');
-      res.setHeader('Content-Security-Policy',"frame-ancestors 'self'");
+      res.setHeader('Content-Security-Policy',"object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
     }
     if(isPage && !['portal.html','passenger.html','staff.html','admin.html','demo-booking.html','passenger-preview.html','voucher.html','contract-preview.html','customer-preview.html','itinerary.html'].includes(rel)){
       let value=null;
@@ -116,5 +119,8 @@ const server = http.createServer(async (req,res) => {
     const stream=createReadStream(file); stream.on('error',()=>res.destroy()); stream.pipe(res);
   } catch { if (!res.headersSent) send(res,404,{error:'not_found'}); else res.destroy(); }
 });
+server.headersTimeout=15000;
+server.requestTimeout=90000;
+server.keepAliveTimeout=5000;
 server.listen(Number(process.env.PORT || 3000),'0.0.0.0');
 process.on('SIGTERM',()=>{ server.close(async()=>{if(pool) await pool.end(); process.exit(0);}); });
