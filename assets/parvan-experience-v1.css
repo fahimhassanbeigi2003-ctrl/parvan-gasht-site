@@ -1,0 +1,72 @@
+
+/* Unified Parvan experience — warm ivory, deep ink, champagne accents. */
+:root{--pg-ink:#142b41;--pg-deep:#0b2033;--pg-gold:#c49a51;--pg-paper:#fbf8f2;--pg-muted:#526579;--pg-line:#e4dac9}
+html body{font-family:var(--pv-font,"Parvan Vazirmatn",Tahoma,sans-serif)}
+.pg-portal-link{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 14px;border:1px solid #d5bd8d;border-radius:12px;background:#fff9ed;color:#173248!important;font-weight:750;text-decoration:none;white-space:nowrap;font-size:13px}
+.pg-portal-link svg{width:20px;height:20px;flex:none}
+html.home-page .header{background:#fffcf6f7;border-bottom:1px solid #e6d9c2;box-shadow:0 6px 24px #10263b0d}
+html.home-page .nav{gap:16px;min-height:76px;height:auto;padding-block:10px}
+html.home-page .brand{min-width:0;gap:10px}
+html.home-page .brand img{width:54px;height:54px;box-shadow:0 5px 16px #10263b26}
+html.home-page .brand strong{font-size:clamp(14px,1.3vw,19px)}
+html.home-page .nav-links{gap:clamp(10px,1.6vw,24px)}
+html.home-page .nav-links a{font-size:13px;font-weight:700}
+html.home-page .nav-actions{flex:none}
+html.home-page .hero{min-height:clamp(460px,48vw,620px)}
+html.home-page .hero-copy{max-width:680px}
+html.home-page .hero-content{gap:28px;padding-block:68px 112px}
+html.home-page .hero-copy h1{line-height:1.45;font-size:clamp(34px,4.7vw,62px)}
+html.home-page .hero-side{background:linear-gradient(145deg,#19374de8,#0b2033f2);border:1px solid #ddc38e75;box-shadow:0 22px 65px #0a15234d}
+html.home-page .booking-card{background:#fffdfa;border-color:#e4d5bb;padding:clamp(16px,3vw,30px)}
+html.home-page .section{padding-block:clamp(40px,6vw,76px)}
+html.home-page :is(.dest-card,.hotel-card,.service-card){border-color:#e4dac9;box-shadow:0 9px 26px #1732480c}
+html.home-page .section-head p{font-size:14px;color:#526579}
+html.home-page .btn{min-height:44px}
+html.control-page body{background:radial-gradient(ellipse at 12% 0%,#e9d7af80,transparent 45%),linear-gradient(150deg,#fcfaf5,#f5f0e7);color:var(--pg-ink)}
+html.control-page main{max-width:1180px;padding:clamp(12px,2.4vw,28px)}
+html.control-page main>header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:clamp(18px,3vw,34px);background-image:url("/images/brand/travel-pattern-v2.svg"),linear-gradient(125deg,#294b61,#0d2539 70%);background-size:420px auto,cover;color:#f8e6bf;border-radius:22px;border-bottom:3px solid #c7a364;box-shadow:0 12px 32px #10263b24}
+html.control-page main>header h1{font-size:clamp(21px,3vw,32px);line-height:1.5;color:#f9e4b7}
+html.control-page main>header p{font-size:13px;color:#e0e8ed}
+html.control-page .pg-brandline{display:flex;align-items:center;gap:14px;min-width:0}
+html.control-page .pg-brandline img{width:64px;height:64px;object-fit:contain}
+html.control-page :is(section,article){border-color:var(--pg-line);background:#fffdfa;border-radius:18px}
+html.control-page section{padding:clamp(16px,2.3vw,26px);box-shadow:0 8px 28px #142b4108}
+html.control-page label{color:#344c61;font-size:14px;font-weight:650}
+html.control-page :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#fff;border:1px solid #d9cfbe;border-radius:12px;min-height:46px;color:var(--pg-ink);padding:11px 13px}
+html.control-page :is(input,select,textarea):focus{outline:2px solid #c49a5155;outline-offset:1px;border-color:#a78040}
+html.control-page input::placeholder{color:#68788a;opacity:.72}
+html.control-page button{border-radius:12px;min-height:44px;background:linear-gradient(140deg,#24445c,#142b41);border:1px solid #18364a;color:white}
+html.control-page button.gold{background:linear-gradient(125deg,#f8e9c2,#d0ab65);color:#142b41;border-color:#c49a51}
+html.control-page .notice{font-size:13px;background:#fff7e6;border:1px solid #e5d1a6;color:#604b29}
+html.control-page #login{max-width:520px;margin:26px auto}
+html.control-page #workspace .crm-top{background:#fffdfa;border:1px solid #e4d8c2;padding:14px 18px}
+html.control-page #workspace .crm-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:13px}
+html.control-page #workspace button.crm-tile{background:linear-gradient(155deg,#fffdfa,#f6eee0);border:1px solid #e6d6ba;color:#142b41;min-height:148px;padding:18px;gap:7px;box-shadow:0 7px 22px #10263b0b}
+html.control-page #workspace .crm-tile svg{width:32px;height:32px;padding:6px;box-sizing:content-box;background:#f2e4c9;border:1px solid #e6cfa4;border-radius:12px;stroke:#88642e}
+html.control-page #workspace .crm-tile strong{font-size:15px}
+html.control-page #workspace .crm-tile small{font-size:12px;color:#4e6275}
+html.control-page #workspace .crm-group{font-size:17px;border-inline-start:3px solid #c49a51;padding-inline-start:10px;margin-top:27px}
+html.control-page #workspace .crm-tile .crm-state{background:#ede6d9;color:#61513a}
+html.control-page #workspace .crm-top button,html.control-page #workspace #crmNav button{background:#17384e;color:#fff}
+html.control-page #workspace .cost-fields{gap:12px 16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+html.control-page #workspace details>summary{padding:13px;background:#f5eee0;border:1px solid #e5d9c1;border-radius:12px}
+html.control-page #crmLines article{border-inline-start:3px solid #c49a51}
+html.control-page #crmLines article>button:last-child,#crmCompanions button{background:#fff9ee;color:#7a542a;border:1px solid #ddc7a2;box-shadow:none}
+.pg-portal main{max-width:1030px;margin:auto;padding:20px 16px 48px}
+.pg-portal .pg-portal-hero{position:relative;overflow:hidden;padding:clamp(26px,5vw,52px);border-radius:26px;background:url("/images/brand/travel-pattern-v2.svg") left center/420px auto,linear-gradient(130deg,#294b61,#0c2338 75%);color:white;box-shadow:0 18px 48px #10263b25;border-bottom:4px solid #c49a51}
+.pg-portal .pg-portal-hero h1{font-size:clamp(28px,4vw,46px);margin:18px 0 8px;color:#fff1cf}
+.pg-portal .pg-portal-hero p{max-width:630px;color:#e2ebf0;margin:0;font-size:15px}
+.pg-portal .pg-portal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0}
+.pg-portal .pg-portal-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px;border:1px solid #e2d5bd;border-radius:20px;background:#fffdfa;color:#142b41;text-decoration:none;box-shadow:0 8px 24px #10263b10}
+.pg-portal .pg-portal-card h2{margin:0;font-size:20px}
+.pg-portal .pg-portal-card p{margin:0;color:#526579;font-size:14px;line-height:1.9;flex:1}
+.pg-portal .pg-portal-card svg{width:32px;height:32px;background:#f5e7cc;color:#85612c;border-radius:13px;padding:10px;box-sizing:content-box}
+.pg-portal .pg-portal-card b{margin-top:8px;color:#76551f;font-size:14px}
+.pg-portal .pg-portal-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:#526579}
+.pg-date-help{display:block;color:#526579;font-size:12px;margin:3px 0 7px}
+@media(min-width:1000px){html.control-page #workspace .crm-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){html.home-page .nav-links{gap:10px}html.home-page .nav-links a{font-size:12px}.pg-portal .pg-portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){html.home-page .nav{min-height:65px;gap:8px}html.home-page .nav-actions{gap:6px}html.home-page .nav-actions>.btn-gold{display:none}html.home-page .brand small{font-size:8px}html.home-page .brand img{width:44px;height:44px}html.home-page .pg-portal-link{padding:7px 9px;font-size:12px}html.home-page .hero-content{padding-block:38px 90px}html.home-page .hero{min-height:0}html.home-page .hero-copy h1{font-size:clamp(30px,8vw,42px)}html.control-page #workspace .crm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}html.control-page #workspace button.crm-tile{padding:12px;min-height:138px}html.control-page #workspace .crm-tile strong{font-size:13px}html.control-page #workspace .crm-tile small{font-size:11px}html.control-page main>header{padding:17px}.pg-portal .pg-portal-grid{grid-template-columns:1fr}.pg-portal .pg-portal-card{padding:18px}}
+@media(max-width:350px){html.home-page .brand small{display:none}html.home-page .brand strong{font-size:12px}.pg-portal-link svg{display:none}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.pg-portal-link,.pg-portal-card,html.control-page #workspace button.crm-tile{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.pg-portal-link:hover,.pg-portal-card:hover,html.control-page #workspace button.crm-tile:hover{transform:translateY(-3px);border-color:#c49a51;box-shadow:0 12px 28px #10263b19}}
+@media print{.pg-portal-link,.pg-date-help{display:none!important}html.control-page main{padding:0;max-width:none}html.control-page body{background:#fff!important}html.control-page body.voucher-printing #voucherDraftPanel{padding:0;box-shadow:none}}
