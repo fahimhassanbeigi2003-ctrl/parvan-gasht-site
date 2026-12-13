@@ -6,7 +6,7 @@ const norm=s=>String(s??'').normalize('NFKC').replace(/[۰-۹]/g,c=>String('۰۱
 const get=(r,k)=>r.cells?.[k]?.value;
 const num=x=>typeof x==='number'&&Number.isSafeInteger(x);
 function period(sheet){
- const s=norm(sheet),m=s.match(/(?:14)?(40[345])$/);if(!m)return null;const year=1000+Number(m[1]),hits=months.map((x,i)=>norm(x)).map((x,i)=>s.includes(x)?i+1:0).filter(Boolean);
+ const s=norm(sheet),m=s.match(/(?:14)?(40[345])$/);if(!m)return null;const year=1000+Number(m[1]),stem=s.slice(0,m.index).replace(/\s/g,''),hits=stem==='تیرومرداد'?[4,5]:months.map((x,i)=>norm(x)===stem?i+1:0).filter(Boolean);
  if(!hits.length)return null;
  return {year,months:hits,key:year+'/'+hits.map(x=>String(x).padStart(2,'0')).join('+'),label:hits.map(i=>months[i-1]).join(' و ')+' '+year};
 }
@@ -16,7 +16,7 @@ function officeDate(value,p){
  const s=norm(value),full=normalizedDate(s);if(full)return {date:full,source:'full'};
  if(!s||!p)return null;
  // Partial dates only when a day is explicit. Never infer day from a month name alone.
- const monthHits=months.map((x,i)=>norm(x)).map((x,i)=>s.includes(x)?i+1:0).filter(Boolean);
+ const monthHits=months.map((x,i)=>({name:norm(x),i:i+1})).filter(x=>s.includes(x.name)).filter((x,_,all)=>!all.some(y=>y.name!==x.name&&y.name.includes(x.name))).map(x=>x.i);
  if(monthHits.length>1)return null;
  const month=monthHits[0]??(p.months.length===1?p.months[0]:null);if(!month)return null;
  const rest=s.replace(monthHits.length?norm(months[month-1]):'\u0000','').replace(/ماه/g,'').replace(/\s/g,'');
