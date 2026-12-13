@@ -1,6 +1,9 @@
 User-agent: *
 Disallow: /api/
 Disallow: /admin.html
+Disallow: /staff.html
+Disallow: /portal.html
+Disallow: /passenger.html
 Disallow: /demo-booking.html
 Disallow: /passenger-preview.html
 Disallow: /voucher.html
