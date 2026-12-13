@@ -1,18 +1,18 @@
 'use strict';
 const crypto=require('node:crypto'),accounts=require('./staff-accounts'),policy=require('./access-policy'),{allowedPost}=require('./admin-origin'),inquiries=require('./live-inquiries'),rules=require('./live-inquiry-rules'),finance=require('./demo-finance'),settings=require('./site-settings'),settingsRules=require('./site-settings-rules');
-const costs=require('./inquiry-costs');
+const costs=require('./inquiry-costs'),archive=require('./private-accounting-archive');
 const COOKIE='__Host-pgstaff';
 const token=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
 const digest=s=>crypto.createHash('sha256').update(s).digest();
 let attempts=[];
-async function body(req){const chunks=[];let n=0;for await(const x of req){n+=x.length;if(n>16000)throw Error('body');chunks.push(x);}return JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}');}
+async function body(req,limit=16000){const chunks=[];let n=0;for await(const x of req){n+=x.length;if(n>limit)throw Error('body');chunks.push(x);}return JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}');}
 async function handle(req,res,url,pool,send){
  const path=url.pathname;if(!path.startsWith('/api/staff/'))return false;
  const reply=(status,data)=>{send(res,status,data);return true;};
  if(process.env.STAFF_MODE!=='enabled'||!pool)return reply(503,{error:'staff_disabled'});
  if(!['GET','POST'].includes(req.method))return reply(405,{error:'method_not_allowed'});
  if(req.method==='POST'&&!allowedPost(req.headers))return reply(403,{error:'origin_rejected'});
- let b={};if(req.method==='POST'){try{b=await body(req)}catch{return reply(400,{error:'invalid_input'});}}
+ let b={};if(req.method==='POST'&&path!=='/api/staff/accounting-archive'){try{b=await body(req)}catch{return reply(400,{error:'invalid_input'});}}
  try{
   if(['/api/staff/bootstrap','/api/staff/login'].includes(path)&&req.method==='POST'){
    const now=Date.now();attempts=attempts.filter(x=>now-x<300000);if(attempts.length>=15)return reply(429,{error:'rate_limit'});attempts.push(now);
@@ -29,6 +29,12 @@ async function handle(req,res,url,pool,send){
   }
   const actor=await accounts.session(pool,token(req));if(!actor)return reply(401,{error:'login_required'});
   const can=a=>policy.allowed(actor.role,a);
+  if(path==='/api/staff/accounting-archive'){
+   if(actor.role!=='owner')return reply(403,{error:'forbidden'});
+   if(req.method==='GET'){const id=url.searchParams.get('id');if(id){const item=await archive.get(pool,actor,id);return item?reply(200,{item}):reply(404,{error:'not_found'});}return reply(200,{items:await archive.list(pool,actor)});}
+   try{b=await body(req,archive.maxBytes+1024);}catch{return reply(400,{error:'invalid_input'});}
+   const item=await archive.save(pool,actor,b);return item?reply(200,{item}):reply(400,{error:'invalid_input'});
+  }
   if(path==='/api/staff/logout'&&req.method==='POST'){await accounts.logout(pool,token(req));res.setHeader('Set-Cookie',COOKIE+'=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0');return reply(200,{ok:true});}
   if(path==='/api/staff/me'&&req.method==='GET')return reply(200,{account:actor,grants:policy.grants[actor.role]});
   if(path==='/api/staff/accounts'){
