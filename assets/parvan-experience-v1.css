@@ -151,3 +151,39 @@ html.control-page #workspace .crm-tile[data-module="demo"]{--tile-color:#68798b;
 @media(max-width:700px){html.home-page .nav{width:calc(100% - 22px);min-height:66px;flex-wrap:wrap;gap:7px}html.home-page .brand{flex:1}html.home-page .brand img{width:45px;height:45px}html.home-page .brand strong{font-size:14px}html.home-page .pg-header-phone{display:none}html.home-page .menu-toggle{background:#203d54;border:1px solid #c49a51;color:#f6dfa7}html.home-page .nav-links.open{background:#fffdf8}html.home-page .nav-links.open a{color:#142b41}html.home-page .nav-links.open .pg-home-nav .pv-icon{color:#987438}html.home-page .hero[data-hero-art="default"]:after{background:linear-gradient(90deg,#08152340,#081523bd),linear-gradient(0deg,#081523f5,transparent 90%)}html.control-page #workspace .crm-tile strong{font-size:14px}html.control-page #workspace .crm-tile small{font-size:11px}}
 @media(max-width:350px){html.home-page .brand strong{font-size:12px}html.home-page .pg-portal-link{font-size:11px}}
 @media print{.pg-home-back{display:none!important}.pg-voucher-footer{margin-top:8px}.pg-finance-guide{display:none}}
+
+/* Brand masthead: a real two-level header rather than crowded single-row nav. */
+html.home-page .header{background:#fffaf0;color:#142b41;border-bottom:1px solid #d3b377;box-shadow:0 6px 24px #0e25341c}
+html.home-page .nav{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "nav nav";gap:0 22px;align-items:center;width:calc(100% - 44px);max-width:1320px;padding:12px 0 0}
+html.home-page .brand{grid-area:brand;display:flex;align-items:center;gap:14px;min-width:0;text-decoration:none}
+html.home-page .brand img{width:78px;height:78px;object-fit:contain;flex:none;background:#10263b;border:2px solid #d0aa60;border-radius:17px;padding:3px}
+html.home-page .pg-brand-name{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+html.home-page .brand strong{display:block;color:#112a3e!important;font-size:clamp(20px,2.1vw,30px)!important;font-weight:850;line-height:1.55;white-space:nowrap;letter-spacing:0}
+html.home-page .brand small{display:block;color:#4e6272!important;font-size:12px!important;font-weight:600;letter-spacing:0;line-height:1.6}
+html.home-page .pg-brand-en{color:#7b5a28;font-size:10px;font-weight:750;letter-spacing:1.4px}
+html.home-page .nav-actions{grid-area:actions;display:flex;align-items:center;justify-content:flex-end;gap:10px}
+html.home-page .pg-header-phone{background:#f5ead5;border:1px solid #e4d1aa;color:#142b41;border-radius:12px;min-height:48px;padding:8px 12px}
+html.home-page .pg-header-phone small{color:#4d6273;font-size:11px}
+html.home-page .pg-header-phone b{color:#142b41;font-size:16px;white-space:nowrap}
+html.home-page .pg-header-phone svg{color:#8f632e}
+html.home-page .nav-actions>.pg-portal-link{background:#142b41;color:#fff4d8!important;border:1px solid #142b41}
+html.home-page .nav-actions>.btn-gold{background:#e8c278;color:#142b41;border:1px solid #c9a260}
+html.home-page .nav-links{grid-area:nav;display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,42px);border-top:1px solid #e8dcc5;margin-top:12px;padding:11px 0;color:#142b41}
+html.home-page .nav-links a{color:#142b41!important;font-size:14px;line-height:1.6}
+html.home-page .nav-links a:hover{color:#895b22!important}
+html.home-page .nav-links .pv-icon{display:inline-block;width:19px;height:19px;color:#987438}
+html.home-page .hero[data-hero-art="default"]:before{background-image:url("/images/brand/hero-train-v1.webp"),url("/images/brand/hero-journey-v2.svg");background-position:center 45%}
+html.home-page .hero-content{padding-block:52px 100px}
+html.home-page .hero-copy h1{max-width:710px;font-size:clamp(34px,4.4vw,58px)}
+html.home-page .hero-side{background:#10263bdc;border:1px solid #dfbe7f90}
+html.control-page :is(.pg-brandline,.pv-brandline,.workspace-brand) img,.pg-voucher-head img,.booking-page header img[src*="logo-v1"]{background:#10263b;padding:4px;border:1px solid #d3ad68;border-radius:13px;object-fit:contain}
+html.control-page main>header :is(h1,strong),.pg-portal .pg-portal-hero .pg-brandline strong{color:#fff3d4!important;opacity:1}
+html.control-page main>header p,.pg-portal .pg-portal-hero .pg-brandline small{color:#ebdfc6!important}
+html.control-page .pg-header-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pg-voucher-head strong{font-size:22px;color:#fff1d2!important}
+.pv-footer .footer-brand img{background:#10263b;border:1px solid #d0aa60;padding:3px;border-radius:12px}
+.pg-payment-pilot a{display:inline-block;padding:12px 16px;background:#142b41;color:white;border:1px solid #bca56a;border-radius:11px;text-decoration:none;overflow-wrap:anywhere}
+.pg-payment-pilot article{margin-top:12px}
+@media(min-width:701px) and (max-width:1050px){html.home-page .nav{column-gap:12px}html.home-page .brand img{width:66px;height:66px}html.home-page .brand strong{font-size:20px!important}html.home-page .pg-header-phone{display:none}html.home-page .nav-actions{gap:7px}}
+@media(max-width:700px){html.home-page .nav{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions";gap:6px;width:calc(100% - 20px);padding:9px 0;min-height:70px}html.home-page .brand{gap:7px}html.home-page .brand img{width:49px;height:49px;border-radius:11px}html.home-page .brand strong{font-size:clamp(12px,3.8vw,16px)!important}html.home-page .brand small{font-size:8px!important;white-space:nowrap}html.home-page .pg-brand-en{font-size:7px;letter-spacing:.35px}html.home-page .nav-actions{gap:5px;flex-wrap:nowrap}html.home-page .nav-actions>.pg-portal-link{padding:7px;font-size:11px;gap:4px;min-height:40px}html.home-page .nav-actions>.pg-portal-link svg{width:16px;height:16px}html.home-page .nav-links{display:none}html.home-page .nav-links.open{display:flex;position:absolute;top:100%;inset-inline:0;flex-direction:column;align-items:stretch;gap:0;margin:0;padding:10px 12px;background:#fffdf8}html.home-page .nav-links.open a{font-size:14px}html.home-page .menu-toggle{min-width:38px;min-height:40px;background:#142b41;color:#fff1d2}html.home-page .hero-content{padding-block:32px 86px}}
+@media(max-width:360px){html.home-page .brand img{width:42px;height:42px}html.home-page .brand small{display:none}html.home-page .pg-brand-en{font-size:6.5px}html.home-page .nav-actions>.pg-portal-link svg{display:none}}
