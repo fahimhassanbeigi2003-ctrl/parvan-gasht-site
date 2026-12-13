@@ -1,7 +1,7 @@
 'use strict';
 const crypto=require('node:crypto'),accounts=require('./staff-accounts'),policy=require('./access-policy'),{allowedPost}=require('./admin-origin'),inquiries=require('./live-inquiries'),rules=require('./live-inquiry-rules'),finance=require('./demo-finance'),settings=require('./site-settings'),settingsRules=require('./site-settings-rules');
 const costs=require('./inquiry-costs'),archive=require('./private-accounting-archive'),crm=require('./crm-counter'),office=require('./office-ledger'),paymentPilot=require('./nextpay-pilot');
-const archiveReview=require('./private-archive-review');
+const archiveReview=require('./private-archive-review'),officeLive=require('./office-live-ledger');
 const COOKIE='__Host-pgstaff';
 const token=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
 const digest=s=>crypto.createHash('sha256').update(s).digest();
@@ -68,7 +68,7 @@ async function handle(req,res,url,pool,send){
   if(path==='/api/staff/launch-readiness'&&req.method==='GET'){
    if(actor.role!=='owner')return reply(403,{error:'forbidden'});
    const database=(await pool.query('SELECT 1 AS ok')).rows[0]?.ok===1;
-   return reply(200,{database,staffSession:true,bootstrapClosed:!process.env.STAFF_BOOTSTRAP_SECRET,crmMode:crm.config()?.mode??'unavailable',nextpayKeyConfigured:/^[a-f0-9-]{36}$/i.test(process.env.NEXTPAY_API_KEY??''),paymentPilotEnabled:paymentPilot.config().enabled,paymentEnabled:false,reservationEnabled:false,credentialRotationVerified:false,restoreVerified:false,liveProviderVerified:false});
+   return reply(200,{database,staffSession:true,bootstrapClosed:!process.env.STAFF_BOOTSTRAP_SECRET,crmMode:crm.config()?.mode??'unavailable',nextpayKeyConfigured:/^[a-f0-9-]{36}$/i.test(process.env.NEXTPAY_API_KEY??''),officeLiveEnabled:!!officeLive.config(),paymentPilotEnabled:paymentPilot.config().enabled,paymentEnabled:false,reservationEnabled:false,credentialRotationVerified:false,restoreVerified:false,liveProviderVerified:false});
   }
   if(path==='/api/staff/me'&&req.method==='GET')return reply(200,{account:actor,grants:policy.grants[actor.role]});
   if(path==='/api/staff/accounts'){
@@ -95,6 +95,12 @@ async function handle(req,res,url,pool,send){
   }
   if(path==='/api/staff/office-ledger'){
    if(!can('finance.read'))return reply(403,{error:'forbidden'});
+   if(process.env.OFFICE_LIVE_MODE==='enabled'){
+    const cfg=officeLive.config();if(!cfg)return reply(503,{error:'not_ready'});
+    if(req.method==='GET')return reply(200,await officeLive.list(pool,actor,cfg));
+    if(!can('finance.record'))return reply(403,{error:'forbidden'});
+    const result=await officeLive.write(pool,actor,cfg,b);if(result.invalid)return reply(400,{error:'invalid_input'});if(result.conflict)return reply(409,{error:'changed'});if(result.forbidden)return reply(403,{error:'forbidden'});return reply(result.reused?200:201,result);
+   }
    if(req.method==='GET')return reply(200,await office.list(pool,actor));
    if(!can('finance.record'))return reply(403,{error:'forbidden'});
    const result=await office.create(pool,actor,b);if(result.invalid)return reply(400,{error:'invalid_input'});if(result.conflict)return reply(409,{error:'changed'});if(result.forbidden)return reply(403,{error:'forbidden'});return reply(result.reused?200:201,result);
