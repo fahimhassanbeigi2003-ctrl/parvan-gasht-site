@@ -1,6 +1,6 @@
 'use strict';
 const crypto=require('node:crypto'),accounts=require('./staff-accounts'),policy=require('./access-policy'),{allowedPost}=require('./admin-origin'),inquiries=require('./live-inquiries'),rules=require('./live-inquiry-rules'),finance=require('./demo-finance'),settings=require('./site-settings'),settingsRules=require('./site-settings-rules');
-const costs=require('./inquiry-costs'),archive=require('./private-accounting-archive'),crm=require('./crm-counter');
+const costs=require('./inquiry-costs'),archive=require('./private-accounting-archive'),crm=require('./crm-counter'),office=require('./office-ledger');
 const COOKIE='__Host-pgstaff';
 const token=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
 const digest=s=>crypto.createHash('sha256').update(s).digest();
@@ -79,6 +79,12 @@ async function handle(req,res,url,pool,send){
     }
    }
    return reply(200,result);
+  }
+  if(path==='/api/staff/office-ledger'){
+   if(!can('finance.read'))return reply(403,{error:'forbidden'});
+   if(req.method==='GET')return reply(200,await office.list(pool,actor));
+   if(!can('finance.record'))return reply(403,{error:'forbidden'});
+   const result=await office.create(pool,actor,b);if(result.invalid)return reply(400,{error:'invalid_input'});if(result.conflict)return reply(409,{error:'changed'});if(result.forbidden)return reply(403,{error:'forbidden'});return reply(result.reused?200:201,result);
   }
   if(path==='/api/staff/costs'){
    if(!can('finance.read'))return reply(403,{error:'forbidden'});
