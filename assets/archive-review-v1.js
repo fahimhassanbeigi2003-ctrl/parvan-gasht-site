@@ -20,9 +20,9 @@ function clean(records,b){
  for(const [k,v] of Object.entries(b.office)){if(!off.has(k)||!Object.hasOwn(categories,v)||v==='unknown')return null;out.office[k]=v;}
  return out;
 }
-function summarize(records,review,mode='periods',year=''){
- const data=h.analyze(records),out=data[mode].filter(x=>!year||x.key.startsWith(year)).map(x=>({...x,confirmedExpense:0,confirmedIncome:0,unclassified:0,excluded:0,classifiedCount:0,officeRows:0,reviewedResult:null})),map=new Map(out.map(x=>[x.key,x]));
- for(const e of entries(records)){const p=h.period(e.sheet);const k=mode==='years'?String(p.year):mode==='periods'?p.key:mode==='datedMonths'?e.date?.slice(0,7):e.date?h.week(e.date).key:null;const row=map.get(k);if(!row)continue;row.officeRows++;const c=review.office[e.id];if(c==='expense'){row.confirmedExpense+=e.amount;row.classifiedCount++;}else if(c==='income'){row.confirmedIncome+=e.amount;row.classifiedCount++;}else if(c&&c!=='unknown'){row.excluded+=e.amount;row.classifiedCount++;}else row.unclassified+=e.amount;}
+function summarize(records,review,mode='periods',year='',prepared=null){
+ const data=prepared?.data??h.analyze(records),out=data[mode].filter(x=>!year||x.key.startsWith(year)).map(x=>({...x,confirmedExpense:0,confirmedIncome:0,unclassified:0,excluded:0,classifiedCount:0,officeRows:0,reviewedResult:null})),map=new Map(out.map(x=>[x.key,x]));
+ for(const e of (prepared?.office??entries(records))){const p=h.period(e.sheet);const k=mode==='years'?String(p.year):mode==='periods'?p.key:mode==='datedMonths'?e.date?.slice(0,7):e.date?h.week(e.date).key:null;const row=map.get(k);if(!row)continue;row.officeRows++;const c=review.office[e.id];if(c==='expense'){row.confirmedExpense+=e.amount;row.classifiedCount++;}else if(c==='income'){row.confirmedIncome+=e.amount;row.classifiedCount++;}else if(c&&c!=='unknown'){row.excluded+=e.amount;row.classifiedCount++;}else row.unclassified+=e.amount;}
  for(const r of out){if(r.officeRows&&r.officeRows===r.classifiedCount&&r.officeMissingAmount===0&&r.customerSheetCount&&r.officeSheetCount&&['periods','years'].includes(mode))r.reviewedResult=r.gross-r.confirmedExpense+r.confirmedIncome;}
  let unresolved=0,confirmed=0,credit=0,reviewed=0;for(const p of data.pending){if(year&&!h.period(p.sheet).key.startsWith(year))continue;if(p.balance<0){credit+=-p.balance;continue;}const v=review.balances[id({...p,kind:'customers'})];if(v){reviewed++;confirmed+=v.remaining;}else unresolved+=p.balance;}
  return {rows:out,unresolved,confirmed,credit,reviewed};
