@@ -14,7 +14,7 @@ a.throws(()=>crm.open({...live,key:crypto.randomBytes(32)},encrypted));a.equal(c
 for(const role of ['owner','manager','sales'])a.ok(policy.allowed(role,'crm.write'));
 for(const role of ['accountant','site_manager','passenger'])a.equal(policy.allowed(role,'crm.read'),false);
 const clients=new Map(),cases=new Map(),audits=[];let tx=0;
-const pool={query:async(sql)=>{a.match(sql,/^CREATE /);return {rows:[]}},connect:async()=>({release(){},query:async(sql,v=[])=>{
+const pool={query:async(sql)=>{a.match(sql,/^(CREATE|ALTER) /);return {rows:[]}},connect:async()=>({release(){},query:async(sql,v=[])=>{
  if(sql==='BEGIN'){tx++;return {rows:[]}}if(sql==='COMMIT'||sql==='ROLLBACK'||sql.startsWith('SELECT pg_advisory'))return {rows:[]};
  if(sql.startsWith('SELECT id,customer_id,request_hash'))return {rows:cases.has(v[1])?[cases.get(v[1])]:[]};
  if(sql.startsWith('SELECT id FROM crm_customers WHERE id='))return {rowCount:clients.has(v[0])&&clients.get(v[0]).mode===v[1]?1:0};
@@ -29,5 +29,22 @@ const first=await crm.create(pool,owner,test,sample);a.ok(first.id);a.equal(firs
 a.equal((await crm.create(pool,owner,test,sample)).id,first.id);a.deepEqual(await crm.create(pool,owner,test,{...sample,channel:'phone'}),{conflict:true});
 a.deepEqual(await crm.create(pool,owner,test,{...sample,requestId:crypto.randomUUID()}),{duplicate:true});
 const next=await crm.create(pool,owner,test,{...sample,requestId:crypto.randomUUID(),customerId:first.customerId});a.equal(next.customerId,first.customerId);a.equal(clients.size,1);a.equal(cases.size,2);a.equal(audits.length,3);
-console.log('CRM validation, encryption, roles and mock transaction/idempotency checks passed');
+
+a.equal(crm.normalizeName('علي‌ كريمي'),'علی کریمی');
+const trip={destination:'مشهد',hotel:'هتل آزمایشی',date:'۱۴۰۵/۱۰/۰۲',companions:['همسفر آزمایشی 23']};
+a.deepEqual(crm.cleanTrip(trip,'test'),{...trip,date:'1405/10/02'});
+a.equal(crm.cleanTrip({...trip,companions:['نام واقعی']},'test'),null);
+a.equal(crm.cleanTrip({...trip,date:'1405/10/31'},'test'),null);
+a.equal(crm.clean({...sample,name:'نمونه',phone:'09121234567',trip},'live'),null);
+a.equal(crm.clean({...sample,trip},'test').trip.companions.length,1);
+const record={id:crypto.randomUUID(),customer_id:crypto.randomUUID(),payload:crm.seal(test,{name:'مشتری آزمایشی 12',phone:'09000000012'}),trip_details:crm.seal(test,crm.cleanTrip(trip,'test')),services:crm.seal(test,sample.services),quoted_toman:10000000,status:'draft',employee:'sample',channel:'walkin'};
+let queries=0;const histPool={query:async(sql,v)=>{if(/^(CREATE|ALTER) /.test(sql))return {rows:[]};queries++;a.equal(v[0],'test');return {rows:[record]}}};
+a.equal(await crm.historySearch(histPool,{role:'accountant'},test,'آزمایشی',null),null);a.equal(queries,0);
+const found=await crm.historySearch(histPool,owner,test,'همسفر آزمایشی 23',null);a.equal(found.items.length,1);a.deepEqual(found.items[0].matchedNames,['همسفر آزمایشی 23']);a.equal(found.items[0].trip.date,'1405/10/02');
+a.equal((await crm.historySearch(histPool,owner,test,'مشتری آزمایشی',null)).items.length,1);
+a.equal((await crm.historySearch(histPool,owner,test,'نام دیگر',null)).items.length,0);
+a.equal(await crm.historySearch(histPool,owner,test,'ا',null),null);
+const many=Array.from({length:201},()=>({...record,id:crypto.randomUUID()}));const pagePool={query:async(sql)=>({rows:/^(CREATE|ALTER) /.test(sql)?[]:many})};
+const page=await crm.historySearch(pagePool,owner,test,'آزمایشی',null);a.equal(page.items.length,200);a.equal(page.nextCursor,many[199].id);
+console.log('CRM validation, encryption, roles, mocked transaction and travel history checks passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
