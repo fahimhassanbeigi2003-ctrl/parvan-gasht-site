@@ -17,10 +17,10 @@ function clean(b,mode){
  if(mode==='test'&&!customerId&&(!/^مشتری آزمایشی [0-9]{1,6}$/.test(name??'')||!/^090000[0-9]{5}$/.test(p??'')))return null;
  return {requestId:b.requestId,customerId,name:customerId?null:name,phone:customerId?null:p,channel:b.channel,services:lines,total};
 }
-function keyFor(cfg){return cfg.key;}
+function keyFor(cfg,purpose='encrypt'){return crypto.createHmac('sha256',cfg.key).update('parvan-crm-v1:'+purpose).digest();}
 function seal(cfg,data){if(cfg.mode==='test')return JSON.stringify(data);const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',keyFor(cfg),iv);c.setAAD(Buffer.from('parvan-crm-customer-v1'));const ct=Buffer.concat([c.update(JSON.stringify(data),'utf8'),c.final()]);return JSON.stringify({iv:iv.toString('hex'),tag:c.getAuthTag().toString('hex'),ct:ct.toString('base64')});}
 function open(cfg,value){const p=typeof value==='string'?JSON.parse(value):value;if(cfg.mode==='test')return p;const d=crypto.createDecipheriv('aes-256-gcm',keyFor(cfg),Buffer.from(p.iv,'hex'));d.setAAD(Buffer.from('parvan-crm-customer-v1'));d.setAuthTag(Buffer.from(p.tag,'hex'));return JSON.parse(Buffer.concat([d.update(Buffer.from(p.ct,'base64')),d.final()]).toString('utf8'));}
-function lookup(cfg,p){return cfg.mode==='test'?p:crypto.createHmac('sha256',keyFor(cfg)).update('phone-v1:'+p).digest('hex');}
+function lookup(cfg,p){return cfg.mode==='test'?p:crypto.createHmac('sha256',keyFor(cfg,'lookup')).update('phone-v1:'+p).digest('hex');}
 const ready=new WeakMap();
 function init(pool){if(!ready.has(pool)){const p=(async()=>{
  await pool.query("CREATE TABLE IF NOT EXISTS crm_customers (id UUID PRIMARY KEY, mode TEXT NOT NULL CHECK(mode IN ('test','live')), phone_key TEXT NOT NULL, payload JSONB NOT NULL, created_by UUID NOT NULL REFERENCES staff_accounts(id), created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(mode,phone_key))");
@@ -33,7 +33,7 @@ async function list(pool,actor,cfg,id){if(!policy.allowed(actor.role,'crm.read')
 async function create(pool,actor,cfg,input){
  if(!policy.allowed(actor.role,'crm.write'))return {forbidden:true};
  const b=clean(input,cfg.mode);if(!b)return {invalid:true};
- const hash=crypto.createHash('sha256').update(JSON.stringify(b)).digest('hex');await init(pool);const c=await pool.connect();
+ const hash=(cfg.mode==='live'?crypto.createHmac('sha256',keyFor(cfg,'request')):crypto.createHash('sha256')).update(JSON.stringify(b)).digest('hex');await init(pool);const c=await pool.connect();
  try{await c.query('BEGIN');await c.query('SELECT pg_advisory_xact_lock(168317551)');
  const old=(await c.query('SELECT id,customer_id,request_hash FROM crm_cases WHERE mode=$1 AND request_id=$2',[cfg.mode,b.requestId])).rows[0];
  if(old){await c.query('COMMIT');return old.request_hash===hash?{id:old.id,customerId:old.customer_id,reused:true}:{conflict:true};}
