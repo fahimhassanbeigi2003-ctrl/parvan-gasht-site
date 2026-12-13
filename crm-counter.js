@@ -1,5 +1,5 @@
 'use strict';
-const crypto=require('node:crypto'),policy=require('./access-policy');
+const crypto=require('node:crypto'),policy=require('./access-policy'),dates=require('./assets/inquiry-v2');
 const services=['mashhad','domestic','international','visa','rail','air','bus','hotel','other'];
 const channels=['walkin','phone','instagram','referral','website','other'];
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x);
@@ -12,9 +12,8 @@ function normalizeName(x){return String(x??'').normalize('NFKC').replace(/[يى]
 function cleanTrip(b,mode){
  if(b===undefined)return undefined;
  if(!b||typeof b!=='object'||Array.isArray(b)||!Array.isArray(b.companions)||b.companions.length>30)return null;
- const destination=str(b.destination??'',100),hotel=str(b.hotel??'',100),date=digits(b.date??'').trim();
- if(destination===null||hotel===null||(date&&!/^14\d{2}\/(?:0[1-9]|1[0-2])\/(?:0[1-9]|[12]\d|3[01])$/.test(date)))return null;
- if(date&&Number(date.slice(5,7))>6&&Number(date.slice(8))===31)return null;
+ const destination=str(b.destination??'',100),hotel=str(b.hotel??'',100),date=typeof b.date==='string'||b.date===undefined?dates.date(b.date??''):null;
+ if(destination===null||hotel===null||date===null)return null;
  const companions=[];
  for(const raw of b.companions){const name=str(raw,100);if(!name||normalizeName(name).length<2||(mode==='test'&&!/^همسفر آزمایشی [0-9]{1,6}$/.test(name)))return null;companions.push(name);}
  if(mode==='test'&&((destination&&!['مشهد','کیش','استانبول','وان','سایر'].includes(destination))||(hotel&&hotel!=='هتل آزمایشی')))return null;
