@@ -1,9 +1,9 @@
 (function(root){
 'use strict';
 const modules=[
- {id:'counter',title:'کانتر حضوری',desc:'ثبت پرونده مشتری و فروش خدمات',icon:'desk',group:'operations',grants:['bookings.review'],planned:true,detail:'ثبت پرونده حضوری، مسافر، تور داخلی و خارجی، ویزا و بلیت؛ هنوز فرم ثبت واقعی آماده نیست.'},
+ {id:'counter',title:'کانتر حضوری',desc:'ثبت پیش‌نویس خدمات و مشتری',icon:'desk',group:'operations',grants:['crm.write'],target:'counterPanel'},
  {id:'online',title:'درخواست‌های اینترنتی',desc:'پیگیری و بررسی درخواست‌ها',icon:'globe',group:'operations',grants:['bookings.read'],target:'onlinePanel'},
- {id:'customers',title:'مشتریان و پرونده‌ها',desc:'سوابق، تماس و خدمات مشتری',icon:'users',group:'operations',grants:['bookings.read'],planned:true,detail:'پروفایل مشتری، مسافران همراه، سابقه خرید و پرونده‌های خدمات؛ در مرحله توسعه.'},
+ {id:'customers',title:'مشتریان و پرونده‌ها',desc:'سوابق، تماس و خدمات مشتری',icon:'users',group:'operations',grants:['crm.read'],target:'customersPanel'},
  {id:'contracts',title:'قراردادها و اسناد',desc:'قرارداد و مدارک سفر',icon:'file',group:'operations',grants:['contracts.manage','contracts.draft'],planned:true,detail:'قرارداد متصل به پرونده واقعی، نسخه‌بندی و چاپ؛ در مرحله توسعه.'},
  {id:'voucher',title:'واچر و کانفرم هتل',desc:'آماده‌سازی پیش‌نویس قابل چاپ',icon:'hotel',group:'operations',grants:['contracts.manage','contracts.draft'],target:'voucherDraftPanel'},
  {id:'finance',title:'حسابداری سفر',desc:'دریافتی، مانده، هزینه و سود',icon:'wallet',group:'finance',grants:['finance.read'],target:'costsPanel'},
