@@ -10,6 +10,7 @@ const modules=[
  {id:'office',title:'صندوق و هزینه‌های دفتر',desc:'ورودی، خروجی و اسناد مالی',icon:'cash',group:'finance',grants:['finance.read'],target:'officePanel',detail:'دفتر آزمایشی مستقل از حسابداری واقعی.'},
  {id:'payment',title:'آزمون واقعی درگاه',desc:'پرداخت محدود مالک و تأیید بانکی',icon:'wallet',group:'management',roles:['owner'],target:'paymentPilotPanel'},
  {id:'readiness',title:'امنیت و آمادگی بهره‌برداری',desc:'وضعیت اتصال، کلیدها و موانع انتشار',icon:'shield',group:'management',roles:['owner'],target:'readinessPanel'},
+ {id:'historical',title:'تحلیل عملکرد دفتر',desc:'سود و فروش هفتگی، ماهانه و سالانه از بایگانی واقعی',icon:'chart',group:'management',roles:['owner'],target:'archivePanel'},
  {id:'archive',title:'بایگانی اکسل',desc:'سوابق رمزگذاری‌شده مالک',icon:'archive',group:'finance',roles:['owner'],target:'archivePanel'},
  {id:'reports',title:'گزارش مدیریتی',desc:'تقاضا، هتل و جذب مشتری',icon:'chart',group:'management',grants:['reports.acquisition'],target:'acquisitionPanel'},
  {id:'demo',title:'آزمایش رزرو و پرداخت',desc:'گزارش شبیه‌سازی، نه فروش واقعی',icon:'flask',group:'management',grants:['finance.read','reports.sales'],target:'demoFinancePanel'},
