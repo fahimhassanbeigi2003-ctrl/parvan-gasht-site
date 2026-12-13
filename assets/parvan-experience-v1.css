@@ -213,3 +213,42 @@ html.control-page .pg-header-links{display:flex;align-items:center;gap:8px;flex-
 #archiveReviewView details{margin:10px 0}
 #archiveLock{background:#fff8e9;color:#77501e;border:1px solid #d3b377}
 #crmHistoricalMatches details{border-inline-start:3px solid #c49a51}
+
+/* Private branded document and financial report outputs. */
+#pgPrintSheet{display:none}
+#archiveDocuments h2,#archiveInstruments h2{color:#142b41;border-inline-start:4px solid #c49a51;padding-inline-start:10px}
+#archiveDocuments .cost-fields,#archiveInstruments .cost-fields{border:1px solid #ded5c5;border-radius:14px;padding:12px;background:#fffdfa;margin:10px 0}
+#archiveDocuments input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#28755b;margin-inline-end:8px}
+.pg-instrument-card{margin:10px 0;padding:14px;background:#fffdfa;border:1px solid #dccfb6;border-inline-start:4px solid #c49a51;border-radius:14px}
+.pg-export-sheet{direction:rtl;background:white;color:#142b41;border:1px solid #d6c69e;padding:16px;margin:12px 0;border-radius:12px;font-size:13px;line-height:1.75;overflow-wrap:anywhere}
+.pg-export-sheet>header{display:flex;align-items:center;gap:12px;padding:12px;border-radius:8px;background:#142b41;color:#f9e4af;border-bottom:3px solid #c49a51}
+.pg-export-sheet header img{width:64px;height:64px;object-fit:contain;background:#142b41}
+.pg-export-sheet header strong,.pg-export-sheet header small{display:block;color:#f9e4af}
+.pg-export-sheet h1{font-size:21px;color:#142b41;margin:16px 0 6px}
+.pg-export-sheet dl{display:grid;grid-template-columns:1fr 2fr;border:1px solid #ded5c5;border-radius:8px;overflow:hidden}
+.pg-export-sheet dt,.pg-export-sheet dd{padding:8px;margin:0;border-bottom:1px solid #e8dfd0}
+.pg-export-sheet dt{background:#f8f2e5;font-weight:700}
+.pg-export-sheet dd{white-space:pre-wrap}
+.pg-export-sheet p{white-space:pre-wrap}
+.pg-export-sheet table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10px}
+.pg-export-sheet th,.pg-export-sheet td{padding:5px;border:1px solid #ded5c5;text-align:right;overflow-wrap:anywhere}
+.pg-export-sheet th{background:#f3e7cf}
+.pg-export-sheet tr{break-inside:avoid}
+.pg-export-sheet footer{font-size:10px;text-align:center;border-top:2px solid #c49a51;padding-top:10px;margin-top:18px;break-inside:avoid}
+.pg-export-signatures{display:grid;grid-template-columns:1fr 1fr;gap:12px;break-inside:avoid;margin-top:20px}
+.pg-export-signatures div{border:1px dashed #aa966b;text-align:center;padding:12px;min-height:90px}
+#workspace .crm-tile{border:1px solid #e3d6bc;transition:transform .18s ease,box-shadow .18s ease}
+#workspace .crm-tile:hover{transform:translateY(-2px);box-shadow:0 10px 20px #13284015}
+@media(prefers-reduced-motion:reduce){#workspace .crm-tile{transition:none!important;transform:none!important}}
+@media print{
+ body.pg-export-printing{background:white!important;padding:0!important;margin:0!important}
+ body.pg-export-printing>*:not(#pgPrintSheet){display:none!important}
+ body.pg-export-printing #pgPrintSheet{display:block!important;padding:0!important;margin:0!important}
+ body.pg-export-printing .pg-export-sheet{border:0!important;margin:0!important;padding:0!important;border-radius:0!important;font-size:10pt!important}
+ body.pg-export-printing .pg-export-sheet header{background:white!important;border-bottom:2px solid #9a7a3a!important;color:#142b41!important}
+ body.pg-export-printing .pg-export-sheet header strong,body.pg-export-printing .pg-export-sheet header small{color:#142b41!important}
+ body.pg-export-printing .pg-export-sheet table thead{display:table-header-group}
+ body.pg-export-printing .pg-export-sheet table{font-size:8pt}
+ body.pg-export-printing .pg-export-sheet dl{break-inside:avoid}
+ @page{size:A4;margin:12mm}
+}
