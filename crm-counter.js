@@ -7,6 +7,31 @@ const digits=s=>String(s??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.index
 const phone=s=>{const x=digits(s).replace(/[\s-]/g,'').replace(/^(?:\+98|0098)/,'0');return /^09\d{9}$/.test(x)?x:null;};
 const str=(v,max)=>typeof v==='string'&&v.trim().length<=max?v.trim():null;
 function config(env=process.env){const mode=env.CRM_MODE==='live'?'live':'test';const raw=env.CRM_DATA_KEY;if(mode==='live'&&(!/^[a-f0-9]{64}$/i.test(raw??'')||/^([a-f0-9])\1{63}$/i.test(raw)))return null;return {mode,key:mode==='live'?Buffer.from(raw,'hex'):null};}
+
+function normalizeName(x){return String(x??'').normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064b-\u065f\u0670]/g,'').replace(/[\u200c\u200d\s]+/g,' ').trim().toLowerCase();}
+function cleanTrip(b,mode){
+ if(b===undefined)return undefined;
+ if(!b||typeof b!=='object'||Array.isArray(b)||!Array.isArray(b.companions)||b.companions.length>30)return null;
+ const destination=str(b.destination??'',100),hotel=str(b.hotel??'',100),date=digits(b.date??'').trim();
+ if(destination===null||hotel===null||(date&&!/^14\d{2}\/(?:0[1-9]|1[0-2])\/(?:0[1-9]|[12]\d|3[01])$/.test(date)))return null;
+ if(date&&Number(date.slice(5,7))>6&&Number(date.slice(8))===31)return null;
+ const companions=[];
+ for(const raw of b.companions){const name=str(raw,100);if(!name||normalizeName(name).length<2||(mode==='test'&&!/^همسفر آزمایشی [0-9]{1,6}$/.test(name)))return null;companions.push(name);}
+ if(mode==='test'&&((destination&&!['مشهد','کیش','استانبول','وان','سایر'].includes(destination))||(hotel&&hotel!=='هتل آزمایشی')))return null;
+ return {destination,hotel,date,companions};
+}
+function matchName(q,name){return normalizeName(name).includes(normalizeName(q));}
+async function historySearch(pool,actor,cfg,query,cursor){
+ if(!policy.allowed(actor.role,'crm.read'))return null;
+ const q=normalizeName(query);if(q.length<2||q.length>100||(cursor!=null&&!uuid(cursor)))return null;
+ await init(pool);
+ const sql="SELECT c.id,c.customer_id,c.channel,c.services,c.trip_details,c.quoted_toman,c.status,c.created_at,a.username AS employee,u.payload FROM crm_cases c JOIN crm_customers u ON u.id=c.customer_id AND u.mode=c.mode JOIN staff_accounts a ON a.id=c.created_by WHERE c.mode=$1 AND ($2::uuid IS NULL OR c.id<$2::uuid) ORDER BY c.id DESC LIMIT 201";
+ const rows=(await pool.query(sql,[cfg.mode,cursor??null])).rows;
+ const items=[];for(const r of rows.slice(0,200)){const customer=open(cfg,r.payload),trip=r.trip_details?open(cfg,r.trip_details):{companions:[],destination:'',hotel:'',date:''};const matches=[customer.name,...trip.companions].filter(n=>matchName(q,n));if(matches.length)items.push({...caseView(cfg,r),matchedNames:matches,phone:customer.phone});}
+ return {items,nextCursor:rows.length>200?rows[199].id:null};
+}
+function caseView(cfg,r){return {id:r.id,customerId:r.customer_id,name:open(cfg,r.payload).name,channel:r.channel,services:open(cfg,r.services),trip:r.trip_details?open(cfg,r.trip_details):null,total:Number(r.quoted_toman),status:r.status,employee:r.employee,created_at:r.created_at};}
+
 function clean(b,mode){
  if(!b||!uuid(b.requestId)||!Array.isArray(b.services)||b.services.length<1||b.services.length>10||!channels.includes(b.channel))return null;
  const lines=[];let total=0;
@@ -15,7 +40,7 @@ function clean(b,mode){
  if(customerId!==null&&!uuid(customerId))return null;
  if(mode==='live'&&!customerId&&(!name||!p||b.consent!==true))return null;
  if(mode==='test'&&!customerId&&(!/^مشتری آزمایشی [0-9]{1,6}$/.test(name??'')||!/^090000[0-9]{5}$/.test(p??'')))return null;
- return {requestId:b.requestId,customerId,name:customerId?null:name,phone:customerId?null:p,channel:b.channel,services:lines,total};
+ const trip=cleanTrip(b.trip,mode);if(trip===null)return null;if(mode==='live'&&trip?.companions.length&&b.consent!==true)return null;return {requestId:b.requestId,customerId,name:customerId?null:name,phone:customerId?null:p,channel:b.channel,services:lines,total,...(trip===undefined?{}:{trip})};
 }
 function keyFor(cfg,purpose='encrypt'){return crypto.createHmac('sha256',cfg.key).update('parvan-crm-v1:'+purpose).digest();}
 function seal(cfg,data){if(cfg.mode==='test')return JSON.stringify(data);const iv=crypto.randomBytes(12),c=crypto.createCipheriv('aes-256-gcm',keyFor(cfg),iv);c.setAAD(Buffer.from('parvan-crm-customer-v1'));const ct=Buffer.concat([c.update(JSON.stringify(data),'utf8'),c.final()]);return JSON.stringify({iv:iv.toString('hex'),tag:c.getAuthTag().toString('hex'),ct:ct.toString('base64')});}
@@ -25,11 +50,12 @@ const ready=new WeakMap();
 function init(pool){if(!ready.has(pool)){const p=(async()=>{
  await pool.query("CREATE TABLE IF NOT EXISTS crm_customers (id UUID PRIMARY KEY, mode TEXT NOT NULL CHECK(mode IN ('test','live')), phone_key TEXT NOT NULL, payload JSONB NOT NULL, created_by UUID NOT NULL REFERENCES staff_accounts(id), created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(mode,phone_key))");
  await pool.query("CREATE TABLE IF NOT EXISTS crm_cases (id UUID PRIMARY KEY, mode TEXT NOT NULL CHECK(mode IN ('test','live')), request_id UUID NOT NULL, request_hash TEXT NOT NULL, customer_id UUID NOT NULL REFERENCES crm_customers(id), channel TEXT NOT NULL, services JSONB NOT NULL, quoted_toman BIGINT NOT NULL CHECK(quoted_toman>=0), status TEXT NOT NULL DEFAULT 'draft' CHECK(status='draft'), created_by UUID NOT NULL REFERENCES staff_accounts(id), created_at TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE(mode,request_id))");
+ await pool.query("ALTER TABLE crm_cases ADD COLUMN IF NOT EXISTS trip_details JSONB");
  await pool.query("CREATE INDEX IF NOT EXISTS crm_cases_customer_idx ON crm_cases(customer_id,created_at DESC)");
  })().catch(e=>{ready.delete(pool);throw e});ready.set(pool,p);}return ready.get(pool);}
 const view=(cfg,r)=>({id:r.id,...open(cfg,r.payload),created_at:r.created_at});
 async function search(pool,actor,cfg,value){if(!policy.allowed(actor.role,'crm.read'))return null;const p=phone(value);if(!p)return null;await init(pool);const r=(await pool.query('SELECT id,payload,created_at FROM crm_customers WHERE mode=$1 AND phone_key=$2',[cfg.mode,lookup(cfg,p)])).rows[0];return r?view(cfg,r):null;}
-async function list(pool,actor,cfg,id){if(!policy.allowed(actor.role,'crm.read'))return null;if(id&&!uuid(id))return null;await init(pool);const q='SELECT c.id,c.customer_id,c.channel,c.services,c.quoted_toman,c.status,c.created_at,a.username AS employee,u.payload FROM crm_cases c JOIN crm_customers u ON u.id=c.customer_id AND u.mode=c.mode JOIN staff_accounts a ON a.id=c.created_by WHERE c.mode=$1';const rows=(await pool.query(q+(id?' AND c.customer_id=$2':'')+' ORDER BY c.created_at DESC LIMIT 100',id?[cfg.mode,id]:[cfg.mode])).rows;return rows.map(r=>({id:r.id,customerId:r.customer_id,name:open(cfg,r.payload).name,channel:r.channel,services:open(cfg,r.services),total:Number(r.quoted_toman),status:r.status,employee:r.employee,created_at:r.created_at}));}
+async function list(pool,actor,cfg,id){if(!policy.allowed(actor.role,'crm.read'))return null;if(id&&!uuid(id))return null;await init(pool);const q='SELECT c.id,c.customer_id,c.channel,c.services,c.trip_details,c.quoted_toman,c.status,c.created_at,a.username AS employee,u.payload FROM crm_cases c JOIN crm_customers u ON u.id=c.customer_id AND u.mode=c.mode JOIN staff_accounts a ON a.id=c.created_by WHERE c.mode=$1';const rows=(await pool.query(q+(id?' AND c.customer_id=$2':'')+' ORDER BY c.created_at DESC LIMIT 100',id?[cfg.mode,id]:[cfg.mode])).rows;return rows.map(r=>caseView(cfg,r));}
 async function create(pool,actor,cfg,input){
  if(!policy.allowed(actor.role,'crm.write'))return {forbidden:true};
  const b=clean(input,cfg.mode);if(!b)return {invalid:true};
@@ -41,7 +67,7 @@ async function create(pool,actor,cfg,input){
  if(customerId){if(!(await c.query('SELECT id FROM crm_customers WHERE id=$1 AND mode=$2',[customerId,cfg.mode])).rowCount){await c.query('ROLLBACK');return {invalid:true};}}
  else{const k=lookup(cfg,b.phone);const existing=(await c.query('SELECT id FROM crm_customers WHERE mode=$1 AND phone_key=$2',[cfg.mode,k])).rows[0];if(existing){await c.query('ROLLBACK');return {duplicate:true};}
  customerId=crypto.randomUUID();await c.query('INSERT INTO crm_customers(id,mode,phone_key,payload,created_by) VALUES($1,$2,$3,$4::jsonb,$5)',[customerId,cfg.mode,k,seal(cfg,{name:b.name,phone:b.phone}),actor.id]);await c.query("INSERT INTO staff_audit(actor,action,target) VALUES($1,'crm.customer.create',$2)",[actor.id,customerId]);}
- const id=crypto.randomUUID();await c.query('INSERT INTO crm_cases(id,mode,request_id,request_hash,customer_id,channel,services,quoted_toman,created_by) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9)',[id,cfg.mode,b.requestId,hash,customerId,b.channel,seal(cfg,b.services),b.total,actor.id]);await c.query("INSERT INTO staff_audit(actor,action,target) VALUES($1,'crm.case.draft',$2)",[actor.id,id]);await c.query('COMMIT');return {id,customerId,reused:false};
+ const id=crypto.randomUUID();await c.query('INSERT INTO crm_cases(id,mode,request_id,request_hash,customer_id,channel,services,quoted_toman,created_by,trip_details) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10::jsonb)',[id,cfg.mode,b.requestId,hash,customerId,b.channel,seal(cfg,b.services),b.total,actor.id,b.trip?seal(cfg,b.trip):null]);await c.query("INSERT INTO staff_audit(actor,action,target) VALUES($1,'crm.case.draft',$2)",[actor.id,id]);await c.query('COMMIT');return {id,customerId,reused:false};
  }catch(e){try{await c.query('ROLLBACK')}catch{}throw e;}finally{c.release();}
 }
-module.exports={config,clean,phone,seal,open,lookup,search,list,create,services,channels};
+module.exports={config,clean,phone,seal,open,lookup,search,list,create,services,channels,normalizeName,cleanTrip,historySearch};
