@@ -1,0 +1,22 @@
+(function(root){
+'use strict';
+const modules=[
+ {id:'counter',title:'کانتر حضوری',desc:'ثبت پرونده مشتری و فروش خدمات',icon:'desk',group:'operations',grants:['bookings.review'],planned:true,detail:'ثبت پرونده حضوری، مسافر، تور داخلی و خارجی، ویزا و بلیت؛ هنوز فرم ثبت واقعی آماده نیست.'},
+ {id:'online',title:'درخواست‌های اینترنتی',desc:'پیگیری و بررسی درخواست‌ها',icon:'globe',group:'operations',grants:['bookings.read'],target:'onlinePanel'},
+ {id:'customers',title:'مشتریان و پرونده‌ها',desc:'سوابق، تماس و خدمات مشتری',icon:'users',group:'operations',grants:['bookings.read'],planned:true,detail:'پروفایل مشتری، مسافران همراه، سابقه خرید و پرونده‌های خدمات؛ در مرحله توسعه.'},
+ {id:'contracts',title:'قراردادها و اسناد',desc:'قرارداد و مدارک سفر',icon:'file',group:'operations',grants:['contracts.manage','contracts.draft'],planned:true,detail:'قرارداد متصل به پرونده واقعی، نسخه‌بندی و چاپ؛ در مرحله توسعه.'},
+ {id:'voucher',title:'واچر و کانفرم هتل',desc:'آماده‌سازی پیش‌نویس قابل چاپ',icon:'hotel',group:'operations',grants:['contracts.manage','contracts.draft'],target:'voucherDraftPanel'},
+ {id:'finance',title:'حسابداری سفر',desc:'دریافتی، مانده، هزینه و سود',icon:'wallet',group:'finance',grants:['finance.read'],target:'costsPanel'},
+ {id:'office',title:'صندوق و هزینه‌های دفتر',desc:'ورودی، خروجی و اسناد مالی',icon:'cash',group:'finance',grants:['finance.read'],planned:true,detail:'دفتر مالی واقعی، صندوق، بانک، هزینه جاری و تسویه تأمین‌کننده؛ هنوز ثبت عملیاتی فعال نیست.'},
+ {id:'archive',title:'بایگانی اکسل',desc:'سوابق رمزگذاری‌شده مالک',icon:'archive',group:'finance',roles:['owner'],target:'archivePanel'},
+ {id:'reports',title:'گزارش مدیریتی',desc:'تقاضا، هتل و جذب مشتری',icon:'chart',group:'management',grants:['reports.acquisition'],target:'acquisitionPanel'},
+ {id:'demo',title:'آزمایش رزرو و پرداخت',desc:'گزارش شبیه‌سازی، نه فروش واقعی',icon:'flask',group:'management',grants:['finance.read','reports.sales'],target:'demoFinancePanel'},
+ {id:'team',title:'کارکنان و دسترسی‌ها',desc:'مدیریت حساب و نقش همکاران',icon:'users',group:'management',grants:['accounts.manage'],target:'accountPanel'},
+ {id:'site',title:'مدیریت سایت',desc:'ویرایش و انتشار محتوا',icon:'settings',group:'management',grants:['content.manage'],target:'contentPanel'},
+ {id:'tickets',title:'سامانه فروش بلیت',desc:'ورود به سایت مستقل فروش بلیت',icon:'ticket',group:'operations',grants:['bookings.read'],url:'https://parvangasht.ir',detail:'پیوند به سامانه مستقل؛ همگام‌سازی فروش هنوز برقرار نشده است.'}
+];
+const groups={operations:'عملیات و فروش',finance:'مالی و حسابداری',management:'مدیریت و گزارش‌ها'};
+function visible(account,grants){if(!account||!Array.isArray(grants))return [];return modules.filter(x=>x.roles?x.roles.includes(account.role):x.grants.some(g=>grants.includes(g)));}
+function choose(id,items){return items.find(x=>x.id===id)||null;}
+const api={modules,groups,visible,choose};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ParvanWorkspace=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
