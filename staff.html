@@ -39,13 +39,24 @@ function render(b){
 const costLabels={sale:'مبلغ قرارداد',received:'کل دریافتی ثبت‌شده',refund:'استرداد پرداخت‌شده (کاهنده مبلغ قرارداد)',outbound:'خرید بلیت رفت',inbound:'خرید بلیت برگشت',hotel:'هزینه واقعی هتل',other:'سایر هزینه‌های مستقیم',plannedOutbound:'برآورد اولیه رفت',plannedInbound:'برآورد اولیه برگشت',plannedHotel:'برآورد اولیه هتل',plannedOther:'برآورد اولیه سایر هزینه‌ها'};
 function readMoney(value){const s=value.trim().replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[٬,]/g,'');return s===''?null:/^\d+$/.test(s)?Number(s):NaN;}
 const amountText=x=>x===null?'ثبت نشده':cash(x);
+
+function currentPeriodReport(parent,periods){
+ if(!periods)return;
+ const section=document.createElement('section'),h=text('h3','روند ثبت مالی درخواست‌های جدید'),note=text('p','بر اساس تاریخ ایجاد درخواست و آخرین برگه مالی ثبت‌شده؛ نه زمان وصول وجه. فقط پرونده‌های دارای برگه مالی؛ با اکسل تاریخی و پرداخت آزمایشی جمع نشده است.'),mode=document.createElement('select'),out=document.createElement('div');
+ for(const [k,l] of [['months','ماهانه'],['weeks','هفتگی'],['years','سالانه']]){const o=text('option',l);o.value=k;mode.append(o);}
+ const label=text('label','بازه گزارش جدید');label.append(mode);section.append(h,note,label,out);parent.append(section);
+ function draw(){out.replaceChildren();const rows=periods[mode.value]||[];if(!rows.length){out.append(text('p','هنوز برگه مالی در این بازه ثبت نشده است.'));return;}
+ const sc=document.createElement('div');sc.className='pg-history-table';const table=document.createElement('table'),head=document.createElement('thead'),hr=document.createElement('tr');for(const t of ['دوره','پرونده','فروش خالص','دریافتی','مانده','هزینه پرونده کامل','سود ناخالص پرونده کامل','ناقص'])hr.append(text('th',t));head.append(hr);table.append(head);const body=document.createElement('tbody');for(const r of rows){const tr=document.createElement('tr');for(const v of [r.label,fmt(r.count),cash(r.sale),cash(r.received),cash(r.outstanding),cash(r.cost),cash(r.gross),fmt(r.incomplete)])tr.append(text('td',v));body.append(tr);}table.append(body);sc.append(table);out.append(sc);}
+ mode.onchange=draw;draw();
+}
+
 async function loadCosts(e){
  const b=await api('costs');if(e!==epoch)return;
  const root=section('حسابداری هزینه و سود سفر','costsPanel');
  root.append(text('p','برگه‌های مالی داخلی متصل به درخواست‌های بررسی‌شده؛ ثبت این برگه به معنی تأیید رزرو، تراکنش بانکی یا صدور قرارداد نیست. مبالغ توسط مسئول مالی ثبت می‌شوند.'));
  const guide=document.createElement('div');guide.className='pg-finance-guide';guide.append(text('strong','راهنمای محاسبات مالی | تومان'),text('p','سبز: فروش و دریافتی · قرمز: هزینه و استرداد · کهربایی: برآورد و مانده · آبی: جمع‌بندی'),text('p','سود ناخالص = مبلغ قرارداد − استرداد − مجموع هزینه‌های مستقیم'),text('p','مانده وصول = مبلغ قرارداد − کل دریافتی؛ نقد باقی‌مانده = دریافتی − استرداد − هزینه‌های مستقیم.'),text('p','خانه خالی یعنی نامشخص؛ صفر را فقط وقتی وارد کنید که هزینه واقعاً صفر است. سود ناخالص شامل هزینه‌های عمومی دفتر نیست.'));root.append(guide);
  const t=b.report.totals,tiles=document.createElement('div');tiles.className='tiles';
- for(const [label,value] of [['فروش خالص ثبت‌شده',cash(t.netRevenue)],['دریافتی پس از استرداد',cash(t.received)],['مانده وصول',cash(t.outstanding)],['سود ناخالص پرونده‌های کامل',cash(t.completeProfit)],['پرونده زیان‌ده',fmt(t.lossCount)],['هزینه ناقص',fmt(t.incomplete)]]){const tile=document.createElement('div');tile.className='tile';tile.dataset.tone=label.includes('زیان')?'red':label.includes('مانده')||label.includes('ناقص')?'amber':label.includes('سود')?(t.completeProfit<0?'red':'green'):label.includes('دریافتی')?'green':'blue';tile.append(text('small',label),text('strong',value));tiles.append(tile);}root.append(tiles);
+ for(const [label,value] of [['فروش خالص ثبت‌شده',cash(t.netRevenue)],['دریافتی پس از استرداد',cash(t.received)],['مانده وصول',cash(t.outstanding)],['سود ناخالص پرونده‌های کامل',cash(t.completeProfit)],['پرونده زیان‌ده',fmt(t.lossCount)],['هزینه ناقص',fmt(t.incomplete)]]){const tile=document.createElement('div');tile.className='tile';tile.dataset.tone=label.includes('زیان')?'red':label.includes('مانده')||label.includes('ناقص')?'amber':label.includes('سود')?(t.completeProfit<0?'red':'green'):label.includes('دریافتی')?'green':'blue';tile.append(text('small',label),text('strong',value));tiles.append(tile);}root.append(tiles);currentPeriodReport(root,b.report.periods);
  root.append(text('h3','سود به تفکیک هتل (پرونده‌های کامل)'));
  for(const h of b.report.hotels)root.append(text('p',h.hotel+' | '+fmt(h.count)+' پرونده | '+cash(h.profit)));
  if(!b.items.length)root.append(text('p','هنوز درخواست بررسی‌شده‌ای برای ثبت هزینه وجود ندارد.'));
