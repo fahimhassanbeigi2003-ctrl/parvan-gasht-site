@@ -1,6 +1,7 @@
 'use strict';
 const crypto=require('node:crypto'),accounts=require('./staff-accounts'),policy=require('./access-policy'),{allowedPost}=require('./admin-origin'),inquiries=require('./live-inquiries'),rules=require('./live-inquiry-rules'),finance=require('./demo-finance'),settings=require('./site-settings'),settingsRules=require('./site-settings-rules');
 const costs=require('./inquiry-costs'),archive=require('./private-accounting-archive'),crm=require('./crm-counter'),office=require('./office-ledger'),paymentPilot=require('./nextpay-pilot');
+const archiveReview=require('./private-archive-review');
 const COOKIE='__Host-pgstaff';
 const token=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
 const digest=s=>crypto.createHash('sha256').update(s).digest();
@@ -13,7 +14,7 @@ async function handle(req,res,url,pool,send){
  if(process.env.STAFF_MODE!=='enabled'||!pool)return reply(503,{error:'staff_disabled'});
  if(!['GET','POST'].includes(req.method))return reply(405,{error:'method_not_allowed'});
  if(req.method==='POST'&&!allowedPost(req.headers))return reply(403,{error:'origin_rejected'});
- let b={};if(req.method==='POST'&&path!=='/api/staff/accounting-archive'){try{b=await body(req);if(!b||typeof b!=='object'||Array.isArray(b))throw Error('invalid_input');}catch{return reply(400,{error:'invalid_input'});}}
+ let b={};if(req.method==='POST'&&!['/api/staff/accounting-archive','/api/staff/archive-review'].includes(path)){try{b=await body(req);if(!b||typeof b!=='object'||Array.isArray(b))throw Error('invalid_input');}catch{return reply(400,{error:'invalid_input'});}}
  try{
   if(['/api/staff/bootstrap','/api/staff/login'].includes(path)&&req.method==='POST'){
    const now=Date.now();attempts=attempts.filter(x=>now-x<300000);if(attempts.length>=15)return reply(429,{error:'rate_limit'});attempts.push(now);
@@ -44,6 +45,12 @@ async function handle(req,res,url,pool,send){
    if(r.invalid)return reply(400,{error:'invalid_input'});
    if(r.forbidden)return reply(403,{error:'forbidden'});
    return reply(r.reused?200:201,r);
+  }
+  if(path==='/api/staff/archive-review'){
+   if(actor.role!=='owner')return reply(403,{error:'forbidden'});
+   if(req.method==='GET'){const item=await archiveReview.get(pool,actor,url.searchParams.get('id'));return item?reply(200,item):reply(404,{error:'not_found'});}
+   try{b=await body(req,archive.maxBytes+1024);}catch{return reply(400,{error:'invalid_input'});}
+   const item=await archiveReview.save(pool,actor,b);return item?.conflict?reply(409,{error:'changed'}):item?reply(200,item):reply(400,{error:'invalid_input'});
   }
   if(path==='/api/staff/accounting-archive'){
    if(actor.role!=='owner')return reply(403,{error:'forbidden'});
