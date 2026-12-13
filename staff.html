@@ -122,7 +122,7 @@ function crmLine(){
  remove.type='button';remove.onclick=()=>{if($('crmLines').children.length>1){el.remove();crmRequest=null;crmTotal();}};el.append(remove);$('crmLines').append(el);
 }
 function crmReset(){crmCustomer=null;crmRequest=null;$('crmForm').reset();$('crmName').readOnly=crmMode==='test';$('crmMatch').textContent='';$('crmLines').replaceChildren();crmLine();crmTotal();}
-function crmClear(){crmSeq++;crmMode=null;crmBusy=false;crmReset();$('crmFields').disabled=true;$('crmCases').replaceChildren();$('crmStatus').textContent='';$('crmListStatus').textContent='';$('crmModeNotice').textContent='در حال بررسی وضعیت سامانه...';$('crmListMode').textContent='';}
+function crmClear(){crmSeq++;crmMode=null;crmBusy=false;$('refresh').disabled=false;crmReset();$('crmFields').disabled=true;$('crmCases').replaceChildren();$('crmStatus').textContent='';$('crmListStatus').textContent='';$('crmModeNotice').textContent='در حال بررسی وضعیت سامانه...';$('crmListMode').textContent='';}
 async function crmRefresh(){
  const e=epoch,q=++crmSeq;try{const b=await api('crm');if(e!==epoch||q!==crmSeq)return;
  if(crmMode!==b.mode){crmMode=b.mode;crmReset();}
@@ -142,8 +142,8 @@ $('crmForm').onsubmit=async e=>{e.preventDefault();if(!crmMode||crmBusy)return;c
  if(lines.some(x=>!Number.isSafeInteger(x.count)||x.count<1||x.count>100||!Number.isSafeInteger(x.amount)||x.amount<0||x.amount>1000000000000)){$('crmStatus').textContent='تعداد یا مبلغ نامعتبر است.';return;}
  if(crmMode==='live'&&!crmCustomer&&!$('crmConsent').checked){$('crmStatus').textContent='رضایت مشتری را ثبت کنید.';return;}
  if(!confirm('پیش‌نویس پرونده با مبلغ '+$('crmTotal').textContent+' ثبت شود؟ این عملیات دریافت وجه نیست.'))return;
- crmRequest=crmRequest||crypto.randomUUID();crmBusy=true;$('crmFields').disabled=true;
- try{const b=await api('crm',{action:'create',requestId:crmRequest,customerId:crmCustomer,name:$('crmName').value,phone:$('crmPhone').value,channel:$('crmChannel').value,consent:$('crmConsent').checked,services:lines});if(requestEpoch!==epoch)return;crmReset();$('crmStatus').textContent='پیش‌نویس ثبت شد. شناسه: '+b.id;await crmRefresh();}catch(err){if(requestEpoch===epoch)$('crmStatus').textContent=err.message;}finally{if(requestEpoch===epoch){crmBusy=false;$('crmFields').disabled=false;}}};
+ crmRequest=crmRequest||crypto.randomUUID();crmBusy=true;$('crmFields').disabled=true;$('refresh').disabled=true;
+ try{const b=await api('crm',{action:'create',requestId:crmRequest,customerId:crmCustomer,name:$('crmName').value,phone:$('crmPhone').value,channel:$('crmChannel').value,consent:$('crmConsent').checked,services:lines});if(requestEpoch!==epoch)return;crmReset();$('crmStatus').textContent='پیش‌نویس ثبت شد. شناسه: '+b.id;await crmRefresh();}catch(err){if(requestEpoch===epoch)$('crmStatus').textContent=err.message;}finally{if(requestEpoch===epoch){crmBusy=false;$('crmFields').disabled=false;$('refresh').disabled=false;}}};
 $('crmListRefresh').onclick=crmRefresh;
 
 function showModule(id,scroll=false){
@@ -159,7 +159,7 @@ function showModule(id,scroll=false){
 }
 $('crmBack').onclick=()=>showModule('home',true);
 
-async function load(){const e=++epoch;try{const b=await api('dashboard');if(e!==epoch)return;
+async function load(){if(crmBusy){note('ثبت پرونده در حال انجام است.');return;}const e=++epoch;try{const b=await api('dashboard');if(e!==epoch)return;
  $('login').hidden=true;$('workspace').hidden=false;render(b);buildWorkspace(b.account,b.grants);
  if(b.account.role!=='owner'){archiveRows=[];archivePage=0;$('archiveView').replaceChildren();$('archiveSaved').replaceChildren();$('archiveKey').value='';}
  showModule(activeModule);if(!b.grants.includes('crm.read'))crmClear();else if(['counter','customers'].includes(activeModule))await crmRefresh();
