@@ -1,6 +1,6 @@
 'use strict';
 const crypto=require('node:crypto'),accounts=require('./staff-accounts'),policy=require('./access-policy'),{allowedPost}=require('./admin-origin'),inquiries=require('./live-inquiries'),rules=require('./live-inquiry-rules'),finance=require('./demo-finance'),settings=require('./site-settings'),settingsRules=require('./site-settings-rules');
-const costs=require('./inquiry-costs'),archive=require('./private-accounting-archive');
+const costs=require('./inquiry-costs'),archive=require('./private-accounting-archive'),crm=require('./crm-counter');
 const COOKIE='__Host-pgstaff';
 const token=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
 const digest=s=>crypto.createHash('sha256').update(s).digest();
@@ -29,6 +29,20 @@ async function handle(req,res,url,pool,send){
   }
   const actor=await accounts.session(pool,token(req));if(!actor)return reply(401,{error:'login_required'});
   const can=a=>policy.allowed(actor.role,a);
+  if(path==='/api/staff/crm'){
+   if(!can('crm.read'))return reply(403,{error:'forbidden'});
+   const cfg=crm.config();if(!cfg)return reply(503,{error:'not_ready'});
+   res.setHeader('Cache-Control','no-store');
+   if(req.method==='GET'){const id=url.searchParams.get('customer');const items=await crm.list(pool,actor,cfg,id);return items?reply(200,{mode:cfg.mode,items}):reply(400,{error:'invalid_input'});}
+   if(b.action==='lookup'){const p=crm.phone(b.phone);if(!p||(cfg.mode==='test'&&!/^090000[0-9]{5}$/.test(p)))return reply(400,{error:'invalid_input'});return reply(200,{item:await crm.search(pool,actor,cfg,p)});}
+   if(b.action!=='create'||!can('crm.write'))return reply(403,{error:'forbidden'});
+   const r=await crm.create(pool,actor,cfg,b);
+   if(r.duplicate)return reply(409,{error:'crm_duplicate'});
+   if(r.conflict)return reply(409,{error:'changed'});
+   if(r.invalid)return reply(400,{error:'invalid_input'});
+   if(r.forbidden)return reply(403,{error:'forbidden'});
+   return reply(r.reused?200:201,r);
+  }
   if(path==='/api/staff/accounting-archive'){
    if(actor.role!=='owner')return reply(403,{error:'forbidden'});
    if(req.method==='GET'){const id=url.searchParams.get('id');if(id){const item=await archive.get(pool,actor,id);return item?reply(200,{item}):reply(404,{error:'not_found'});}return reply(200,{items:await archive.list(pool,actor)});}
