@@ -121,7 +121,7 @@ function renderMotherPanels(){
  }
 }
 function renderOperations(){
- const ctx=reviewContext?{data:()=>reviewData.operations,busy:()=>reviewBusy||$('archiveOpen').disabled||$('archiveUpload').disabled,dirty:()=>{reviewDirty=true;$('archiveStatus').textContent='تغییرات ذخیره نشده است.';},save:saveReview,search:q=>ParvanMother.phone(q)?ParvanMother.find(historicalReport?.profiles??[],reviewData.mother.contacts,q):ParvanHistorical.search(historicalReport?.profiles??[],q)}:null;
+ const ctx=reviewContext?{data:()=>reviewData.operations,busy:()=>reviewBusy||$('archiveOpen').disabled||$('archiveUpload').disabled,dirty:()=>{reviewDirty=true;$('archiveStatus').textContent='تغییرات ذخیره نشده است.';},save:saveReview,phone:p=>reviewData.mother.contacts[ParvanReview.id({...p,kind:'customers'})],search:q=>ParvanMother.phone(q)?ParvanMother.find(historicalReport?.profiles??[],reviewData.mother.contacts,q):ParvanHistorical.search(historicalReport?.profiles??[],q)}:null;
  ParvanOpsUI.renderDocuments($('archiveDocuments'),ctx);ParvanOpsUI.renderInstruments($('archiveInstruments'),ctx);renderMotherPanels();
  if(ctx){for(const id of ['archiveDocuments','archiveInstruments']){const b=text('button','ذخیره مجدد تغییرات خصوصی');b.type='button';b.onclick=saveReview;$(id).append(b);}}
 }
