@@ -17,7 +17,8 @@ function cleanTrip(b,mode){
  const companions=[];
  for(const raw of b.companions){const name=str(raw,100);if(!name||normalizeName(name).length<2||(mode==='test'&&!/^همسفر آزمایشی [0-9]{1,6}$/.test(name)))return null;companions.push(name);}
  if(mode==='test'&&((destination&&!['مشهد','کیش','استانبول','وان','سایر'].includes(destination))||(hotel&&hotel!=='هتل آزمایشی')))return null;
- return {destination,hotel,date,companions};
+ const identity=b.identity===undefined?undefined:mode==='live'?require('./inquiry-passengers').cleanCounter(b.identity,date):null;if(identity===null)return null;
+ return {destination,hotel,date,companions:identity?identity.people.slice(1).map(p=>p.first+' '+p.last):companions,...(identity?{identity}:{})};
 }
 function matchName(q,name){return normalizeName(name).includes(normalizeName(q));}
 async function historySearch(pool,actor,cfg,query,cursor){
@@ -58,12 +59,14 @@ async function list(pool,actor,cfg,id){if(!policy.allowed(actor.role,'crm.read')
 async function create(pool,actor,cfg,input){
  if(!policy.allowed(actor.role,'crm.write'))return {forbidden:true};
  const b=clean(input,cfg.mode);if(!b)return {invalid:true};
+ const requiresIdentity=cfg.mode==='live'&&process.env.PASSENGER_REGISTRATION==='enabled'&&(b.trip?.destination==='مشهد'||b.services.some(x=>x.kind==='mashhad'));if(requiresIdentity&&(!b.trip?.identity||input.consent!==true))return {invalid:true};
+ if(b.trip?.identity&&!b.customerId&&(b.phone!==b.trip.identity.phone||normalizeName(b.name)!==normalizeName(b.trip.identity.people[0].first+' '+b.trip.identity.people[0].last)))return {invalid:true};
  const hash=(cfg.mode==='live'?crypto.createHmac('sha256',keyFor(cfg,'request')):crypto.createHash('sha256')).update(JSON.stringify(b)).digest('hex');await init(pool);const c=await pool.connect();
  try{await c.query('BEGIN');await c.query('SELECT pg_advisory_xact_lock(168317551)');
  const old=(await c.query('SELECT id,customer_id,request_hash FROM crm_cases WHERE mode=$1 AND request_id=$2',[cfg.mode,b.requestId])).rows[0];
  if(old){await c.query('COMMIT');return old.request_hash===hash?{id:old.id,customerId:old.customer_id,reused:true}:{conflict:true};}
  let customerId=b.customerId;
- if(customerId){if(!(await c.query('SELECT id FROM crm_customers WHERE id=$1 AND mode=$2',[customerId,cfg.mode])).rowCount){await c.query('ROLLBACK');return {invalid:true};}}
+ if(customerId){if(b.trip?.identity){const existing=(await c.query('SELECT id,payload FROM crm_customers WHERE id=$1 AND mode=$2',[customerId,cfg.mode])).rows[0];if(!existing){await c.query('ROLLBACK');return {invalid:true};}const p=open(cfg,existing.payload);if(p.phone!==b.trip.identity.phone||normalizeName(p.name)!==normalizeName(b.trip.identity.people[0].first+' '+b.trip.identity.people[0].last)){await c.query('ROLLBACK');return {invalid:true};}}else if(!(await c.query('SELECT id FROM crm_customers WHERE id=$1 AND mode=$2',[customerId,cfg.mode])).rowCount){await c.query('ROLLBACK');return {invalid:true};}}
  else{const k=lookup(cfg,b.phone);const existing=(await c.query('SELECT id FROM crm_customers WHERE mode=$1 AND phone_key=$2',[cfg.mode,k])).rows[0];if(existing){await c.query('ROLLBACK');return {duplicate:true};}
  customerId=crypto.randomUUID();await c.query('INSERT INTO crm_customers(id,mode,phone_key,payload,created_by) VALUES($1,$2,$3,$4::jsonb,$5)',[customerId,cfg.mode,k,seal(cfg,{name:b.name,phone:b.phone}),actor.id]);await c.query("INSERT INTO staff_audit(actor,action,target) VALUES($1,'crm.customer.create',$2)",[actor.id,customerId]);}
  const id=crypto.randomUUID();await c.query('INSERT INTO crm_cases(id,mode,request_id,request_hash,customer_id,channel,services,quoted_toman,created_by,trip_details) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10::jsonb)',[id,cfg.mode,b.requestId,hash,customerId,b.channel,seal(cfg,b.services),b.total,actor.id,b.trip?seal(cfg,b.trip):null]);await c.query("INSERT INTO staff_audit(actor,action,target) VALUES($1,'crm.case.draft',$2)",[actor.id,id]);await c.query('COMMIT');return {id,customerId,reused:false};
