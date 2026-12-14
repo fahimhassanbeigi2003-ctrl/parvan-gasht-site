@@ -1,0 +1,15 @@
+'use strict';
+const a=require('node:assert/strict'),m=require('./assets/mother-system-v1'),q=require('./assets/party-quote-v1'),office=require('./office-live-ledger');
+a.equal(m.phone('۰۹۱۲۱۲۳۴۵۶۷'),'09121234567');a.equal(m.phone('+98 912-123-4567'),'09121234567');a.equal(m.phone('123'),null);
+const profile={sheet:'آذر 405',row:3,name:'نمونه'},key=JSON.stringify(['customers',profile.sheet,profile.row]),contacts={[key]:'09121234567'};
+a.equal(m.find([profile],contacts,'۰۹۱۲۱۲۳۴۵۶۷').length,1);a.equal(m.find([profile],contacts,'09121111111').length,0);
+const e={id:'11111111-1111-4111-8111-111111111111',fundingMonth:'1404/09',paidDate:'1404/10/03',description:'هزینه نمونه',proof:'رسید نمونه',amount:4000000};
+a.ok(m.expense(e));a.equal(m.expense({...e,fundingMonth:'1404/11'}),null);a.equal(m.expense({...e,proof:''}),null);
+const x=m.funding([{key:'1404/09',reviewedResult:30000000},{key:'1404/10',reviewedResult:10000000}],[e]);a.equal(x[0].managementResult,26000000);a.equal(x[1].managementResult,10000000);a.equal(x[0].lateExpense,4000000);a.equal(m.funding([{key:'1404',reviewedResult:40000000}],[e],'years')[0].managementResult,36000000);a.equal(m.funding([{key:'1404/10',reviewedResult:null}],[e],'datedMonths')[0].lateExpense,4000000);a.equal(m.funding([], [e])[0].managementResult,null);
+const sat=new Date('2026-12-19T10:00:00+03:30'),fri=new Date('2026-12-18T23:59:59+03:30'),midnight=new Date('2026-12-19T00:00:00+03:30'),sun=new Date('2026-12-20T00:00:00+03:30');
+a.equal(q.saturday(sat),true);a.equal(q.saturday(fri),false);a.equal(q.saturday(midnight),true);a.equal(q.saturday(sun),false);
+const y=q.calculate(7400000,{adult:2,infant:1},{saturday:true});a.equal(y.discount,368000);a.equal(y.total,14432000);a.equal(y.deposit,4329600);a.equal(q.calculate(7400000,{adult:2,young:1},{saturday:true}).total,null);a.equal(q.calculate(7400000,{adult:2},{saturday:false}).total,14800000);
+a.equal(q.promotion({adult:2,infant:1,child:1},sat).eligibleCount,3);
+const v=office.clean({requestId:e.id,confirmed:true,direction:'expense',category:'other',method:'bank',amount:e.amount,date:e.paidDate,fundingMonth:e.fundingMonth,reference:e.proof,note:e.description});a.ok(v);
+const result=office.summarize([{payload:v}]);a.equal(result.periods.months[0].key,'1404/10');a.equal(result.periods.fundingMonths[0].key,'1404/09');a.equal(result.periods.fundingMonths[0].expense,4000000);
+console.log('Mother system: exact phone, independent funding/payment periods, Saturday boundaries in Tehran, infant exemption and no unknown-fare totals passed');
