@@ -90,7 +90,7 @@ const archiveKinds={customers:'حساب مشتریان',office:'هزینه‌ه�
 let historicalReport=null,historicalPrepared=null;
 
 let reviewContext=null,reviewData=ParvanReview.empty(),reviewDirty=false,reviewBusy=false;
-function lockArchive(){if(reviewBusy||$('archiveOpen').disabled||$('archiveUpload').disabled)return;if(reviewDirty&&!confirm('تغییرات ذخیره نشده کنار گذاشته شوند؟'))return;archiveRows=[];archivePage=0;historicalReport=null;historicalPrepared=null;resetReview();$('archiveView').replaceChildren();$('archiveAnalytics').replaceChildren();$('archiveKey').value='';$('archiveStatus').textContent='بایگانی قفل شد؛ برای باز کردن دوباره کلید را وارد کنید.';renderMotherPanels();renderOperationalPanels();}
+function lockArchive(){if(reviewBusy||operationalBusy||$('archiveOpen').disabled||$('archiveUpload').disabled)return;if(reviewDirty&&!confirm('تغییرات ذخیره نشده کنار گذاشته شوند؟'))return;archiveRows=[];archivePage=0;historicalReport=null;historicalPrepared=null;resetReview();$('archiveView').replaceChildren();$('archiveAnalytics').replaceChildren();$('archiveKey').value='';$('archiveStatus').textContent='بایگانی قفل شد؛ برای باز کردن دوباره کلید را وارد کنید.';renderMotherPanels();renderOperationalPanels();}
 $('archiveLock').onclick=lockArchive;
 function resetReview(){for(const x of document.querySelectorAll('[data-mother-panel],[data-operational-panel]'))x.remove();ParvanOpsUI.clearPrint();$('archiveDocuments').replaceChildren();$('archiveInstruments').replaceChildren();$('crmHistoricalMatches').replaceChildren();reviewContext=null;reviewData=ParvanReview.empty();reviewDirty=false;reviewBusy=false;$('archiveReviewView').replaceChildren();}
 function b64encode(buf){let out='';for(let i=0;i<buf.length;i+=8192)out+=String.fromCharCode(...buf.subarray(i,i+8192));return btoa(out);}
@@ -104,12 +104,12 @@ async function openReview(id,key,records,e){
  reviewContext={id,key:k,revision:r.revision};reviewData=clean;reviewDirty=false;return true;
 }
 async function saveReview(){
- const ctx=reviewContext,e=epoch;if(!ctx||reviewBusy||$('archiveOpen').disabled||$('archiveUpload').disabled)return;
+ const ctx=reviewContext,e=epoch;if(!ctx||reviewBusy||operationalBusy||$('archiveOpen').disabled||$('archiveUpload').disabled)return;
  const data=ParvanReview.clean(archiveRows,reviewData);if(!data){$('archiveReviewStatus').textContent='اطلاعات تطبیق معتبر نیست.';return;}
  reviewBusy=true;$('archiveReviewSave').disabled=true;
  try{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:reviewAAD(ctx.id,ctx.revision+1)},ctx.key,new TextEncoder().encode(JSON.stringify(data)));
  const r=await api('archive-review',{archiveId:ctx.id,revision:ctx.revision,payload:{version:1,iv:b64encode(iv),ciphertext:b64encode(new Uint8Array(ct))}});
- if(e!==epoch||reviewContext!==ctx)return;ctx.revision=r.revision;reviewDirty=false;renderHistorical(archiveRows);renderReview();renderOperations();$('archiveReviewStatus').textContent='تطبیق رمزگذاری‌شده ذخیره شد؛ نسخه '+fmt(r.revision);$('archiveStatus').textContent='اطلاعات خصوصی با موفقیت ذخیره شد؛ نسخه '+fmt(r.revision)+'.';
+ if(e!==epoch||reviewContext!==ctx)return;ctx.revision=r.revision;reviewDirty=false;operationalData=null;renderHistorical(archiveRows);renderReview();renderOperations();$('archiveReviewStatus').textContent='تطبیق رمزگذاری‌شده ذخیره شد؛ نسخه '+fmt(r.revision);$('archiveStatus').textContent='اطلاعات خصوصی با موفقیت ذخیره شد؛ نسخه '+fmt(r.revision)+'.';
  }catch(err){if(e===epoch&&reviewContext===ctx){$('archiveReviewStatus').textContent=err.message+'؛ در صورت تغییر همزمان، بسته را دوباره باز کنید.';$('archiveStatus').textContent='ذخیره تأیید نشد: '+err.message+'؛ در صورت تعارض بسته را دوباره باز کنید.';}}finally{if(reviewContext===ctx){reviewBusy=false;$('archiveReviewSave').disabled=false;}}
 }
 let operationalData=null,operationalBusy=false;
@@ -125,7 +125,7 @@ function renderOperationalPanels(){
 }
 async function loadOperational(e){try{const b=await api('operational-history');if(e!==epoch)return;operationalData=b;renderOperationalPanels();}catch(err){if(e===epoch){operationalData=null;renderOperationalPanels();}}}
 async function promoteOperational(){
- const ctx=reviewContext,e=epoch;if(!ctx||reviewBusy||reviewDirty||operationalBusy){note('ابتدا تطبیق‌های فعلی را ذخیره کنید.');return;}
+ const ctx=reviewContext,e=epoch;if(!ctx||reviewBusy||reviewDirty||operationalBusy||$('archiveOpen').disabled||$('archiveUpload').disabled){note('ابتدا تطبیق‌های فعلی را ذخیره کنید.');return;}
  if(!confirm('سوابق واقعی همین بسته و تطبیق ذخیره‌شده با دسترسی‌های محدود کارکنان در دیتابیس عملیاتی رمزگذاری شود؟ اصل بایگانی محفوظ می‌ماند.'))return;
  operationalBusy=true;try{const b=await api('operational-history',{archiveId:ctx.id,revision:ctx.revision,confirmed:true,records:archiveRows,review:reviewData});if(e!==epoch)return;await loadOperational(e);note('انتقال عملیاتی ثبت شد: '+fmt(b.counts.customers)+' ردیف مشتری و '+fmt(b.counts.office)+' ردیف دفتر.');$('archiveStatus').textContent='نسخه عملیاتی همگام شد.';}catch(err){if(e===epoch)note(err.message);}finally{operationalBusy=false;}
 }
@@ -273,8 +273,8 @@ $('crmAdd').onclick=()=>{if($('crmLines').children.length<10){crmLine();crmReque
 $('crmForm').addEventListener('input',()=>{crmRequest=null;});
 $('crmPhone').addEventListener('input',()=>{crmCustomer=null;$('crmName').readOnly=crmMode==='test';$('crmName').value='';$('crmMatch').textContent='';});
 $('crmSample').onclick=()=>{if(crmMode!=='test')return;const n=crypto.getRandomValues(new Uint32Array(1))[0]%100000;crmCustomer=null;crmRequest=null;$('crmPhone').value='090000'+String(n).padStart(5,'0');$('crmName').value='مشتری آزمایشی '+String(n);$('crmName').readOnly=true;$('crmMatch').textContent='اطلاعات ساختگی برای تست';};
-$('crmLookup').onclick=async()=>{if(crmBusy)return;const e=epoch,p=$('crmPhone').value;try{const b=await api('crm',{action:'lookup',phone:p});if(e!==epoch||p!==$('crmPhone').value)return;crmCustomer=b.item?.id||null;crmRequest=null;$('crmName').value=b.item?.name||'';$('crmName').readOnly=!!crmCustomer||crmMode==='test';$('crmMatch').textContent=crmCustomer?'مشتری قبلی پیدا شد: '+b.item.name:'مشتری پیدا نشد؛ '+(crmMode==='test'?'مشتری نمونه بسازید.':'نام مشتری جدید را وارد کنید.');}catch(err){if(e===epoch)$('crmStatus').textContent=err.message;}};
-$('crmForm').onsubmit=async e=>{e.preventDefault();if(!crmMode||crmBusy)return;const requestEpoch=epoch;const lines=[...$('crmLines').children].map(el=>({kind:el.querySelector('.crm-kind').value,count:Number(el.querySelector('.crm-count').value),amount:crmAmount(el.querySelector('.crm-amount').value),description:crmMode==='live'?el.querySelector('.crm-desc').value:''}));
+$('crmLookup').onclick=async()=>{if(crmBusy||crmMode!=='live')return;const e=epoch,p=$('crmPhone').value;try{const b=await api('crm',{action:'lookup',phone:p});if(e!==epoch||p!==$('crmPhone').value)return;crmCustomer=b.item?.id||null;crmRequest=null;const prior=operationalData?.customers?.filter(x=>x.phone===ParvanMother.phone(p))||[];const names=[...new Set(prior.map(x=>x.name))];$('crmName').value=b.item?.name||(names.length===1?names[0].slice(0,100):'');$('crmName').readOnly=!!crmCustomer||crmMode==='test';$('crmMatch').textContent=crmCustomer?'مشتری قبلی پیدا شد: '+b.item.name:'مشتری پیدا نشد؛ '+(crmMode==='test'?'مشتری نمونه بسازید.':names.length===1?'سابقه قدیمی با همین شماره پیدا شد؛ نام و هویت را بررسی کنید.':'نام مشتری جدید را وارد کنید.');}catch(err){if(e===epoch)$('crmStatus').textContent=err.message;}};
+$('crmForm').onsubmit=async e=>{e.preventDefault();if(crmMode!=='live'||crmBusy)return;const requestEpoch=epoch;const lines=[...$('crmLines').children].map(el=>({kind:el.querySelector('.crm-kind').value,count:Number(el.querySelector('.crm-count').value),amount:crmAmount(el.querySelector('.crm-amount').value),description:crmMode==='live'?el.querySelector('.crm-desc').value:''}));
  if(lines.some(x=>!Number.isSafeInteger(x.count)||x.count<1||x.count>100||!Number.isSafeInteger(x.amount)||x.amount<0||x.amount>1000000000000)){$('crmStatus').textContent='تعداد یا مبلغ نامعتبر است.';return;}
  if(crmTrip().date===null){$('crmStatus').textContent='تاریخ سفر معتبر نیست.';return;}
  if(crmMode==='live'&&(!crmCustomer||crmTrip().companions.length)&&!$('crmConsent').checked){$('crmStatus').textContent='رضایت مشتری را ثبت کنید.';return;}
