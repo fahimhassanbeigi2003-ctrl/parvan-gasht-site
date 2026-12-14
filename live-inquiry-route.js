@@ -1,6 +1,6 @@
 'use strict';
 const {allowedPost}=require('./admin-origin'),rules=require('./live-inquiry-rules'),store=require('./live-inquiries');
-const payment=require('./pre-registration-payment');
+const payment=require('./pre-registration-payment'),quote=require('./assets/party-quote-v1');
 const enabled=()=>process.env.INQUIRY_MODE==='pilot';
 const windows=new Map();
 function limit(key,max,now=Date.now()){const current=windows.get(key);if(!current||now-current.start>=60000){windows.set(key,{start:now,count:1});return true;}if(current.count>=max)return false;current.count++;return true;}
@@ -12,7 +12,7 @@ async function handle(req,res,url,pool,send){
  if(path.endsWith('/availability')){
   if(req.method!=='GET')return reply(405,{error:'method_not_allowed'});
   if(!enabled()||!pool)return reply(200,{enabled:false});
-  try{await store.init(pool);await pool.query('SELECT 1');return reply(200,{enabled:true});}catch{return reply(200,{enabled:false});}
+  try{await store.init(pool);await pool.query('SELECT 1');return reply(200,{enabled:true,saturday:quote.saturday(),promotionLabel:quote.CAMPAIGN,discountPerPerson:quote.DISCOUNT});}catch{return reply(200,{enabled:false});}
  }
  if(req.method!=='POST')return reply(405,{error:'method_not_allowed'});
  if(!allowedPost(req.headers))return reply(403,{error:'forbidden'});
