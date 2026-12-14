@@ -273,3 +273,13 @@ html.control-page .pg-header-links{display:flex;align-items:center;gap:8px;flex-
  body.pg-export-printing .pg-export-sheet th,body.pg-export-printing .pg-export-sheet td{padding:5px!important;font-size:8pt;line-height:1.5}
  body.pg-export-printing .pg-export-sheet header{position:static!important}
 }
+
+@media print{
+ body.pg-export-printing .pg-doc-voucher dl{display:grid!important;grid-template-columns: minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.6fr)!important;break-inside:avoid}
+ body.pg-export-printing .pg-doc-voucher dt,body.pg-export-printing .pg-doc-voucher dd{padding:5px 6px!important;font-size:9pt!important;line-height:1.55!important}
+ body.pg-export-printing .pg-doc-voucher .pg-doc-highlight{margin:8px 0;padding:9px!important}
+ body.pg-export-printing .pg-doc-voucher .pg-export-signatures{margin-top:12px}
+ body.pg-export-printing .pg-doc-voucher .pg-export-signatures div{min-height:54px;padding:8px}
+ body.pg-export-printing .pg-doc-voucher header img{width:48px;height:48px}
+ body.pg-export-printing .pg-doc-voucher footer{margin-top:10px;padding-top:6px}
+}
