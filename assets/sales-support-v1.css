@@ -14,3 +14,23 @@
 .home-page .contact-inner{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:24px}.pv-footer .pv-map-link{color:#152940!important}.pv-footer .pv-map-note{color:#e0e5ed}.pv-footer .footer-links .pv-map-link svg{color:#152940}
 @media(max-width:700px){.home-page .contact-inner{grid-template-columns:1fr;gap:8px}.pv-contact-card{padding:10px;gap:7px}.pv-contact-card svg{width:18px;height:18px}.pv-contact-card b{font-size:12px}.pv-contact-card strong{font-size:12px}.pv-contact-card small{font-size:10px}.pv-contact-grid{gap:7px}}
 @media(max-width:350px){.pv-contact-grid{grid-template-columns:1fr}}
+
+/* Unified contact cards and footer contact rows. */
+.pg-contact-layout{align-items:stretch;gap:10px}
+.pg-contact-layout .pv-contact-card{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:14px;min-width:0}
+.pg-contact-title{display:flex;align-items:center;gap:7px;min-width:0}
+.pg-contact-title svg{margin:0;flex:0 0 20px;width:20px;height:20px}
+.pg-contact-layout .pv-contact-card b{line-height:1.5;font-size:13px}
+.pg-contact-layout .pv-contact-card small{line-height:1.65;font-size:11px;margin:0}
+.pg-contact-numbers{margin-top:auto;display:grid;gap:5px;padding-top:7px}
+.pg-phone-line{display:flex;align-items:center;justify-content:space-between;gap:6px;text-decoration:none;color:inherit;min-width:0;padding:6px 0;border-top:1px solid #bba67c45}
+.pg-phone-line span{font-size:11px;line-height:1.5}
+.pg-contact-layout .pg-phone-line strong,.pg-footer-phones .pg-phone-line strong{margin:0;font-size:13px;letter-spacing:0;white-space:nowrap;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.pg-contact-layout .pv-contact-card:first-child .pg-phone-line{color:#f8e5b6}
+.pg-footer-phones{display:grid;gap:2px}
+.pv-footer .pg-footer-phones .pg-phone-line{justify-content:space-between;align-items:center;gap:12px;padding:8px 0}
+.pv-footer .pg-footer-phones .pg-phone-line strong{color:#f8e5b6}
+.pv-footer .footer-address{align-items:flex-start;line-height:1.9}
+#support-contacts{scroll-margin-top:100px}
+@media(max-width:700px){.pg-contact-layout .pv-contact-card{padding:11px}.pg-contact-layout .pv-contact-card b{font-size:12px}.pg-contact-layout .pv-contact-card small{font-size:10px}.pg-contact-layout .pg-phone-line{flex-wrap:wrap;gap:2px}.pg-contact-layout .pg-phone-line strong{font-size:12px}.pg-contact-layout .pg-phone-line span{font-size:10px}.pg-contact-layout .pv-contact-card:first-child{grid-column:1/-1}.pg-contact-layout .pv-contact-card:first-child .pg-contact-numbers{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pg-contact-layout .pv-contact-card:first-child .pg-phone-line{flex-direction:column;align-items:flex-start}.pg-contact-layout .pv-contact-card:last-child{grid-column:1/-1}.pg-contact-layout .pv-contact-card:last-child .pg-phone-line{flex-wrap:nowrap}}
+@media(max-width:350px){.pg-contact-layout .pv-contact-card:first-child .pg-contact-numbers{grid-template-columns:1fr}.pg-contact-layout .pv-contact-card:first-child .pg-phone-line{flex-direction:row}}
