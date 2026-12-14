@@ -22,11 +22,11 @@ function cleanTrip(b,mode){
 function matchName(q,name){return normalizeName(name).includes(normalizeName(q));}
 async function historySearch(pool,actor,cfg,query,cursor){
  if(!policy.allowed(actor.role,'crm.read'))return null;
- const q=normalizeName(query);if(q.length<2||q.length>100||(cursor!=null&&!uuid(cursor)))return null;
+ const q=normalizeName(query),number=phone(query);if(q.length<2||q.length>100||(cursor!=null&&!uuid(cursor)))return null;
  await init(pool);
  const sql="SELECT c.id,c.customer_id,c.channel,c.services,c.trip_details,c.quoted_toman,c.status,c.created_at,a.username AS employee,u.payload FROM crm_cases c JOIN crm_customers u ON u.id=c.customer_id AND u.mode=c.mode JOIN staff_accounts a ON a.id=c.created_by WHERE c.mode=$1 AND ($2::uuid IS NULL OR c.id<$2::uuid) ORDER BY c.id DESC LIMIT 201";
  const rows=(await pool.query(sql,[cfg.mode,cursor??null])).rows;
- const items=[];for(const r of rows.slice(0,200)){const customer=open(cfg,r.payload),trip=r.trip_details?open(cfg,r.trip_details):{companions:[],destination:'',hotel:'',date:''};const matches=[customer.name,...trip.companions].filter(n=>matchName(q,n));if(matches.length)items.push({...caseView(cfg,r),matchedNames:matches,phone:customer.phone});}
+ const items=[];for(const r of rows.slice(0,200)){const customer=open(cfg,r.payload),trip=r.trip_details?open(cfg,r.trip_details):{companions:[],destination:'',hotel:'',date:''};const matches=number?(customer.phone===number?[customer.name]:[]):[customer.name,...trip.companions].filter(n=>matchName(q,n));if(matches.length)items.push({...caseView(cfg,r),matchedNames:matches,phone:customer.phone});}
  return {items,nextCursor:rows.length>200?rows[199].id:null};
 }
 function caseView(cfg,r){return {id:r.id,customerId:r.customer_id,name:open(cfg,r.payload).name,channel:r.channel,services:open(cfg,r.services),trip:r.trip_details?open(cfg,r.trip_details):null,total:Number(r.quoted_toman),status:r.status,employee:r.employee,created_at:r.created_at};}
