@@ -1,5 +1,5 @@
 'use strict';
-const crypto=require('node:crypto'),rules=require('./live-inquiry-rules');
+const crypto=require('node:crypto'),rules=require('./live-inquiry-rules'),quote=require('./assets/party-quote-v1');
 const initPromises=new WeakMap();
 function init(pool){
  if(!initPromises.has(pool)){
@@ -9,7 +9,7 @@ function init(pool){
  return initPromises.get(pool);
 }
 const hash=token=>crypto.createHash('sha256').update(token).digest('hex');
-const publicFields=r=>({reference:r.id,status:r.status,updatedAt:r.updated_at});
+const publicFields=r=>({reference:r.id,status:r.status,updatedAt:r.updated_at,...(r.trip?.promotion?{promotion:r.trip.promotion}:{})});
 async function create(pool,token,trip){
  await init(pool);const c=await pool.connect();try{
  await c.query('BEGIN');await c.query('SELECT pg_advisory_xact_lock(168317301)');
@@ -17,7 +17,8 @@ async function create(pool,token,trip){
  if(existing){await c.query('COMMIT');return rules.same(existing.trip,trip)?{item:publicFields(existing),reused:true}:{conflict:true};}
  const counts=(await c.query("SELECT COUNT(*) AS all_count, COUNT(*) FILTER (WHERE created_at>now()-interval '24 hours') AS daily_count FROM travel_inquiries")).rows[0];
  if(Number(counts.daily_count)>=100||Number(counts.all_count)>=2000){await c.query('COMMIT');return {capacity:true};}
- const r=(await c.query('INSERT INTO travel_inquiries(id,token_hash,trip) VALUES($1,$2,$3::jsonb) RETURNING id,status,updated_at',[crypto.randomUUID(),hash(token),JSON.stringify(trip)])).rows[0];
+ const promotion=quote.promotion(trip);const stored=promotion.active?{...trip,promotion:{...promotion,basis:'booking-day-Asia/Tehran',version:1}}:trip;
+ const r=(await c.query('INSERT INTO travel_inquiries(id,token_hash,trip) VALUES($1,$2,$3::jsonb) RETURNING id,status,updated_at,trip',[crypto.randomUUID(),hash(token),JSON.stringify(stored)])).rows[0];
  await c.query('COMMIT');return {item:publicFields(r),reused:false};
  }catch(e){try{await c.query('ROLLBACK')}catch{}throw e;}finally{c.release();}
 }
