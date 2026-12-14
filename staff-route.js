@@ -4,6 +4,7 @@ const costs=require('./inquiry-costs'),archive=require('./private-accounting-arc
 const archiveReview=require('./private-archive-review'),officeLive=require('./office-live-ledger');
 const history=require('./operational-history'),cleanup=require('./synthetic-cleanup');
 const manifest=require('./inquiry-passengers');
+const club=require('./birthday-club');
 const COOKIE='__Host-pgstaff';
 const token=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
 const digest=s=>crypto.createHash('sha256').update(s).digest();
@@ -33,6 +34,13 @@ async function handle(req,res,url,pool,send){
   }
   const actor=await accounts.session(pool,token(req));if(!actor)return reply(401,{error:'login_required'});
   const can=a=>policy.allowed(actor.role,a);
+  if(path==='/api/staff/birthday-club'){
+   if(actor.role!=='owner')return reply(403,{error:'forbidden'});
+   const cfg=club.config();if(!cfg)return reply(200,{active:false,smsEnabled:false,members:[],gifts:[]});
+   if(req.method==='GET')return reply(200,await club.list(pool,cfg));
+   const r=b.action==='member'?await club.approve(pool,cfg,actor,b):b.action==='redeem'?await club.redeem(pool,cfg,actor,b):null;
+   return r?reply(200,r):reply(400,{error:'invalid_input'});
+  }
   if(path==='/api/staff/operational-history'){
    if(!can('crm.read')&&!can('finance.read'))return reply(403,{error:'forbidden'});
    const cfg=history.config();if(!cfg)return reply(200,{active:false,locked:true});
