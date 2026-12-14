@@ -19,3 +19,11 @@
 .pg-foreign-contact{background:#fffaf0;color:#142b41;border:1px solid #d5bd85;border-radius:13px;padding:13px;margin:12px 0}
 .pg-foreign-contact a{color:#77541f;font-weight:800}
 @media(max-width:480px){.pg-steps li{font-size:10px;padding:6px 2px}.pg-foreign-strip{font-size:11px}}
+
+/* Mother brand: warm ivory, original gold logo and calm travel-service hierarchy. */
+.pg-saturday-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(115deg,#102b40,#244c60);color:#fff3d4;border:1px solid #c9a45e;border-radius:16px;padding:17px 20px;margin:12px 0;box-shadow:0 6px 20px #142b4118}
+.pg-saturday-banner strong{font-size:clamp(16px,2.4vw,23px);color:#ffdc95}.pg-saturday-banner span{flex:1;min-width:170px;font-size:13px;line-height:1.9}.pg-saturday-banner a{background:#e8c986;color:#142b41;border-radius:9px;padding:9px 14px;text-decoration:none;font-weight:800}.pg-saturday-quote{background:#eaf5ee;border:1px solid #b5d3bf;border-radius:10px;padding:10px;color:#24563f;font-weight:700}
+.header .pg-brand-name{line-height:1.5}.header .pg-brand-name strong{color:#112a3e!important}.header .nav-links a:focus-visible,.pg-journey-tile a:focus-visible,.pg-saturday-banner a:focus-visible{outline:2px solid #a87b31;outline-offset:3px}
+.pg-journey-tile{border-top:3px solid #c8a05c;transition:box-shadow .2s,transform .2s}.pg-journey-tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px #172b4114}
+@media(max-width:480px){.pg-saturday-banner{padding:12px;gap:7px}.pg-saturday-banner span{flex-basis:100%}.pg-saturday-banner a{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){.pg-journey-tile{transition:none!important;transform:none!important}}
