@@ -38,7 +38,7 @@ async function handle(req,res,url,pool,send){
    if(actor.role!=='owner')return reply(403,{error:'forbidden'});
    const cfg=club.config();if(!cfg)return reply(200,{active:false,smsEnabled:false,members:[],gifts:[]});
    if(req.method==='GET')return reply(200,await club.list(pool,cfg));
-   const r=b.action==='member'?await club.approve(pool,cfg,actor,b):b.action==='redeem'?await club.redeem(pool,cfg,actor,b):b.action==='honeymoon'?await club.honeymoon(pool,cfg,actor,b):null;
+   const r=b.action==='register'?await club.register(pool,cfg,actor,b):b.action==='member'?await club.approve(pool,cfg,actor,b):b.action==='redeem'?await club.redeem(pool,cfg,actor,b):b.action==='honeymoon'?await club.honeymoon(pool,cfg,actor,b):null;
    return r?reply(200,r):reply(400,{error:'invalid_input'});
   }
   if(path==='/api/staff/operational-history'){
