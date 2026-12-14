@@ -2,6 +2,7 @@
 const crypto=require('node:crypto'),accounts=require('./staff-accounts'),policy=require('./access-policy'),{allowedPost}=require('./admin-origin'),inquiries=require('./live-inquiries'),rules=require('./live-inquiry-rules'),finance=require('./demo-finance'),settings=require('./site-settings'),settingsRules=require('./site-settings-rules');
 const costs=require('./inquiry-costs'),archive=require('./private-accounting-archive'),crm=require('./crm-counter'),office=require('./office-ledger'),paymentPilot=require('./nextpay-pilot');
 const archiveReview=require('./private-archive-review'),officeLive=require('./office-live-ledger');
+const history=require('./operational-history'),cleanup=require('./synthetic-cleanup');
 const COOKIE='__Host-pgstaff';
 const token=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
 const digest=s=>crypto.createHash('sha256').update(s).digest();
@@ -14,7 +15,7 @@ async function handle(req,res,url,pool,send){
  if(process.env.STAFF_MODE!=='enabled'||!pool)return reply(503,{error:'staff_disabled'});
  if(!['GET','POST'].includes(req.method))return reply(405,{error:'method_not_allowed'});
  if(req.method==='POST'&&!allowedPost(req.headers))return reply(403,{error:'origin_rejected'});
- let b={};if(req.method==='POST'&&!['/api/staff/accounting-archive','/api/staff/archive-review'].includes(path)){try{b=await body(req);if(!b||typeof b!=='object'||Array.isArray(b))throw Error('invalid_input');}catch{return reply(400,{error:'invalid_input'});}}
+ let b={};if(req.method==='POST'&&!['/api/staff/accounting-archive','/api/staff/archive-review','/api/staff/operational-history'].includes(path)){try{b=await body(req);if(!b||typeof b!=='object'||Array.isArray(b))throw Error('invalid_input');}catch{return reply(400,{error:'invalid_input'});}}
  try{
   if(['/api/staff/bootstrap','/api/staff/login'].includes(path)&&req.method==='POST'){
    const now=Date.now();attempts=attempts.filter(x=>now-x<300000);if(attempts.length>=15)return reply(429,{error:'rate_limit'});attempts.push(now);
@@ -31,6 +32,20 @@ async function handle(req,res,url,pool,send){
   }
   const actor=await accounts.session(pool,token(req));if(!actor)return reply(401,{error:'login_required'});
   const can=a=>policy.allowed(actor.role,a);
+  if(path==='/api/staff/operational-history'){
+   if(!can('crm.read')&&!can('finance.read'))return reply(403,{error:'forbidden'});
+   const cfg=history.config();if(!cfg)return reply(200,{active:false,locked:true});
+   if(req.method==='GET')return reply(200,await history.read(pool,actor,cfg));
+   if(actor.role!=='owner')return reply(403,{error:'forbidden'});
+   try{b=await body(req,history.limit);}catch{return reply(400,{error:'invalid_input'});}
+   const x=await history.promote(pool,actor,cfg,b);return reply(x.invalid?400:x.conflict?409:x.forbidden?403:200,x);
+  }
+  if(path==='/api/staff/synthetic-cleanup'){
+   if(actor.role!=='owner')return reply(403,{error:'forbidden'});
+   if(req.method==='GET')return reply(200,await cleanup.run(pool,actor));
+   if(b.confirmed!==true||b.scope!=='synthetic-only')return reply(400,{error:'invalid_input'});
+   return reply(200,await cleanup.run(pool,actor,true));
+  }
   if(path==='/api/staff/crm'){
    if(!can('crm.read')||(req.method==='POST'&&b.action==='create'&&!can('crm.write')))return reply(403,{error:'forbidden'});
    const cfg=crm.config();if(!cfg||cfg.mode!=='live'){if(req.method==='GET')return reply(200,{mode:'locked',items:[]});return reply(503,{error:'not_ready'});}
