@@ -57,7 +57,7 @@ async function handle(req,res,url,pool,send){
    if(!can('crm.read')||(req.method==='POST'&&b.action==='create'&&!can('crm.write')))return reply(403,{error:'forbidden'});
    const cfg=crm.config();if(!cfg||cfg.mode!=='live'){if(req.method==='GET')return reply(200,{mode:'locked',items:[]});return reply(503,{error:'not_ready'});}
    res.setHeader('Cache-Control','no-store');
-   if(req.method==='GET'){const id=url.searchParams.get('customer');const items=await crm.list(pool,actor,cfg,id);return items?reply(200,{mode:cfg.mode,items}):reply(400,{error:'invalid_input'});}
+   if(req.method==='GET'){const id=url.searchParams.get('customer');const items=await crm.list(pool,actor,cfg,id);return items?reply(200,{mode:cfg.mode,items,registrationRequired:!!manifest.config()}):reply(400,{error:'invalid_input'});}
    if(b.action==='history_search'){const result=await crm.historySearch(pool,actor,cfg,b.query,b.cursor);return result?reply(200,{...result,mode:cfg.mode}):reply(400,{error:'invalid_input'});}
    if(b.action==='lookup'){const p=crm.phone(b.phone);if(!p||(cfg.mode==='test'&&!/^090000[0-9]{5}$/.test(p)))return reply(400,{error:'invalid_input'});return reply(200,{item:await crm.search(pool,actor,cfg,p)});}
    if(b.action!=='create'||!can('crm.write'))return reply(403,{error:'forbidden'});
