@@ -18,3 +18,5 @@
 #registrationAvailability{padding:12px;border:1px solid #e0d1b3;border-radius:11px;background:#fffbf1;color:#142b41}
 #mainNav a{white-space:nowrap} .pg-foreign-strip{line-height:1.7}
 @media(max-width:680px){.pg-campaign-grid{grid-template-columns:1fr}.pg-campaign-card{gap:9px}.pg-identity-grid{grid-template-columns:1fr}.pg-person-card{padding:10px}}
+
+.pg-campaign-heading{display:flex;align-items:center;gap:10px}.pg-campaign-heading .pg-campaign-icon{width:36px;height:36px;flex:none}.pg-campaign-heading svg{width:21px;height:21px}.pg-campaign-card{gap:9px}@media(max-width:680px){.pg-campaign{padding:18px 0}.pg-campaign-grid{gap:10px}.pg-campaign-card{padding:15px}.pg-campaign-card h2{font-size:18px}.pg-campaign-card p{font-size:13px}}
