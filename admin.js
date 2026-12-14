@@ -57,6 +57,7 @@ module.exports=async function admin(req,res,url,pool,send){
     const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);sessions.delete(token);
     res.setHeader('Set-Cookie',cookieName+'=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0');return reply(200,{ok:true});
   }
+  if(req.method==='POST'&&['/api/admin/demo','/api/admin/demo-from-quote','/api/admin/demo-payment','/api/admin/demo-contract','/api/admin/confirm'].includes(route))return reply(410,{error:'demo_retired'});
   try{
     if(route==='/api/admin/contract-source'){
       if(req.method==='GET'){
