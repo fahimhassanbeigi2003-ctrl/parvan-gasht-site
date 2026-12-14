@@ -46,6 +46,8 @@ function browserDriver(){
  });
 }
 function publicDriver(){window.addEventListener('load',()=>{try{const check=(v,m)=>{if(!v)throw Error(m)};check(document.querySelector('a[href="/portal.html"]'),'portal link');check(document.querySelector('.pg-home-nav'),'home nav');check(document.querySelector('.pg-header-phone'),'phone');check(document.querySelector('.pg-saturday-banner'),'Saturday banner');check(document.querySelector('.brand img').naturalWidth>0,'logo image');check(document.querySelector('.pg-brand-name strong').textContent.includes('پروان گشت کاسپین'),'brand text');check(getComputedStyle(document.querySelector('.pg-brand-name strong')).color==='rgb(17, 42, 62)','dark readable brand');if(innerWidth<701){document.getElementById('menuToggle').click();check(document.getElementById('mainNav').classList.contains('open'),'mobile menu');}const d=document.getElementById('travelDate');d.value='14051002';d.dispatchEvent(new Event('input',{bubbles:true}));check(d.value==='۱۴۰۵/۱۰/۰۲','public date');check(document.documentElement.scrollWidth<=innerWidth+3,'horizontal overflow');document.body.dataset.smoke='passed'}catch(e){document.body.dataset.smoke='failed';document.body.dataset.reason=String(e.message).slice(0,200)}});}
+function bookingDriver(){window.addEventListener('load',async()=>{const wait=()=>new Promise(r=>setTimeout(r,25));try{const $=id=>document.getElementById(id);const check=(v,m)=>{if(!v)throw Error(m)};for(let i=0;i<80&&$('onlineInquiry').hidden;i++)await wait();check(!$('onlineInquiry').hidden,'registration enabled');check($('passengerRegistration').querySelector('[data-key="phone"]'),'phone');check($('passengerRegistration').querySelector('[data-key="city"]'),'city');check($('passengerRegistration').querySelector('[data-key="station"]'),'station');const n=$('passengerRegistration').querySelectorAll('fieldset').length;check(n>0,'passenger cards');$('plus').click();check($('passengerRegistration').querySelectorAll('fieldset').length===n+1,'dynamic passenger card');check($('passengerRegistration').querySelectorAll('[data-key="nationalId"]').length===n+1,'national IDs');check(document.documentElement.scrollWidth<=innerWidth+3,'horizontal overflow');document.body.dataset.smoke='passed';}catch(e){document.body.dataset.smoke='failed';document.body.dataset.reason=String(e.message).slice(0,200);}});}
+
 const wrap=f=>'<script>('+f.toString()+')()</script>';
 
 function pdfFixture(kind){
@@ -56,15 +58,16 @@ function pdfFixture(kind){
 const server=http.createServer((req,res)=>{try{
  const u=new URL(req.url,'http://127.0.0.1'),rel=u.pathname==='/'?'index.html':u.pathname.slice(1);
  if(u.pathname==='/__pdf-test'&&['receipt','voucher','contract'].includes(u.searchParams.get('kind'))){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(pdfFixture(u.searchParams.get('kind')));}
+ if(u.pathname==='/api/inquiries/availability'){res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify({enabled:true,identityRequired:true}));}
  if(u.pathname.startsWith('/api/')){res.writeHead(503,{'Content-Type':'application/json'});return res.end('{}');}
  let f=path.join(process.cwd(),rel);if(rel.startsWith('fonts/'))f=path.join(process.cwd(),'node_modules','@fontsource-variable','vazirmatn','files',path.basename(rel).replace('.woff2','-wght-normal.woff2'));
  if(!f.startsWith(process.cwd()+path.sep)||!type[path.extname(f)]||!fs.existsSync(f)){res.writeHead(404);return res.end();}
- let bytes=fs.readFileSync(f);if(rel==='staff.html'){const role=u.searchParams.get('role')||'owner';bytes=Buffer.from(bytes.toString().replace('<head>','<head>'+injected(role)).replace('</body>',wrap(browserDriver)+'</body>'));}else if(rel==='index.html'){bytes=Buffer.from(bytes.toString().replace('</body>',wrap(publicDriver)+'</body>'));}
+ let bytes=fs.readFileSync(f);if(rel==='staff.html'){const role=u.searchParams.get('role')||'owner';bytes=Buffer.from(bytes.toString().replace('<head>','<head>'+injected(role)).replace('</body>',wrap(browserDriver)+'</body>'));}else if(rel==='index.html'){bytes=Buffer.from(bytes.toString().replace('</body>',wrap(publicDriver)+'</body>'));}else if(rel==='booking.html'){bytes=Buffer.from(bytes.toString().replace('</body>',wrap(bookingDriver)+'</body>'));}
  res.writeHead(200,{'Content-Type':type[path.extname(f)]});res.end(bytes);
  }catch{res.writeHead(500);res.end();}});
 async function main(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
- try{for(const [url,size] of [['/','1280,900'],['/','390,844'],...roles.map(r=>['/staff.html?role='+r,r==='owner'?'1280,900':'390,844'])]){
+ try{for(const [url,size] of [['/','1280,900'],['/','390,844'],['/booking.html','390,844'],['/booking.html','1280,900'],...roles.map(r=>['/staff.html?role='+r,r==='owner'?'1280,900':'390,844'])]){
  const {stdout}=await exec(browser,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--disable-extensions','--window-size='+size,'--virtual-time-budget=7000','--dump-dom',base+url],{timeout:35000,maxBuffer:5000000});
  const body=stdout.match(/<body[^>]*>/)?.[0]||'';assert.match(body,/data-smoke="passed"/,url+' '+size+' '+body);console.log('Browser smoke:',url,size,body.match(/data-modules="(\d+)"/)?.[1]||'home');
  }
