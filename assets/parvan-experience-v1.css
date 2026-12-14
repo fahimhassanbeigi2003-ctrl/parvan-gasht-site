@@ -252,3 +252,24 @@ html.control-page .pg-header-links{display:flex;align-items:center;gap:8px;flex-
  body.pg-export-printing .pg-export-sheet dl{break-inside:avoid}
  @page{size:A4;margin:12mm}
 }
+
+/* Operational views and purpose-specific A4 documents. */
+[data-mother-panel]{background:#fffdfa;border:1px solid #dfcfad;border-radius:16px;padding:16px;margin:12px 0 20px;box-shadow:0 6px 18px #142b4108}
+[data-mother-panel]>h3{margin:0 0 8px;color:#142b41;border-inline-start:4px solid #c9a45e;padding-inline-start:10px}
+[data-mother-panel] details{border-inline-start:3px solid #c9a45e}
+[data-mother-panel] .cost-fields{padding:12px;border:1px solid #e6d9c1;border-radius:12px;background:#faf6ed}
+.pg-doc-highlight{margin:12px 0;padding:14px;border:1px solid #d5c199;border-radius:10px;background:#f8efd9;font-size:17px;font-weight:800;break-inside:avoid}
+.pg-doc-receipt .pg-doc-highlight{background:#e8f4ec;border-color:#94bba4;color:#235e43}.pg-doc-voucher .pg-doc-highlight{background:#eaf1f5;border-color:#aabfcb;color:#142b41}
+.pg-doc-contract .pg-doc-highlight{background:#f8efd9;color:#654719}
+.pg-doc-contract p{line-height:2}.pg-doc-receipt .pg-export-signatures div{min-height:70px}.pg-doc-voucher dl{grid-template-columns:1fr 2fr}
+.pg-export-sheet>h1{border-inline-start:4px solid #c9a45e;padding-inline-start:10px}
+.pg-report-wide table{font-variant-numeric:tabular-nums}
+@page pg-wide{size:A4 landscape;margin:10mm}
+@media print{
+ body.pg-export-printing #pgPrintSheet .pg-report-wide{page:pg-wide}
+ body.pg-export-printing .pg-doc-highlight{border:1px solid #aaa!important;background:white!important;color:#142b41!important;font-size:14pt}
+ body.pg-export-printing .pg-doc-receipt,body.pg-export-printing .pg-doc-voucher{font-size:10pt!important}
+ body.pg-export-printing .pg-export-sheet p{orphans:3;widows:3}
+ body.pg-export-printing .pg-export-sheet th,body.pg-export-printing .pg-export-sheet td{padding:5px!important;font-size:8pt;line-height:1.5}
+ body.pg-export-printing .pg-export-sheet header{position:static!important}
+}
