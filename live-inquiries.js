@@ -1,5 +1,6 @@
 'use strict';
 const crypto=require('node:crypto'),rules=require('./live-inquiry-rules'),quote=require('./assets/party-quote-v1');
+const manifest=require('./inquiry-passengers');
 const initPromises=new WeakMap();
 function init(pool){
  if(!initPromises.has(pool)){
@@ -10,15 +11,16 @@ function init(pool){
 }
 const hash=token=>crypto.createHash('sha256').update(token).digest('hex');
 const publicFields=r=>({reference:r.id,status:r.status,updatedAt:r.updated_at,...(r.trip?.promotion?{promotion:r.trip.promotion}:{})});
-async function create(pool,token,trip){
- await init(pool);const c=await pool.connect();try{
+async function create(pool,token,trip,identity=null,cfg=null){
+ await init(pool);if(identity)await manifest.init(pool);const c=await pool.connect();try{
  await c.query('BEGIN');await c.query('SELECT pg_advisory_xact_lock(168317301)');
  const existing=(await c.query('SELECT id,trip,status,updated_at FROM travel_inquiries WHERE token_hash=$1',[hash(token)])).rows[0];
- if(existing){await c.query('COMMIT');return rules.same(existing.trip,trip)?{item:publicFields(existing),reused:true}:{conflict:true};}
+ if(existing){let same=rules.same(existing.trip,trip);if(identity){const prior=(await c.query('SELECT fingerprint FROM inquiry_passengers WHERE inquiry_id=$1',[existing.id])).rows[0];same=same&&prior?.fingerprint===manifest.fingerprint(cfg,identity);}await c.query('COMMIT');return same?{item:publicFields(existing),reused:true}:{conflict:true};}
  const counts=(await c.query("SELECT COUNT(*) AS all_count, COUNT(*) FILTER (WHERE created_at>now()-interval '24 hours') AS daily_count FROM travel_inquiries")).rows[0];
  if(Number(counts.daily_count)>=100||Number(counts.all_count)>=2000){await c.query('COMMIT');return {capacity:true};}
  const promotion=quote.promotion(trip);const stored=promotion.active?{...trip,promotion:{...promotion,basis:'booking-day-Asia/Tehran',version:1}}:trip;
  const r=(await c.query('INSERT INTO travel_inquiries(id,token_hash,trip) VALUES($1,$2,$3::jsonb) RETURNING id,status,updated_at,trip',[crypto.randomUUID(),hash(token),JSON.stringify(stored)])).rows[0];
+ if(identity)await c.query('INSERT INTO inquiry_passengers(inquiry_id,payload,fingerprint) VALUES($1,$2::jsonb,$3)',[r.id,manifest.seal(cfg,r.id,identity),manifest.fingerprint(cfg,identity)]);
  await c.query('COMMIT');return {item:publicFields(r),reused:false};
  }catch(e){try{await c.query('ROLLBACK')}catch{}throw e;}finally{c.release();}
 }
