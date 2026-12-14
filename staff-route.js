@@ -33,7 +33,7 @@ async function handle(req,res,url,pool,send){
   const can=a=>policy.allowed(actor.role,a);
   if(path==='/api/staff/crm'){
    if(!can('crm.read'))return reply(403,{error:'forbidden'});
-   const cfg=crm.config();if(!cfg)return reply(503,{error:'not_ready'});
+   const cfg=crm.config();if(!cfg||cfg.mode!=='live'){if(req.method==='GET')return reply(200,{mode:'locked',items:[]});return reply(503,{error:'not_ready'});}
    res.setHeader('Cache-Control','no-store');
    if(req.method==='GET'){const id=url.searchParams.get('customer');const items=await crm.list(pool,actor,cfg,id);return items?reply(200,{mode:cfg.mode,items}):reply(400,{error:'invalid_input'});}
    if(b.action==='history_search'){const result=await crm.historySearch(pool,actor,cfg,b.query,b.cursor);return result?reply(200,{...result,mode:cfg.mode}):reply(400,{error:'invalid_input'});}
@@ -80,17 +80,7 @@ async function handle(req,res,url,pool,send){
    const result={account:actor,grants:policy.grants[actor.role],realSalesEnabled:false};
    if(can('reports.acquisition')){await inquiries.init(pool);result.acquisition=(await pool.query("SELECT COALESCE(trip->>'hotel','نامشخص') AS hotel,COALESCE(trip->>'channel','unknown') AS channel,status,COUNT(*)::int AS count FROM travel_inquiries GROUP BY 1,2,3")).rows;}
    if(can('bookings.read'))result.inquiries=(await inquiries.list(pool)).items;
-   if(can('finance.read')||can('reports.sales')){
-    const exists=(await pool.query("SELECT to_regclass('demo_bookings') AS b,to_regclass('demo_payments') AS p")).rows[0];
-    result.demoFinance={items:[],total:0,paid:0,remaining:0};
-    if(exists.b&&exists.p){
-     const rows=(await pool.query(finance.select+" ORDER BY b.created_at DESC LIMIT 100")).rows;
-     result.demoFinance.items=rows.map(x=>({id:x.id,status:x.status,created_at:x.created_at,hotel:x.trip?.hotel??null,finance:finance.summary(x)}));
-     const totals=(await pool.query("WITH p AS (SELECT booking_id,SUM(amount_toman) AS paid FROM demo_payments GROUP BY booking_id) SELECT COALESCE(SUM(b.total_toman),0) AS total,COALESCE(SUM(p.paid),0) AS paid FROM demo_bookings b LEFT JOIN p ON p.booking_id=b.id WHERE b.status='confirmed'")).rows[0];
-     result.demoFinance.total=Number(totals.total);result.demoFinance.paid=Number(totals.paid);result.demoFinance.remaining=result.demoFinance.total-result.demoFinance.paid;
-     result.demoFinance.payments=(await pool.query("SELECT booking_id,stage,amount_toman,created_at FROM demo_payments ORDER BY created_at DESC LIMIT 100")).rows;
-    }
-   }
+
    return reply(200,result);
   }
   if(path==='/api/staff/office-ledger'){
@@ -101,9 +91,7 @@ async function handle(req,res,url,pool,send){
     if(!can('finance.record'))return reply(403,{error:'forbidden'});
     const result=await officeLive.write(pool,actor,cfg,b);if(result.invalid)return reply(400,{error:'invalid_input'});if(result.conflict)return reply(409,{error:'changed'});if(result.forbidden)return reply(403,{error:'forbidden'});return reply(result.reused?200:201,result);
    }
-   if(req.method==='GET')return reply(200,await office.list(pool,actor));
-   if(!can('finance.record'))return reply(403,{error:'forbidden'});
-   const result=await office.create(pool,actor,b);if(result.invalid)return reply(400,{error:'invalid_input'});if(result.conflict)return reply(409,{error:'changed'});if(result.forbidden)return reply(403,{error:'forbidden'});return reply(result.reused?200:201,result);
+   if(req.method==='GET')return reply(200,{mode:'locked',items:[],editable:false});return reply(503,{error:'not_ready'});
   }
   if(path==='/api/staff/costs'){
    if(!can('finance.read'))return reply(403,{error:'forbidden'});
