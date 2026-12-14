@@ -32,7 +32,7 @@ async function handle(req,res,url,pool,send){
   const actor=await accounts.session(pool,token(req));if(!actor)return reply(401,{error:'login_required'});
   const can=a=>policy.allowed(actor.role,a);
   if(path==='/api/staff/crm'){
-   if(!can('crm.read'))return reply(403,{error:'forbidden'});
+   if(!can('crm.read')||(req.method==='POST'&&b.action==='create'&&!can('crm.write')))return reply(403,{error:'forbidden'});
    const cfg=crm.config();if(!cfg||cfg.mode!=='live'){if(req.method==='GET')return reply(200,{mode:'locked',items:[]});return reply(503,{error:'not_ready'});}
    res.setHeader('Cache-Control','no-store');
    if(req.method==='GET'){const id=url.searchParams.get('customer');const items=await crm.list(pool,actor,cfg,id);return items?reply(200,{mode:cfg.mode,items}):reply(400,{error:'invalid_input'});}
@@ -84,7 +84,7 @@ async function handle(req,res,url,pool,send){
    return reply(200,result);
   }
   if(path==='/api/staff/office-ledger'){
-   if(!can('finance.read'))return reply(403,{error:'forbidden'});
+   if(!can('finance.read')||(req.method==='POST'&&!can('finance.record')))return reply(403,{error:'forbidden'});
    if(process.env.OFFICE_LIVE_MODE==='enabled'){
     const cfg=officeLive.config();if(!cfg)return reply(503,{error:'not_ready'});
     if(req.method==='GET')return reply(200,await officeLive.list(pool,actor,cfg));
