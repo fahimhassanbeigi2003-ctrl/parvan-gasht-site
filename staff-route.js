@@ -3,6 +3,7 @@ const crypto=require('node:crypto'),accounts=require('./staff-accounts'),policy=
 const costs=require('./inquiry-costs'),archive=require('./private-accounting-archive'),crm=require('./crm-counter'),office=require('./office-ledger'),paymentPilot=require('./nextpay-pilot');
 const archiveReview=require('./private-archive-review'),officeLive=require('./office-live-ledger');
 const history=require('./operational-history'),cleanup=require('./synthetic-cleanup');
+const manifest=require('./inquiry-passengers');
 const COOKIE='__Host-pgstaff';
 const token=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
 const digest=s=>crypto.createHash('sha256').update(s).digest();
@@ -46,6 +47,12 @@ async function handle(req,res,url,pool,send){
    if(b.confirmed!==true||b.scope!=='synthetic-only')return reply(400,{error:'invalid_input'});
    return reply(200,await cleanup.run(pool,actor,true));
   }
+  if(path==='/api/staff/inquiry-passengers'&&req.method==='GET'){
+   if(!can('bookings.read'))return reply(403,{error:'forbidden'});
+   const id=url.searchParams.get('id');if(!rules.idValid(id))return reply(400,{error:'invalid_input'});
+   const cfg=manifest.config();if(!cfg)return reply(503,{error:'not_ready'});
+   await inquiries.init(pool);const data=await manifest.read(pool,id,cfg);return data?reply(200,{item:data}):reply(404,{error:'not_found'});
+  }
   if(path==='/api/staff/crm'){
    if(!can('crm.read')||(req.method==='POST'&&b.action==='create'&&!can('crm.write')))return reply(403,{error:'forbidden'});
    const cfg=crm.config();if(!cfg||cfg.mode!=='live'){if(req.method==='GET')return reply(200,{mode:'locked',items:[]});return reply(503,{error:'not_ready'});}
@@ -83,7 +90,7 @@ async function handle(req,res,url,pool,send){
   if(path==='/api/staff/launch-readiness'&&req.method==='GET'){
    if(actor.role!=='owner')return reply(403,{error:'forbidden'});
    const database=(await pool.query('SELECT 1 AS ok')).rows[0]?.ok===1;
-   return reply(200,{database,staffSession:true,bootstrapClosed:!process.env.STAFF_BOOTSTRAP_SECRET,crmMode:crm.config()?.mode??'unavailable',nextpayKeyConfigured:/^[a-f0-9-]{36}$/i.test(process.env.NEXTPAY_API_KEY??''),officeLiveEnabled:!!officeLive.config(),paymentPilotEnabled:paymentPilot.config().enabled,paymentEnabled:false,reservationEnabled:false,credentialRotationVerified:false,restoreVerified:false,liveProviderVerified:false});
+   return reply(200,{database,staffSession:true,bootstrapClosed:!process.env.STAFF_BOOTSTRAP_SECRET,crmMode:crm.config()?.mode??'unavailable',nextpayKeyConfigured:/^[a-f0-9-]{36}$/i.test(process.env.NEXTPAY_API_KEY??''),officeLiveEnabled:!!officeLive.config(),passengerRegistrationEnabled:!!manifest.config(),paymentPilotEnabled:paymentPilot.config().enabled,paymentEnabled:false,reservationEnabled:false,credentialRotationVerified:false,restoreVerified:false,liveProviderVerified:false});
   }
   if(path==='/api/staff/me'&&req.method==='GET')return reply(200,{account:actor,grants:policy.grants[actor.role]});
   if(path==='/api/staff/accounts'){
