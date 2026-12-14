@@ -11,7 +11,7 @@ function clean(b,trip,today=cal.jalali(new Date())){
  const counts={adult:0,young:0,child:0,infant:0},ids=new Set(),people=[];
  for(const raw of b.people){if(!raw)return null;const first=name(raw.first),last=name(raw.last),nationalId=digits(raw.nationalId),birth=cal.parseDate(raw.birth);if(!first||!last||!birth||cal.ageAt(birth,today)===null||!cal.validNationalId(nationalId)||ids.has(nationalId))return null;const age=cal.ageAt(birth,departure);if(age===null)return null;const group=age<2?'infant':age<5?'young':age<12?'child':'adult';counts[group]++;ids.add(nationalId);people.push({first,last,nationalId,birth:cal.str(birth)});}
  if(cal.ageAt(cal.parseDate(people[0].birth),today)<18||Object.keys(counts).some(k=>counts[k]!==trip[k]))return null;
- return {phone,city,station,people,consent:true};
+ return {phone,city,station,people,consent:true,...(b.birthdayOptIn===true?{birthdayOptIn:true}:{})};
 }
 function cleanCounter(b,date,today=cal.jalali(new Date())){
  if(!b||!Array.isArray(b.people)||!b.people.length||b.people.length>11)return null;const departure=cal.parseDate(date);if(!departure||cal.str(departure)<cal.str(today))return null;
