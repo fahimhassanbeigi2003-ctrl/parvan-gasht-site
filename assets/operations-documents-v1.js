@@ -10,10 +10,10 @@ const methods={cash:'نقدی',bank:'واریز بانکی',pos:'کارت‌خو
 const statuses={pending:'در انتظار وصول / پرداخت',cleared:'وصول / پرداخت تأییدشده',returned:'برگشتی',cancelled:'لغوشده'};
 function document(b){
  if(!b||!uuid(b.id)||!Object.hasOwn(docTypes,b.type))return null;
- const person=str(b.person,200,true),reference=str(b.reference,150,true),issued=day(b.issued),details=str(b.details,3000,true),destination=str(b.destination,200),source=str(b.source,300),proof=str(b.proof,200),terms=str(b.terms,3000);
+ const person=str(b.person,200,true),reference=str(b.reference,150,true),issued=day(b.issued),details=str(b.details,3000,true),destination=str(b.destination,200),source=str(b.source,300),proof=str(b.proof,200),terms=str(b.terms,14000);
  if([person,reference,details,destination,source,proof,terms].some(x=>x===null)||!issued||issued>dates.today()||!money(b.amount))return null;
- const out={id:b.id,type:b.type,person,reference,issued,details,destination,source,amount:b.amount,proof,terms};
- if(b.type==='receipt'){if(b.amount===0||!proof||!Object.hasOwn(methods,b.method)||b.confirmed!==true)return null;return {...out,method:b.method,confirmed:true};}
+ const phone=b.phone??'';if(typeof phone!=='string'||(phone&&!/^09\d{9}$/.test(phone)))return null;const out={id:b.id,type:b.type,person,reference,issued,details,destination,source,amount:b.amount,proof,terms,phone};
+ if(b.type==='receipt'){if(b.amount===0||!proof||!Object.hasOwn(methods,b.method)||b.confirmed!==true)return null;const paymentDate=day(b.paymentDate??issued);if(!paymentDate||paymentDate>issued)return null;return {...out,method:b.method,confirmed:true,paymentDate};}
  if(b.type==='voucher'){const arrival=day(b.arrival),departure=day(b.departure),guests=b.guests,hotel=str(b.hotel,150,true),rooms=str(b.rooms,200,true),meal=str(b.meal,100,true);if(!arrival||!departure||dates.dayNumber(departure)<=dates.dayNumber(arrival)||dates.dayNumber(departure)-dates.dayNumber(arrival)>30||!Number.isInteger(guests)||guests<1||guests>100||hotel===null||rooms===null||meal===null)return null;return {...out,arrival,departure,guests,hotel,rooms,meal};}
  return terms?out:null;
 }
