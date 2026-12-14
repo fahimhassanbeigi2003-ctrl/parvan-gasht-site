@@ -5,7 +5,7 @@ const records=[row('customers','آذر 405',3,{B:'مسافر آزمایشی',C:2
 const c=r.id(records[0]),o=r.id(records[1]),t=r.id(records[2]),i=r.id(records[3]),empty=r.empty();
 a.equal(r.entries(records).length,3);a.equal(r.summarize(records,empty,'years').unresolved,2000);a.equal(r.summarize(records,empty,'years').rows[0].reviewedResult,null);
 const review={version:1,balances:{[c]:{remaining:500,note:'رسید آزمایشی'}},office:{[o]:'expense',[t]:'transfer',[i]:'income'}};
-a.deepEqual(r.clean(records,review),{...review,operations:{documents:[],instruments:[]}});const v=r.summarize(records,review,'years');a.equal(v.confirmed,500);a.equal(v.unresolved,0);a.equal(v.rows[0].confirmedExpense,500);a.equal(v.rows[0].confirmedIncome,200);a.equal(v.rows[0].excluded,1000);a.equal(v.rows[0].reviewedResult,3700);
+a.deepEqual(r.clean(records,review),{...review,operations:{documents:[],instruments:[]},mother:{contacts:{},expenses:[]}});const v=r.summarize(records,review,'years');a.equal(v.confirmed,500);a.equal(v.unresolved,0);a.equal(v.rows[0].confirmedExpense,500);a.equal(v.rows[0].confirmedIncome,200);a.equal(v.rows[0].excluded,1000);a.equal(v.rows[0].reviewedResult,3700);
 a.equal(r.clean(records,{...review,balances:{[c]:{remaining:2001,note:''}}}),null);a.equal(r.clean(records,{...review,office:{foo:'expense'}}),null);
 a.equal(r.summarize(records,review,'weeks').rows[0].reviewedResult,null);
 for(const role of Object.keys(policy.grants))a.equal(nav.visible({role},policy.grants[role]).some(x=>x.id==='reconcile'),role==='owner');
