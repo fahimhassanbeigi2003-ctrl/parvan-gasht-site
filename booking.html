@@ -74,6 +74,8 @@ input[type=text]:focus,input[type=tel]:focus,button:focus-visible{outline:3px so
 </header>
 
 <h2>قطار و مدت اقامت</h2>
+<div class="lbl"><label for="travelDate">تاریخ پیشنهادی رفت (شمسی)</label></div>
+<input type="text" id="travelDate" class="ltr" placeholder="1405/10/15" autocomplete="off"><span class="err" id="travelErr"></span>
 <div class="lbl">قطار</div>
 <div class="seg t4" id="trains"></div>
 <div class="lbl">مدت اقامت</div>
@@ -179,6 +181,7 @@ function parseBirth(s){
   var m=norm(s).split(/[\/\-\.]/);if(m.length!==3||!m.every(function(x){return /^\d+$/.test(x)}))return null;
   var y=+m[0],mo=+m[1],d=+m[2];
   if(y<1300||mo<1||mo>12||d<1||d>(mo<=6?31:30))return null;
+  if(mo===12&&d===30){var start=j2g(y,1,1),next=j2g(y+1,1,1);if(Date.UTC(next[0],next[1]-1,next[2])-Date.UTC(start[0],start[1]-1,start[2])!==366*86400000)return null;}
   var g=j2g(y,mo,d),dt=new Date(g[0],g[1]-1,g[2]);if(dt>new Date())return null;
   var n=new Date(),a=n.getFullYear()-g[0];
   if(n.getMonth()+1<g[1]||(n.getMonth()+1===g[1]&&n.getDate()<g[2]))a--;
@@ -198,7 +201,7 @@ function mkPax(n){
   +'<div><label class="fl">نام</label><input type="text" data-k="fn" autocomplete="off"><span class="err"></span></div>'
   +'<div><label class="fl">نام خانوادگی</label><input type="text" data-k="ln" autocomplete="off"><span class="err"></span></div>'
   +'<div><label class="fl">کد ملی</label><input type="text" data-k="nid" class="ltr" inputmode="numeric" maxlength="10" autocomplete="off"><span class="err"></span></div>'
-  +'<div><label class="fl">تاریخ تولد (شمسی)</label><input type="text" data-k="bd" class="ltr" inputmode="numeric" placeholder="1370/05/12" autocomplete="off"><span class="err"></span></div>'
+  +'<div><label class="fl">تاریخ تولد (شمسی)</label><input type="text" data-k="bd" class="ltr" inputmode="text" placeholder="1370/05/12" autocomplete="off"><span class="err"></span></div>'
   +'</div>';
   d.querySelector('[data-k=bd]').oninput=function(){var p=parseBirth(this.value);d.querySelector('.grp').textContent=p?'| '+p.group:'';counts()};
   $('pax').appendChild(d);
@@ -221,15 +224,20 @@ $('minus').onclick=function(){setCount($('pax').children.length-1)};
 /* ===== ارسال ===== */
 function setErr(el,msg){el.classList.toggle('bad',!!msg);var e=el.parentNode.querySelector('.err');if(e)e.textContent=msg||''}
 function build(){
-  var bad=0,first=null,rows=[];
+  var bad=0,first=null,rows=[],seen=new Set();
   function chk(el,ok,msg){setErr(el,ok?'':msg);if(!ok){bad++;if(!first)first=el}}
+  var travel=norm($('travelDate').value),tm=travel.split(/[\/\-\.]/),travelOK=false;
+  if(tm.length===3&&tm.every(function(x){return /^\d+$/.test(x)})){var ty=+tm[0],mm=+tm[1],dd=+tm[2];if(ty>=1300&&mm>=1&&mm<=12&&dd>=1&&dd<=(mm<=6?31:30)){var gg=j2g(ty,mm,dd),today=new Date();today.setHours(0,0,0,0);var leapOK=true;if(mm===12&&dd===30){var a=j2g(ty,1,1),b=j2g(ty+1,1,1);leapOK=Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2])===366*86400000;}travelOK=leapOK&&new Date(gg[0],gg[1]-1,gg[2])>=today;}}
+  $('travelErr').textContent=travelOK?'':'تاریخ رفت معتبر و امروز یا بعد از آن را وارد کنید.';if(!travelOK){bad++;first=$('travelDate');}
   if(S.hotel<0){bad++;$('hotelErr').textContent='یک هتل انتخاب کنید.';first=$('hotels')}
   Array.prototype.forEach.call($('pax').children,function(c,i){
     var g=function(k){return c.querySelector('[data-k='+k+']')};
     var fn=g('fn'),ln=g('ln'),nid=g('nid'),bd=g('bd'),p=parseBirth(bd.value);
     chk(fn,fn.value.trim().length>0,'نام را وارد کنید.');
     chk(ln,ln.value.trim().length>0,'نام خانوادگی را وارد کنید.');
-    chk(nid,validNid(nid.value),'کد ملی معتبر نیست.');
+    var id=norm(nid.value),valid=validNid(id),duplicate=seen.has(id);
+    chk(nid,valid&&!duplicate,duplicate?'کد ملی مسافر تکراری است.':'کد ملی معتبر نیست.');
+    if(valid)seen.add(id);
     chk(bd,!!p,'تاریخ را مثل 1370/05/12 وارد کنید.');
     rows.push((i+1)+') '+fn.value.trim()+' '+ln.value.trim()+' | کد ملی: '+norm(nid.value)+' | تولد: '+norm(bd.value)+(p?' | '+p.group:''));
   });
@@ -240,6 +248,7 @@ function build(){
   if(bad){if(first&&first.scrollIntoView)first.scrollIntoView({block:'center'});return null}
   var h=HOTELS[S.hotel];
   return 'درخواست رزرو تور مشهد | پروان گشت کاسپین\n'
+  +'تاریخ پیشنهادی رفت: '+travel+'\n'
   +'هتل: '+h[0]+' ('+h[1]+'، غذا '+h[2]+')\nقطار: '+TRAINS[S.train]+'\nمدت اقامت: '+fa(S.nights)+' شب\n'
   +'قیمت پایه نرخ‌نامه: '+fa(price(h))+' تومان\n\nمسافران ('+fa(rows.length)+' نفر) | '+counts()+'\n'+rows.join('\n')
   +'\n\nسرپرست: '+cn.value.trim()+' | '+norm(cp.value);

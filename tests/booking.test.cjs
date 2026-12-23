@@ -1,0 +1,15 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../booking.html'),'utf8');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const elements=new Map();
+const context=vm.createContext({document:{getElementById(id){if(!elements.has(id))elements.set(id,{});return elements.get(id);}}});
+new vm.Script(script);
+vm.runInContext(script.replace(/drawAll\(\);setCount\(1\);\s*$/,''),context);
+const run=s=>vm.runInContext(s,context);
+test('Persian and Arabic digits normalize',()=>assert.equal(run("norm('۱۲٣۴۵۶۷۸۹۰')"),'1234567890'));
+test('national ID checksum and repeated digits',()=>{assert.equal(run("validNid('1234567891')"),true);assert.equal(run("validNid('1111111111')"),false);assert.equal(run("validNid('1234567890')"),false)});
+test('birth date rejects invalid month and non-leap Esfand 30',()=>{assert.equal(run("parseBirth('1402/12/30')"),null);assert.equal(run("parseBirth('1400/13/01')"),null);assert.ok(run("parseBirth('1399/12/30')"))});
+test('base and additional night calculation',()=>{assert.equal(run("S.train=0;S.nights=2;price(HOTELS[0])"),7400000);assert.equal(run("S.nights=4;price(HOTELS[0])"),9800000)});
