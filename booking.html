@@ -179,6 +179,7 @@ function parseBirth(s){
   var m=norm(s).split(/[\/\-\.]/);if(m.length!==3||!m.every(function(x){return /^\d+$/.test(x)}))return null;
   var y=+m[0],mo=+m[1],d=+m[2];
   if(y<1300||mo<1||mo>12||d<1||d>(mo<=6?31:30))return null;
+  if(mo===12&&d===30){var start=j2g(y,1,1),next=j2g(y+1,1,1);if(Date.UTC(next[0],next[1]-1,next[2])-Date.UTC(start[0],start[1]-1,start[2])!==366*86400000)return null;}
   var g=j2g(y,mo,d),dt=new Date(g[0],g[1]-1,g[2]);if(dt>new Date())return null;
   var n=new Date(),a=n.getFullYear()-g[0];
   if(n.getMonth()+1<g[1]||(n.getMonth()+1===g[1]&&n.getDate()<g[2]))a--;
@@ -198,7 +199,7 @@ function mkPax(n){
   +'<div><label class="fl">نام</label><input type="text" data-k="fn" autocomplete="off"><span class="err"></span></div>'
   +'<div><label class="fl">نام خانوادگی</label><input type="text" data-k="ln" autocomplete="off"><span class="err"></span></div>'
   +'<div><label class="fl">کد ملی</label><input type="text" data-k="nid" class="ltr" inputmode="numeric" maxlength="10" autocomplete="off"><span class="err"></span></div>'
-  +'<div><label class="fl">تاریخ تولد (شمسی)</label><input type="text" data-k="bd" class="ltr" inputmode="numeric" placeholder="1370/05/12" autocomplete="off"><span class="err"></span></div>'
+  +'<div><label class="fl">تاریخ تولد (شمسی)</label><input type="text" data-k="bd" class="ltr" inputmode="text" placeholder="1370/05/12" autocomplete="off"><span class="err"></span></div>'
   +'</div>';
   d.querySelector('[data-k=bd]').oninput=function(){var p=parseBirth(this.value);d.querySelector('.grp').textContent=p?'| '+p.group:'';counts()};
   $('pax').appendChild(d);
@@ -221,7 +222,7 @@ $('minus').onclick=function(){setCount($('pax').children.length-1)};
 /* ===== ارسال ===== */
 function setErr(el,msg){el.classList.toggle('bad',!!msg);var e=el.parentNode.querySelector('.err');if(e)e.textContent=msg||''}
 function build(){
-  var bad=0,first=null,rows=[];
+  var bad=0,first=null,rows=[],seen=new Set();
   function chk(el,ok,msg){setErr(el,ok?'':msg);if(!ok){bad++;if(!first)first=el}}
   if(S.hotel<0){bad++;$('hotelErr').textContent='یک هتل انتخاب کنید.';first=$('hotels')}
   Array.prototype.forEach.call($('pax').children,function(c,i){
@@ -229,7 +230,9 @@ function build(){
     var fn=g('fn'),ln=g('ln'),nid=g('nid'),bd=g('bd'),p=parseBirth(bd.value);
     chk(fn,fn.value.trim().length>0,'نام را وارد کنید.');
     chk(ln,ln.value.trim().length>0,'نام خانوادگی را وارد کنید.');
-    chk(nid,validNid(nid.value),'کد ملی معتبر نیست.');
+    var id=norm(nid.value),valid=validNid(id),duplicate=seen.has(id);
+    chk(nid,valid&&!duplicate,duplicate?'کد ملی مسافر تکراری است.':'کد ملی معتبر نیست.');
+    if(valid)seen.add(id);
     chk(bd,!!p,'تاریخ را مثل 1370/05/12 وارد کنید.');
     rows.push((i+1)+') '+fn.value.trim()+' '+ln.value.trim()+' | کد ملی: '+norm(nid.value)+' | تولد: '+norm(bd.value)+(p?' | '+p.group:''));
   });
