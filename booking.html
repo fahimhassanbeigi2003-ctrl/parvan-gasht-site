@@ -74,6 +74,8 @@ input[type=text]:focus,input[type=tel]:focus,button:focus-visible{outline:3px so
 </header>
 
 <h2>قطار و مدت اقامت</h2>
+<div class="lbl"><label for="travelDate">تاریخ پیشنهادی رفت (شمسی)</label></div>
+<input type="text" id="travelDate" class="ltr" placeholder="1405/10/15" autocomplete="off"><span class="err" id="travelErr"></span>
 <div class="lbl">قطار</div>
 <div class="seg t4" id="trains"></div>
 <div class="lbl">مدت اقامت</div>
@@ -224,6 +226,9 @@ function setErr(el,msg){el.classList.toggle('bad',!!msg);var e=el.parentNode.que
 function build(){
   var bad=0,first=null,rows=[],seen=new Set();
   function chk(el,ok,msg){setErr(el,ok?'':msg);if(!ok){bad++;if(!first)first=el}}
+  var travel=norm($('travelDate').value),tm=travel.split(/[\/\-\.]/),travelOK=false;
+  if(tm.length===3&&tm.every(function(x){return /^\d+$/.test(x)})){var ty=+tm[0],mm=+tm[1],dd=+tm[2];if(ty>=1300&&mm>=1&&mm<=12&&dd>=1&&dd<=(mm<=6?31:30)){var gg=j2g(ty,mm,dd),today=new Date();today.setHours(0,0,0,0);var leapOK=true;if(mm===12&&dd===30){var a=j2g(ty,1,1),b=j2g(ty+1,1,1);leapOK=Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2])===366*86400000;}travelOK=leapOK&&new Date(gg[0],gg[1]-1,gg[2])>=today;}}
+  $('travelErr').textContent=travelOK?'':'تاریخ رفت معتبر و امروز یا بعد از آن را وارد کنید.';if(!travelOK){bad++;first=$('travelDate');}
   if(S.hotel<0){bad++;$('hotelErr').textContent='یک هتل انتخاب کنید.';first=$('hotels')}
   Array.prototype.forEach.call($('pax').children,function(c,i){
     var g=function(k){return c.querySelector('[data-k='+k+']')};
@@ -243,6 +248,7 @@ function build(){
   if(bad){if(first&&first.scrollIntoView)first.scrollIntoView({block:'center'});return null}
   var h=HOTELS[S.hotel];
   return 'درخواست رزرو تور مشهد | پروان گشت کاسپین\n'
+  +'تاریخ پیشنهادی رفت: '+travel+'\n'
   +'هتل: '+h[0]+' ('+h[1]+'، غذا '+h[2]+')\nقطار: '+TRAINS[S.train]+'\nمدت اقامت: '+fa(S.nights)+' شب\n'
   +'قیمت پایه نرخ‌نامه: '+fa(price(h))+' تومان\n\nمسافران ('+fa(rows.length)+' نفر) | '+counts()+'\n'+rows.join('\n')
   +'\n\nسرپرست: '+cn.value.trim()+' | '+norm(cp.value);
