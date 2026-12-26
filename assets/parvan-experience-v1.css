@@ -283,3 +283,21 @@ html.control-page .pg-header-links{display:flex;align-items:center;gap:8px;flex-
  body.pg-export-printing .pg-doc-voucher header img{width:48px;height:48px}
  body.pg-export-printing .pg-doc-voucher footer{margin-top:10px;padding-top:6px}
 }
+
+/* Accessible operational workspace and document preview refinements. */
+@media screen {
+ #workspace :is(button,a,input,select,textarea):focus-visible {outline:3px solid #28755b;outline-offset:3px}
+ .pg-export-sheet {max-width: 210mm;margin-inline:auto;box-sizing:border-box}
+ .pg-export-sheet dl {grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+ .pg-export-sheet :is(dt,dd) {min-width:0;overflow-wrap:anywhere}
+ @media(max-width:600px){
+  #workspace :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px;max-width:100%;box-sizing:border-box}
+  #workspace button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+  [data-mother-panel]{padding:10px;min-width:0}
+  .pg-export-sheet{padding:10px}
+  .pg-export-sheet>header{flex-wrap:wrap}
+  .pg-export-sheet header img{width:48px;height:48px}
+  .pg-export-signatures{gap:6px}
+  .pg-export-signatures div{min-width:0;overflow-wrap:anywhere;padding:8px}
+ }
+}
