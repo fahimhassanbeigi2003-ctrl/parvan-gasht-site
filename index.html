@@ -545,7 +545,7 @@ html body .hotel-card{border:1px solid #e5dfd3!important;border-radius:18px!impo
    <div class="section-tools">
     <input id="hotelSearch" type="search" placeholder="جستجوی نام هتل…">
     <select id="classFilter"><option value="all">همه درجه‌ها</option><option value="apartment">هتل‌آپارتمان</option><option value="1">۱ ستاره</option><option value="2">۲ ستاره</option><option value="3">۳ ستاره</option><option value="4">۴ ستاره</option><option value="5">۵ ستاره</option></select>
-    <select id="sortFilter"><option value="default">ترتیب پیشنهادی</option><option value="low">ارزان‌ترین نرخ</option><option value="high">بالاترین نرخ</option><option value="near">نزدیک‌ترین به حرم</option></select>
+    <select id="walkFilter" aria-label="فاصله تا حرم"><option value="all">همه فاصله‌ها</option><option value="5">تا ۵ دقیقه</option><option value="10">تا ۱۰ دقیقه</option></select><select id="budgetFilter" aria-label="بودجه هر نفر"><option value="all">همه قیمت‌ها</option><option value="9000000">تا ۹ میلیون تومان</option><option value="12000000">تا ۱۲ میلیون تومان</option><option value="16000000">تا ۱۶ میلیون تومان</option></select><select id="sortFilter"><option value="default">ترتیب پیشنهادی</option><option value="low">ارزان‌ترین نرخ</option><option value="high">بالاترین نرخ</option><option value="near">نزدیک‌ترین به حرم</option></select>
    </div>
   </div>
   <div class="results-bar"><span><b id="hotelCount">۱۱ هتل</b> بر اساس نرخ‌نامه انتخابی</span><span class="capacity-note">● ظرفیت اتاق برای تاریخ شما باید استعلام شود</span></div>
@@ -762,12 +762,15 @@ function renderHotels(){
  const q=document.getElementById("hotelSearch").value.trim();
  const type=document.getElementById("classFilter").value;
  const sort=document.getElementById("sortFilter").value;
- let rows=hotels.filter(h=>(!q||h.name.includes(q))&&(type==="all"||h.type===type));
+ const walk=document.getElementById("walkFilter").value;
+ const budget=document.getElementById("budgetFilter").value;
+ let rows=hotels.filter(h=>(!q||h.name.includes(q))&&(type==="all"||h.type===type)&&(walk==="all"||h.walk<=Number(walk))&&(budget==="all"||(currentPrice(h)!==null&&currentPrice(h)<=Number(budget))));
  if(liveRates&&sort==="low") rows.sort((a,b)=>currentPrice(a)-currentPrice(b));
  if(liveRates&&sort==="high") rows.sort((a,b)=>currentPrice(b)-currentPrice(a));
  if(sort==="near") rows.sort((a,b)=>a.walk-b.walk);
  const grid=document.getElementById("hotelGrid");
  grid.innerHTML="";
+ if(!rows.length){const empty=document.createElement("p");empty.textContent="هتلی با این فیلترها پیدا نشد؛ بودجه یا فاصله را تغییر دهید. نرخ منتشرنشده در فیلتر بودجه نمایش داده نمی‌شود.";grid.appendChild(empty);}
  rows.forEach(h=>{
   const p=currentPrice(h);
   const trainLabel=trains.find(t=>t.key===state.selectedTrain).label;
@@ -816,7 +819,7 @@ function selectHotel(h){if(!h)return;
   drawHomeQuote();document.getElementById("request").scrollIntoView({behavior:"smooth"});
 
 }
-["hotelSearch","classFilter","sortFilter"].forEach(id=>document.getElementById(id).addEventListener("input",renderHotels));
+["hotelSearch","classFilter","sortFilter","walkFilter","budgetFilter"].forEach(id=>document.getElementById(id).addEventListener("input",renderHotels));
 document.getElementById("searchHotels").addEventListener("click",()=>{
  document.getElementById("formDate").value=document.getElementById("travelDate").value;
  document.getElementById("formStay").value=String(state.stay);
