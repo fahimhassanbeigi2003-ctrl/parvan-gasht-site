@@ -67,7 +67,7 @@ const server=http.createServer((req,res)=>{try{
  }catch{res.writeHead(500);res.end();}});
 async function main(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
- try{for(const [url,size] of [['/','1280,900'],['/','390,844'],['/booking.html','390,844'],['/booking.html','1280,900'],...roles.map(r=>['/staff.html?role='+r,r==='owner'?'1280,900':'390,844'])]){
+ try{for(const [url,size] of [['/','1280,900'],['/','390,844'],['/booking.html','390,844'],['/booking.html','1280,900'],['/','320,700'],['/booking.html','320,700'],...roles.flatMap(r=>['390,844','1280,900'].map(size=>['/staff.html?role='+r,size]))]){
  const {stdout}=await exec(browser,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--disable-extensions','--window-size='+size,'--virtual-time-budget=7000','--dump-dom',base+url],{timeout:35000,maxBuffer:5000000});
  const body=stdout.match(/<body[^>]*>/)?.[0]||'';assert.match(body,/data-smoke="passed"/,url+' '+size+' '+body);console.log('Browser smoke:',url,size,body.match(/data-modules="(\d+)"/)?.[1]||'home');
  }
