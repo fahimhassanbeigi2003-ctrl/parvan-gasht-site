@@ -408,6 +408,28 @@ html.home-page .btn{min-height:44px}
 @media(max-width:700px){html.home-page .hero[data-hero-art="default"]{min-height:0}html.home-page .hero[data-hero-art="default"]:after{background:linear-gradient(0deg,#10283a 0%,rgba(16,40,58,.92) 48%,rgba(16,40,58,.18) 100%)}html.home-page .hero-content{padding-top:120px;gap:18px}html.home-page .hero-copy p{font-size:14px}html.home-page .booking-card{padding:14px}html.home-page .hero-actions .btn{flex:1;min-width:0}html.home-page .section{padding-block:42px}}
 @media(prefers-reduced-motion:reduce){html.home-page .hotel-card,html.home-page .hotel-photo img,html.home-page .btn{transition:none!important;transform:none!important}}
 </style>
+<style id="parvan-natural-header">
+.header{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 2px 12px #17263b0a;border-bottom:1px solid #e8e9eb}
+.header .nav{gap:16px;min-height:76px;height:auto;padding-block:12px}
+.header .brand{gap:10px;min-width:0;flex-shrink:0}
+.header .brand img{width:50px;height:50px;border-radius:10px}
+.header .brand strong{font-size:16px;letter-spacing:0}
+.header .brand small{font-size:10px;letter-spacing:0;color:#626b76;direction:rtl}
+.header .pg-brand-en{font-size:9px;letter-spacing:.5px;color:#727984}
+.header .nav-links{gap:16px;font-size:13px;color:#26364b}
+.header .nav-links a{gap:5px}
+.header .nav-links svg,.header .nav-actions svg{width:18px;height:18px;flex-shrink:0}
+.header .nav-actions{gap:8px}
+.header .pg-portal-link{background:#fff;color:#23364e;border:1px solid #dce1e7;box-shadow:none;border-radius:8px}
+.header .btn-gold{background:#b18a43;color:#fff;box-shadow:none;border-radius:8px}
+.hero-side{background:#13263de8;box-shadow:none;border-radius:14px;backdrop-filter:none}
+.hero h1{font-size:clamp(30px,4vw,52px);letter-spacing:0}
+.hotel-card{border-radius:12px;box-shadow:0 3px 14px #15294009}
+.hotel-card:hover{transform:none;box-shadow:0 6px 20px #15294012}
+@media(min-width:1000px) and (max-width:1250px){.header .nav-links{gap:10px;font-size:12px}.header .nav-links svg{display:none}}
+@media(max-width:999px){.header .nav{min-height:64px;padding-block:8px;gap:8px}.header .brand img{width:42px;height:42px}.header .brand strong{font-size:14px}.header .pg-brand-en{display:none}.header .nav-actions{gap:5px}}
+@media(max-width:480px){.header .brand small{font-size:9px}.header .nav-actions .btn-gold{display:none}}
+</style>
 </head>
 <body>
 <div class="topbar"><div class="container topbar-inner">
@@ -421,7 +443,7 @@ html.home-page .btn{min-height:44px}
    <span class="pg-brand-name"><strong>پروان گشت کاسپین</strong><small>شرکت خدمات مسافرتی و گردشگری</small><span class="pg-brand-en" lang="en" dir="ltr">PARVAN GASHT CASPIAN</span></span>
   </a>
   <nav class="nav-links" id="mainNav" aria-label="منوی اصلی"><a class="pg-home-nav" href="/"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-7H9v7H3z"/></svg><span>خانه</span></a><a href="#destinations"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>تورهای سفر</span></a><a href="#booking"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 10h14M9 3v7m6-7v7M8 18l-3 3m11-3 3 3"/><circle cx="9" cy="14" r=".7"/><circle cx="15" cy="14" r=".7"/></svg><span>تور مشهد</span></a><a href="#services"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V6zM15 6v2m0 3v2m0 3v2"/></svg><span>خدمات سفر</span></a><a class="pg-journal-link" href="/blog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 3h7a3 3 0 0 1 1 2 3 3 0 0 1 1-2h7v17h-7l-1 1-1-1H4zM12 5v16"/></svg><span>مجله سفر</span></a><a href="#contact"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l2 5-3 2a14 14 0 0 0 7 7l2-3 5 2v4c0 2-3 2-5 1C9 19 5 15 3 8 2 5 2 3 4 3z"/></svg><span>تماس</span></a></nav>
-  <div class="nav-actions"><a class="pg-header-phone" href="tel:02833355672" aria-label="تماس با دفتر پروان گشت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 3h4l2 5-3 2a14 14 0 0 0 7 7l2-3 5 2v4c0 2-3 2-5 1C9 19 5 15 3 8 2 5 3 4 3z"/></svg><span><small>تماس مستقیم با دفتر</small><b dir="ltr">۰۲۸ ۳۳۳۵ ۵۶۷۲</b></span></a><a class="pg-portal-link" href="/portal.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> ورود به پنل</a><a class="btn btn-gold" href="#booking">رزرو و استعلام</a><button class="menu-toggle" id="menuToggle" aria-label="باز کردن منو"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+  <div class="nav-actions"><a class="pg-portal-link" href="/portal.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> ورود به پنل</a><a class="btn btn-gold" href="#booking">رزرو و استعلام</a><button class="menu-toggle" id="menuToggle" aria-label="باز کردن منو"><svg class="pv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
  </div>
 </header>
 
