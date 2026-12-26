@@ -6,7 +6,7 @@ const record=(kind,row,values,candidate=false)=>({kind,sheet:'آذر 405',row,ca
 const records=[record('customers',3,{B:'مسافر آزمایشی 123',C:2,D:'1405/09/05',G:1000,H:1000,J:2000,K:8000,L:6000,M:2000,N:4000},true),record('office',3,{A:'اجاره نمونه',B:500,C:'5'}),record('office',4,{A:'جمع',B:500})];
 const iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',Buffer.from(testKey,'hex'),iv),ct=Buffer.concat([cipher.update(JSON.stringify({version:1,records})),cipher.final(),cipher.getAuthTag()]),encrypted={version:1,iv:iv.toString('base64'),ciphertext:ct.toString('base64')};
 const browser=['google-chrome','chromium','chromium-browser','google-chrome-stable'].map(x=>{try{return execFileSync('which',[x],{encoding:'utf8'}).trim();}catch{return '';}}).find(Boolean);
-if(!browser){console.log('BROWSER SKIPPED: no Chromium executable available');process.exit(0);}
+if(!browser){if(process.env.REQUIRE_BROWSER==='1')throw Error('Chromium is required for integration approval');console.log('BROWSER SKIPPED: no Chromium executable available');process.exit(0);}
 const id='11111111-1111-4111-8111-111111111111';
 const type={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'};
 const owner={id,role:'owner',username:'browser-test'},roles=['owner','sales','accountant','manager','site_manager'];
