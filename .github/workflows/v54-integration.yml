@@ -14,5 +14,9 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Require installed browser
+        run: command -v google-chrome || command -v chromium || command -v chromium-browser || command -v google-chrome-stable
       - run: npm test
+        env:
+          REQUIRE_BROWSER: '1'
       - run: node verify-inline-scripts.js
