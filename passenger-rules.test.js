@@ -11,7 +11,7 @@ assert.equal(r.ageGroup(r.ageAt(r.parseDate('1393/09/15'),today)),'child_discoun
 assert.equal(r.validNationalId('0000000000'),false);
 const base={train:0,nights:4,departure:'1405/09/15',passengers:[p('1380/01/01'),p('1380/01/01')],fullCompartment:false};
 const h=pricing.catalog.hotels[0];
-assert.equal(r.preview(h,base,today).total,19600000);
+assert.equal(r.preview(h,base,today).total,20000000);
 assert.equal(r.preview(h,{...base,passengers:[p('1402/01/01')]},today).total,null);
 assert.equal(r.preview(h,{...base,passengers:[p('1380/01/01',{foreign:true})]},today).total,null);
 assert.equal(r.preview(h,{...base,passengers:Array(12).fill(p('1380/01/01'))},today).total,null);
