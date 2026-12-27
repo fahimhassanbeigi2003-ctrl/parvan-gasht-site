@@ -68,6 +68,9 @@ button:disabled{opacity:.55}
 <script>
 const el=id=>document.getElementById(id);
 const form=el('request');
+const dateField=form.elements.date;
+dateField.inputMode='numeric';
+dateField.addEventListener('input',()=>{const digits=dateField.value.replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[^0-9]/g,'').slice(0,8);dateField.value=[digits.slice(0,4),digits.slice(4,6),digits.slice(6,8)].filter(Boolean).join('/');});
 const params=new URLSearchParams(location.search);
 for(const input of form.elements.kind)if(input.value===params.get('kind'))input.checked=true;
 form.elements.destination.value=(params.get('destination')||'').slice(0,50);
