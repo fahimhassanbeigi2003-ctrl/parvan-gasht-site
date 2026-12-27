@@ -97,6 +97,7 @@ function render(){
  if(code)html+=row('کد نمونه','<bdi>'+code+'</bdi>');
  html+='<div class="box">'+row('مسیر',t.train.origin+' به مشهد · '+t.train.name)+row('بازه پیشنهادی اقامت',t.start+' تا '+t.end)+row('هتل',t.hotel.name+' · '+fa(t.nights)+' شب')+row('درخواست اتاق',fa(Math.ceil(t.count/2))+' اتاق تا دو نفر · '+t.meal)+row('مسافران',names)+'</div>';
  html+=row('مبلغ کل',money(t.total))+row('پرداخت شبیه‌سازی‌شده',money(paid))+row(stage===6?'قابل پرداخت':'مانده',money(stage===6?0:t.total-paid));
+ if(stage===1)html+='<div class="box"><h3>رضایت‌نامه نمونه ثبت درخواست سفر</h3><p>مسیر، تاریخ، مبلغ پیشنهادی و تعداد مسافران را بررسی کردم. با استفاده از اطلاعات لازم برای بررسی ظرفیت و تماس درباره همین سفر موافقم.</p><p>تغییر قیمت یا خدمات نیازمند تأیید دوباره مسافر است. این فرم مجوز برداشت وجه یا صدور بلیت نیست.</p><p>نام و نام خانوادگی .........................................</p><p>تاریخ .......................... امضای مسافر ..........................</p></div>';
  if(stage===2)html+='<p>در این تمرین نقش کارشناس را هم شما انجام می‌دهید. ظرفیت واقعی بررسی نمی‌شود.</p>';
  if(stage===3||stage===5)html+='<div class="box"><h3>شرایط نمونه قرارداد</h3>'+data.terms.map(t=>'<p>'+t+'</p>').join('')+'</div>';
  if(stage===3)html+='<label><input id="agree" type="checkbox"> متن نمونه را برای ادامه تمرین خواندم.</label>';
@@ -105,6 +106,7 @@ function render(){
  if(history.length)html+='<div class="box"><b>تاریخچه تمرین</b><p>'+history.join(' · ')+'</p></div>';
  $('view').innerHTML=html+'<footer id="actions"></footer>';
  if(stage===1){
+  action('چاپ فرم و رضایت‌نامه',()=>print());
   action('اصلاح سفر',()=>advance(0));
   action('ثبت آزمایشی',()=>{code='TEST-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,"0").toUpperCase();advance(2,'ثبت استعلام')},true);
  }

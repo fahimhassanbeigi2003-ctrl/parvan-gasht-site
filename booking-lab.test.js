@@ -27,6 +27,8 @@ async function run(){
   };
   await fits();
   await click('بررسی مشخصات');
+  await contains('رضایت‌نامه نمونه');
+  await pdf('consent-sample');
   await click('اصلاح سفر');
   await page.selectOption('#nights','4');
   await click('بررسی مشخصات');

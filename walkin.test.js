@@ -1,0 +1,113 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {randomBytes,randomUUID}=require('node:crypto');
+const {Readable}=require('node:stream');
+const {PGlite}=require('@electric-sql/pglite');
+const {chromium}=require('playwright-core');
+const accounts=require('./staff-accounts'),staff=require('./staff-route');
+const office=require('./office-live-ledger'),crm=require('./crm-counter');
+async function run(){
+ const db=new PGlite();
+ Object.assign(process.env,{CRM_MODE:'live',STAFF_MODE:'enabled',OFFICE_LIVE_MODE:'enabled',CRM_DATA_KEY:randomBytes(32).toString('hex'),PASSENGER_REGISTRATION:'enabled'});
+ const client={async query(sql,args){
+  const r=await db.query(sql,args);
+  return {...r,rowCount:r.rows.length||r.affectedRows};
+ },release(){}};
+ const pool={...client,connect:async()=>client};
+ const executablePath=['chromium','google-chrome','chromium-browser','google-chrome-stable'].map(name=>{try{return require('node:child_process').execFileSync('which',[name],{encoding:'utf8'}).trim()}catch{return null}}).find(Boolean);
+ if(!executablePath){await db.close();console.log('Walk-in browser skipped: no Chrome');return;}
+ const browser=await chromium.launch({executablePath});
+ const page=await browser.newPage({serviceWorkers:'block',offline:true,viewport:{width:1280,height:900}});
+ page.setDefaultTimeout(5500);
+ const writes=[];
+ const password=randomBytes(16).toString('hex')+'Za1!';
+ try{
+ const owner=await accounts.bootstrap(pool,'sampleowner',password);
+ assert.ok(owner);
+ const {token}=await accounts.login(pool,owner.username,password);
+ const origin='https://parvangashtcaspian.ir'; // Playwright intercepts every URL below.
+ await page.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url()),path=url.pathname;
+  if(url.origin!==origin)return route.abort();
+  if(path.startsWith('/api/staff/')){
+   const req=Readable.from(request.postDataBuffer()?[request.postDataBuffer()]:[]);
+   req.method=request.method();
+   req.headers={...request.headers(),cookie:'__Host-pgstaff='+token};
+   let reply;
+   await staff.handle(req,{setHeader(){}},url,pool,(_,status,json)=>{reply={status,json}});
+   if(req.method==='POST')writes.push([path,reply.status]);
+   if(reply.status>=400)console.log(path,reply.status);return route.fulfill(reply);
+  }
+  if(path==='/staff.html'||/^\/assets\/[a-z0-9-]+\.(js|css)$/.test(path)||path==='/images/brand/logo-v1.png')return route.fulfill({path:'.'+path});
+  return route.abort();
+ });
+ page.on('dialog',d=>d.accept());
+ page.on('pageerror',e=>console.error(e.message));
+ const tile=async id=>{if(await page.isVisible('#'+id+'Panel'))return;if(await page.isVisible('#crmBack'))await page.click('#crmBack');await page.click('[data-module="'+id+'"]');};
+ const fill=(id,value)=>page.fill('#'+id,value);
+ await page.goto(origin+'/staff.html',{waitUntil:'domcontentloaded'});
+ await tile('counter');
+ await page.selectOption('.crm-kind','rail');
+ await fill('crmPhone','09000000012');
+ await fill('crmName','مسافر آزمایشی گذری');
+ await page.selectOption('#crmChannel','walkin');
+ await page.fill('.crm-count','2');
+ await page.fill('.crm-amount','13400000');
+ await page.check('#crmConsent');
+ await page.click('#crmSave');
+ await page.waitForFunction(()=>document.querySelector('#crmStatus').textContent.includes('ثبت شد'));
+ await tile('customers');
+ await page.locator('#crmCases').getByText('مسافر آزمایشی گذری',{exact:true}).waitFor();
+ const cases=await crm.list(pool,owner,crm.config());
+ assert.equal(cases.length,1);
+ assert.equal(cases[0].channel,'walkin');
+ assert.equal(cases[0].total,13400000);
+ console.log('Customer record and walk-in quote',cases[0].total);
+ await tile('office');
+ const form=page.locator('#officePanel form').first();
+ await form.getByLabel('دسته').selectOption('rent');
+ await form.getByLabel('روش').selectOption('bank');
+ await form.getByLabel('مبلغ تومان').fill('10000000');
+ await form.getByLabel('مرجع رسید').fill('TEST-RENT');
+ await form.getByLabel('شرح سند').fill('پرداخت اجاره آزمایشی');
+ await form.getByRole('button',{name:'ثبت سند واقعی'}).click();
+ await page.waitForFunction(()=>document.querySelector('#msg').textContent.includes('سند واقعی ثبت شد'));
+ await tile('office');
+ await page.locator('#officePanel').getByText(/۱۰٬۰۰۰٬۰۰۰/).first().waitFor();
+ const ledger=await office.list(pool,owner,office.config());
+ assert.equal(ledger.items[0].payload.category,'rent');
+ assert.equal(ledger.summary.expense,10000000);
+ assert.equal(ledger.summary.bank,-10000000);
+ assert.equal(ledger.summary.income,0);
+ console.log('Office ledger',ledger.summary,writes);
+ const costs=require('./inquiry-costs');
+ assert.equal((await costs.list(pool)).length,0);
+ assert.equal((await costs.report(pool)).totals.count,0);
+ const tripId=randomUUID();
+ await pool.query("INSERT INTO travel_inquiries(id,token_hash,trip,status) VALUES($1,$2,$3,'reviewed')",
+  [tripId,randomBytes(32).toString('hex'),JSON.stringify({hotel:'آزمایش سود',adult:2,young:0,child:0,infant:0,nights:2,train:'six'})]);
+ await page.reload();
+ await tile('finance');
+ await page.locator('#costsPanel summary').filter({hasText:'آزمایش سود'}).click();
+ const sheet=page.locator('#costsPanel details').filter({hasText:'آزمایش سود'}).locator('form');
+ for(const [index,value] of [13400000,13400000,0,2000000,2000000,5500000,500000].entries())
+  await sheet.locator('input').nth(index).fill(String(value));
+ await sheet.getByRole('button',{name:'ثبت برگه مالی'}).click();
+ await page.waitForFunction(()=>document.querySelector('#msg').textContent.includes('برگه مالی و تاریخچه'));
+ await tile('finance');
+ await page.locator('#costsPanel').getByText(/۳٬۴۰۰٬۰۰۰/).first().waitFor();
+ const {totals}=await costs.report(pool);
+ assert.equal(totals.completeProfit,3400000);
+ assert.equal(totals.completeCost,10000000);
+ assert.equal(totals.outstanding,0);
+ assert.equal(totals.completeProfit-ledger.summary.expense,-6600000);
+ assert.equal((await costs.history(pool,tripId)).length,1);
+ assert.equal((await office.list(pool,owner,office.config())).summary.income,0);
+ console.log('Reviewed inquiry only',totals);
+ }catch(e){
+ console.error(await page.evaluate(()=>['msg','crmStatus','officePanel'].map(id=>document.getElementById(id)?.innerText.slice(0,800))),writes);
+ throw e;
+ }finally{await browser.close();await db.close()}
+}
+run().catch(e=>{console.error(e.message);process.exitCode=1});
