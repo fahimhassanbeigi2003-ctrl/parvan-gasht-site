@@ -1,0 +1,131 @@
+<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; form-action 'none'; base-uri 'none'">
+<title>رزرو آزمایشی مشهد | پروان گشت کاسپین</title>
+<!-- @@LICENSE@@ -->
+<style>
+@font-face{font-family:V;src:url(data:font/woff2;base64,@@FONT@@);font-weight:100 900}
+*{box-sizing:border-box}body{margin:auto;padding:18px;max-width:970px;background:#f6f3eb;color:#102b42;font:16px/1.85 V,Tahoma,sans-serif}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:18px}header b{margin-left:auto}small{color:#536476}em{font-style:normal;color:#714c11;background:#ffe8b1;padding:4px 12px;border-radius:20px;font-size:14px}
+main{background:white;border-radius:22px;overflow:hidden;box-shadow:0 12px 42px #24314111}
+.banner{background:linear-gradient(90deg,#08213844,#082138fa 78%),url(data:image/webp;base64,@@ART@@) center 52%/cover;color:white;padding:25px}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:28px}h2{font-size:20px}p{font-size:15px}
+article{padding:24px}nav{display:flex;gap:6px;margin-top:16px}
+nav span{flex:1;font-size:14px;border-top:4px solid #ffffff50;padding-top:6px}
+nav .active{border-color:#f6cf83;color:#ffe4ae}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+select,input,button{font:inherit;color:inherit;padding:9px 12px;border:1px solid #ccd4db;border-radius:10px;background:white;max-width:100%}
+select{display:block;width:100%;margin-top:5px}
+button{cursor:pointer;min-height:46px;font-weight:650}button.primary{background:#102b42;color:white;border-color:#102b42}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #bd8934;outline-offset:3px}
+.box{padding:16px;background:#fbf8ef;border:1px solid #eadbb8;border-radius:14px;margin:14px 0}
+.row{border-bottom:1px solid #e6e1d7;padding:7px 0}.row:last-child{border:0}
+footer{margin:16px 0}#note{color:#8e341c}#track{margin-top:16px}
+@media(max-width:600px){body{padding:10px;font-size:14px}.grid{grid-template-columns:1fr;gap:10px}h1{font-size:22px}article,.banner{padding:15px}nav span{font-size:12px}header img{width:38px}button{padding:8px}header{gap:6px}em{font-size:12px;padding:4px 7px}}
+@page{size:A4;margin:13mm}
+@media print{body{padding:0;background:white;font-size:13px}main{box-shadow:none}article{padding:0}.banner,footer,button,#track,#note,small{display:none}.box{break-inside:avoid;padding:9px;margin:7px 0}.row{padding:3px}h2,h3,p{margin:4px 0}header{border-bottom:2px solid #af853b}}
+</style>
+<header><img width="52" alt="" src="data:image/png;base64,@@LOGO@@"><b>پروان گشت کاسپین</b><em>نمونه آزمایشی</em></header>
+<main><div class="banner"><h1>تور ریلی مشهد</h1><p>از انتخاب سفر تا واچر، بدون رزرو یا پرداخت واقعی</p><nav></nav></div>
+<article>
+<form id="trip">
+<div class="grid">
+<label>قطار و مبدأ<select id="train"></select></label>
+<label>هتل<select id="hotel"></select></label>
+<label>تاریخ ورود پیشنهادی به هتل<select id="day"></select></label>
+<label>اقامت<select id="nights"><option value="2">۲ شب</option><option value="4">۴ شب</option></select></label>
+<label>مسافران بزرگسال<select id="count"></select></label>
+<label>پذیرایی پیشنهادی<select id="meal"><option>صبحانه</option><option>سه وعده</option><option>بدون غذا</option></select></label>
+</div>
+<div class="box" id="price"></div>
+<small>نرخ‌ها نمونه‌اند. تاریخ، نوع اتاق و پذیرایی به تأیید هتل وابسته‌اند و در این محاسبه اثری ندارند.</small>
+<footer><button class="primary">بررسی مشخصات و قیمت</button></footer>
+</form>
+<section id="view" hidden></section>
+<p role="status" id="note"></p>
+<details id="track" hidden><summary>پیگیری با کد آزمایشی</summary><input dir="ltr" id="key" aria-label="کد آزمایشی" maxlength="24"> <button id="find">پیگیری</button></details>
+</article></main>
+<footer><small>اطلاعات فقط در حافظه همین صفحه می‌ماند. با بازخوانی پاک می‌شود.</small><button id="reset">شروع دوباره</button></footer>
+<script>
+const data=@@DATA@@;
+const $=id=>document.getElementById(id);
+const fa=n=>n.toLocaleString('fa-IR');
+const money=n=>fa(n)+' تومان';
+const date=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',dateStyle:'long'});
+const now=Date.now();
+function options(id,values){values.forEach((v,i)=>$(id).add(new Option(v,i)))}
+options('train',data.trains.map(x=>x.name+' از '+x.origin));
+options('hotel',data.hotels.map(x=>x.name));
+options('day',Array.from({length:60},(_,i)=>date.format(now+(i+1)*86400000)));
+options('count',Array.from({length:11},(_,i)=>fa(i+1)+' نفر'));
+$('count').value='1';
+$('train').value=String(data.trains.findIndex(x=>x.origin==='قزوین'));
+let stage=0,code='',paid=0,trip,history=[];
+const row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>';
+function quote(){
+ const train=data.trains[$('train').value],hotel=data.hotels[$('hotel').value];
+ const nights=Number($('nights').value),count=Number($('count').value)+1;
+ const unit=hotel.prices[nights===2?0:1][train.rate],total=unit*count;
+ const day=Number($('day').value)+1;
+ const start=date.format(now+day*86400000),end=date.format(now+(day+nights)*86400000);
+ return {train,hotel,nights,count,unit,total,deposit:Math.ceil(total*3/10),start,end,meal:$('meal').value};
+}
+function preview(){
+ const t=quote();
+ $('price').innerHTML=row('کوپه',fa(t.train.beds)+' تخته · '+t.train.company)+row('نرخ هر نفر',money(t.unit))+row('جمع نمونه',money(t.total));
+}
+function action(label,fn,primary=false){
+ const button=document.createElement('button');button.textContent=label;button.className=primary?'primary':'';
+ button.onclick=fn;$('actions').append(button);
+}
+function advance(next,event){
+ if(event)history.push(event);
+ stage=next;render();window.scrollTo(0,0);
+}
+function render(){
+ $('note').textContent='';
+ document.querySelector('nav').innerHTML=['انتخاب','بازبینی','تأیید','قرارداد','پرداخت','اسناد'].map((s,i)=>'<span class="'+(i<=Math.min(stage,5)?'active':'')+'">'+s+'</span>').join('');
+ $('trip').hidden=stage!==0;$('view').hidden=!stage;$('track').hidden=!code;
+ if(!stage){preview();return}
+ const t=trip;
+ const title=['','بازبینی استعلام','در انتظار بررسی کارشناس','پیش‌نویس قرارداد آزمایشی','شبیه‌سازی پرداخت','واچر هتل و رسید تسویه آزمایشی','درخواست لغو شد'][stage];
+ const names=Array.from({length:t.count},(_,i)=>'مسافر نمونه '+fa(i+1)).join('، ');
+ let html='<h2>'+title+'</h2><p>فاقد اعتبار بانکی، اقامتی و حقوقی</p>';
+ if(code)html+=row('کد نمونه','<bdi>'+code+'</bdi>');
+ html+='<div class="box">'+row('مسیر',t.train.origin+' به مشهد · '+t.train.name)+row('بازه پیشنهادی اقامت',t.start+' تا '+t.end)+row('هتل',t.hotel.name+' · '+fa(t.nights)+' شب')+row('درخواست اتاق',fa(Math.ceil(t.count/2))+' اتاق تا دو نفر · '+t.meal)+row('مسافران',names)+'</div>';
+ html+=row('مبلغ کل',money(t.total))+row('پرداخت شبیه‌سازی‌شده',money(paid))+row(stage===6?'قابل پرداخت':'مانده',money(stage===6?0:t.total-paid));
+ if(stage===2)html+='<p>در این تمرین نقش کارشناس را هم شما انجام می‌دهید. ظرفیت واقعی بررسی نمی‌شود.</p>';
+ if(stage===3||stage===5)html+='<div class="box"><h3>شرایط نمونه قرارداد</h3>'+data.terms.map(t=>'<p>'+t+'</p>').join('')+'</div>';
+ if(stage===3)html+='<label><input id="agree" type="checkbox"> متن نمونه را برای ادامه تمرین خواندم.</label>';
+ if(stage===4)html+='<p>هیچ درگاه بانکی باز نمی‌شود. اطلاعات کارت لازم نیست.</p>';
+ if(stage===5)html+='<p>این برگه جایگزین بلیت، تأیید هتل یا رسید بانکی نیست.</p>';
+ if(history.length)html+='<div class="box"><b>تاریخچه تمرین</b><p>'+history.join(' · ')+'</p></div>';
+ $('view').innerHTML=html+'<footer id="actions"></footer>';
+ if(stage===1){
+  action('اصلاح سفر',()=>advance(0));
+  action('ثبت آزمایشی',()=>{code='TEST-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,"0").toUpperCase();advance(2,'ثبت استعلام')},true);
+ }
+ if(stage===2)action('تأیید نمونه توسط کارشناس',()=>advance(3,'تأیید نمونه ظرفیت'),true);
+ if(stage===3){
+  action('ادامه به پرداخت آزمایشی',()=>{if(!$('agree').checked){$('note').textContent='ابتدا مطالعه متن نمونه را تأیید کنید.';return}advance(4,'مطالعه قرارداد')},true);
+  action('چاپ پیش‌نویس',()=>print());
+ }
+ if(stage===4){
+  const balance=paid>0;
+  action((balance?'تسویه ':'بیعانه ۳۰٪ ')+money(balance?t.total-paid:t.deposit),()=>{
+   paid=balance?t.total:t.deposit;advance(balance?5:4,balance?'تسویه نمونه':'بیعانه نمونه');
+  },true);
+  action('آزمون پرداخت ناموفق',()=>{$('note').textContent='پرداخت ناموفق بود. مانده تغییر نکرد.'});
+ }
+ if(stage>=2&&stage<=4&&!paid)action('لغو آزمایشی',()=>advance(6,'لغو پیش از پرداخت'));
+ if(stage===5)action('چاپ یا ذخیره PDF',()=>print(),true);
+}
+$('trip').onchange=preview;
+$('trip').onsubmit=e=>{e.preventDefault();trip=quote();advance(1)};
+$('find').onclick=()=>{$('note').textContent=code&&$('key').value.trim().toUpperCase()===code?history.join(' · '):'این کد در تمرین جاری پیدا نشد.'};
+$('reset').onclick=()=>{code='';paid=0;history=[];trip=null;$('key').value='';$('view').replaceChildren();$('trip').reset();$('count').value='1';$('train').value=String(data.trains.findIndex(x=>x.origin==='قزوین'));advance(0)};
+render();
+</script></html>

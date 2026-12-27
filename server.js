@@ -41,6 +41,11 @@ const server = http.createServer(async (req,res) => {
     if (await admin(req,res,url,pool,send)) return;
     if (await liveInquiry.handle(req,res,url,pool,send)) return;
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res,405,{error:'method_not_allowed'});
+    if(url.pathname==='/booking-lab.html'){
+      const html=require('./booking-lab')();
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'});
+      return res.end(req.method==='HEAD'?undefined:html);
+    }
     if (Object.hasOwn(fontFiles,url.pathname)) {
       const file = path.join(root,'node_modules','@fontsource-variable','vazirmatn','files',fontFiles[url.pathname]);
       try {
