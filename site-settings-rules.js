@@ -44,8 +44,20 @@ function render(html,page,value,heroImage=null){
  ]);
  // These plain strings are only replaced inside the known HTML elements, not arbitrary scripts.
  if(page==='index.html'){
+  // Read the active template so edits to the Persian copy do not break settings.
+  function bind(pattern,replacement){
+   const current=html.match(pattern)?.[0];
+   if(current)pairs.set(current,replacement);
+  }
+  bind(/<h1 data-home-title>[\s\S]*?<\/h1>/,'<h1 data-home-title>'+escapeHtml(v.heroTitle)+'<br><span>'+escapeHtml(v.heroHighlight)+'</span> '+escapeHtml(v.heroEnd)+'</h1>');
+  bind(/<p data-home-description>[^<]*<\/p>/,'<p data-home-description>'+escapeHtml(v.heroDescription)+'</p>');
+  bind(/<title>[^<]*<\/title>/,'<title>'+escapeHtml(v.seoTitle)+'</title>');
+  for(const [attr,key] of [['name="description"','seoDescription'],['property="og:title"','seoTitle'],['property="og:description"','seoDescription']]){
+   bind(new RegExp('<meta '+attr+' content="[^"]*">'),'<meta '+attr+' content="'+escapeHtml(v[key])+'">');
+  }
   if(heroImage&&v.heroImageSlot!=='0'&&String(heroImage.slot)===v.heroImageSlot&&/^[a-f0-9-]{36}$/.test(heroImage.version||'')){
    const src='/api/gallery-image?slot='+v.heroImageSlot+'&v='+heroImage.version;
+   html=html.replace('<link rel="preload" as="image" href="/images/brand/hero-train-v1.webp"', '<link rel="preload" as="image" href="'+escapeHtml(src)+'"');
    html=html.replace('data-hero-art="default"','data-hero-art="gallery" style="--hero-art:url(\''+escapeHtml(src)+'\')"');
   }
   pairs.set('<h1>سفر مشهد را<br><span>با خیال آسوده</span> برنامه‌ریزی کنید</h1>','<h1>'+escapeHtml(v.heroTitle)+'<br><span>'+escapeHtml(v.heroHighlight)+'</span> '+escapeHtml(v.heroEnd)+'</h1>');
