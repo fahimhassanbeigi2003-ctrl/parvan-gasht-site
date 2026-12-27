@@ -33,7 +33,64 @@ function aggregate(rows,field,dict={}){const m=new Map();for(const x of rows){co
 function render(b){
  $('dashboard').replaceChildren();$('roleTitle').textContent=roles[b.account.role]+' | '+b.account.username;
  if(b.acquisition){const s=section('آمار تقاضا و جذب مشتری','acquisitionPanel');graph(s,'درخواست به تفکیک هتل',aggregate(b.acquisition,'hotel'));graph(s,'نحوه آشنایی',aggregate(b.acquisition,'channel',ParvanStay.channels));graph(s,'وضعیت درخواست‌ها',aggregate(b.acquisition,'status',labels));}
- if(b.inquiries){const s=section('مدیریت درخواست‌های اخیر','onlinePanel');for(const x of b.inquiries){const t=x.trip,el=card(s,t.hotel,[labels[x.status]||x.status,'شناسه: '+x.id,fmt(t.adult+t.young+t.child+t.infant)+' مسافر | '+fmt(t.nights)+' شب',ParvanStay.roomLabel(t.roomPlan),ParvanStay.mealLabel(t.mealPlan??'pending',t.nights)]);if(t.promotion?.active)el.append(text('p',t.promotion.label+' | '+cash(t.promotion.perPerson)+' به ازای هر مسافر دارای تعرفه'));if(x.history?.some(h=>h.kind==='cancel_request')){
+ if(b.inquiries){const s=section('مدیریت درخواست‌های اخیر','onlinePanel');const show=text('button','مشاهده صف استعلام کانترها');
+ const queue=document.createElement('div');
+ let offset=0;
+ s.append(show,queue);
+ show.onclick=async()=>{
+  show.disabled=true;
+  queue.replaceChildren();
+  try{
+   const {items}=await api('service-requests?offset='+offset);
+   const changePage=delta=>{offset+=delta;show.click();};
+   if(offset){
+    const prev=text('button','صفحه قبل');
+    prev.onclick=()=>changePage(-50);
+    queue.append(prev);
+   }
+   if(!items.length)queue.append(text('p','استعلامی ثبت نشده است.'));
+   for(const x of items.slice(0,50)){
+    const row=card(queue,x.service+' | '+x.origin+' به '+x.destination,
+     [labels[x.status],x.date+' · '+fmt(x.count)+' مسافر',x.mobile,'شناسه: '+x.id]);
+    if(b.grants.includes('crm.read')){
+     const lookup=text('button','سوابق مشتری با این شماره');
+     const history=document.createElement('div');
+     row.append(lookup,history);
+     lookup.onclick=async()=>{
+      if(history.childElementCount){history.replaceChildren();return;}
+      lookup.disabled=true;
+      try{
+       const {item}=await api('crm',{action:'lookup',phone:x.mobile});
+       if(!item){history.append(text('p','برای این شماره مشتری ثبت نشده است.'));return;}
+       const result=await api('crm?customer='+encodeURIComponent(item.id));
+       history.append(text('strong',item.name+' · '+fmt(result.items.length)+' پرونده اخیر'));
+       for(const entry of result.items){
+        const date=new Date(entry.created_at).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'});
+        history.append(text('p',date+' · '+(crmChannels[entry.channel]||entry.channel)+' · '+cash(entry.total)));
+       }
+      }catch(error){note(error.message);}finally{lookup.disabled=false;}
+     };
+    }
+    if(!b.grants.includes('bookings.review'))continue;
+    for(const to of ({new:['reviewing','closed'],reviewing:['reviewed','closed'],reviewed:['reviewing','closed']})[x.status]||[]){
+     const action=text('button',labels[to]);
+     action.onclick=async()=>{
+      if(!confirm('وضعیت استعلام به «'+labels[to]+'» تغییر کند؟'))return;
+      action.disabled=true;
+      try{await api('review',{service:true,id:x.id,from:x.status,to,revision:x.revision});show.click();}
+      catch(error){note(error.message);action.disabled=false;}
+     };
+     row.append(action);
+    }
+   }
+   if(items.length>50){
+    const next=text('button','صفحه بعد');
+    next.onclick=()=>changePage(50);
+    queue.append(next);
+   }
+  }catch(error){note(error.message);}finally{show.disabled=false;}
+ };
+ for(const x of b.inquiries){const t=x.trip,el=card(s,t.hotel,[labels[x.status]||x.status,'شناسه: '+x.id,fmt(t.adult+t.young+t.child+t.infant)+' مسافر | '+fmt(t.nights)+' شب',ParvanStay.roomLabel(t.roomPlan),ParvanStay.mealLabel(t.mealPlan??'pending',t.nights)]);if(t.promotion?.active)el.append(text('p',t.promotion.label+' | '+cash(t.promotion.perPerson)+' به ازای هر مسافر دارای تعرفه'));if(x.history?.some(h=>h.kind==='cancel_request')){
  const flag=text('strong','درخواست بررسی لغو توسط مسافر');
  flag.style.cssText='display:block;background:#fff2cd;color:#603d00;padding:10px;border-radius:10px';
  el.prepend(flag);

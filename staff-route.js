@@ -3,6 +3,7 @@ const crypto=require('node:crypto'),accounts=require('./staff-accounts'),policy=
 const costs=require('./inquiry-costs'),archive=require('./private-accounting-archive'),crm=require('./crm-counter'),office=require('./office-ledger'),paymentPilot=require('./nextpay-pilot');
 const archiveReview=require('./private-archive-review'),officeLive=require('./office-live-ledger');
 const history=require('./operational-history'),cleanup=require('./synthetic-cleanup');
+const desk=require('./service-desk');
 const manifest=require('./inquiry-passengers');
 const club=require('./birthday-club');
 const COOKIE='__Host-pgstaff';
@@ -54,6 +55,13 @@ async function handle(req,res,url,pool,send){
    if(req.method==='GET')return reply(200,await cleanup.run(pool,actor));
    if(b.confirmed!==true||b.scope!=='synthetic-only')return reply(400,{error:'invalid_input'});
    return reply(200,await cleanup.run(pool,actor,true));
+  }
+  if(path==='/api/staff/service-requests'&&req.method==='GET'){
+   if(!can('bookings.read'))return reply(403,{error:'forbidden'});
+   const cfg=manifest.config();if(!cfg)return reply(503,{error:'not_ready'});
+   const offset=Number(url.searchParams.get('offset'));
+   if(!Number.isSafeInteger(offset)||offset<0)return reply(400,{error:'invalid_input'});
+   return reply(200,{items:await desk.list(pool,cfg,offset)});
   }
   if(path==='/api/staff/inquiry-passengers'&&req.method==='GET'){
    if(!can('bookings.read'))return reply(403,{error:'forbidden'});
@@ -132,7 +140,7 @@ async function handle(req,res,url,pool,send){
   if(path==='/api/staff/review'&&req.method==='POST'){
    if(!can('bookings.review'))return reply(403,{error:'forbidden'});
    if(!rules.idValid(b.id)||!Number.isSafeInteger(b.revision)||b.revision<1||!rules.transition(b.from,b.to))return reply(400,{error:'invalid_input'});
-   const item=await inquiries.update(pool,b);return item?reply(200,{item}):reply(409,{error:'changed'});
+   const item=b.service===true?await desk.review(pool,b,actor.id):await inquiries.update(pool,b);return item?reply(200,{item}):reply(409,{error:'changed'});
   }
   if(path==='/api/staff/site-settings'){
    if(!can('content.manage'))return reply(403,{error:'forbidden'});

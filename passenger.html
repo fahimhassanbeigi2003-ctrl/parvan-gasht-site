@@ -12,6 +12,7 @@ $('copyRef').onclick=async()=>{try{await navigator.clipboard.writeText($('ref').
 function field(l,v){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=l;dd.textContent=v;$('trip').append(dt,dd)}
 function cancellation(token,trip){
  const button=$('cancelRequest'),state=$('cancelState');
+ button.parentElement.hidden=!!trip.serviceRequest;
  const sent='درخواست بررسی لغو ثبت شد. برای تعیین جریمه و تأیید نهایی با دفتر هماهنگ کنید.';
  button.hidden=trip.status==='closed'||!!trip.cancellationRequested;
  button.disabled=false;

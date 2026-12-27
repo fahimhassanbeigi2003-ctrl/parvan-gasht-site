@@ -67,9 +67,22 @@ function pdfFixture(kind){
  return '<!doctype html><html lang="fa" dir="rtl" class="control-page"><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/brand-v4.css"><link rel="stylesheet" href="/assets/parvan-experience-v1.css"></head><body class="pg-export-printing"><div id="pgPrintSheet"></div><script src="/assets/inquiry-v2.js"></script><script src="/assets/operations-documents-v1.js"></script><script src="/assets/mother-system-v1.js"></script><script src="/assets/operations-documents-ui-v1.js"></script><script>const d=ParvanDocuments.document('+JSON.stringify(base)+');if(!d)throw Error("fixture");document.getElementById("pgPrintSheet").append(ParvanOpsUI.docSheet(d));</script></body></html>';
 }
 
+const {PGlite}=require('@electric-sql/pglite');
+const db=new PGlite();
+const pool={async query(sql,args){
+ const result=await db.query(sql,args);
+ return {...result,rowCount:result.affectedRows};
+}};
+Object.assign(process.env,{CRM_MODE:'live',CRM_DATA_KEY:testKey,PASSENGER_REGISTRATION:'enabled',INQUIRY_MODE:'pilot'});
 const server=http.createServer((req,res)=>{try{
  const u=new URL(req.url,'http://127.0.0.1'),rel=u.pathname==='/'?'index.html':u.pathname.slice(1);
  if(u.pathname==='/__pdf-test'&&['receipt','voucher','contract'].includes(u.searchParams.get('kind'))){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(pdfFixture(u.searchParams.get('kind')));}
+ if(['/api/inquiries/service','/api/inquiries/track'].includes(u.pathname)){
+  req.headers.origin='https://parvangashtcaspian.ir';
+  return require('./live-inquiry-route').handle(req,res,u,pool,(r,status,item)=>{
+   r.writeHead(status,{'Content-Type':'application/json'});r.end(JSON.stringify(item));
+  });
+ }
  if(u.pathname==='/api/inquiries/availability'){res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify({enabled:true,identityRequired:true}));}
  if(u.pathname.startsWith('/api/')){res.writeHead(503,{'Content-Type':'application/json'});return res.end('{}');}
  let f=path.join(process.cwd(),rel);if(rel.startsWith('fonts/'))f=path.join(process.cwd(),'node_modules','@fontsource-variable','vazirmatn','files',path.basename(rel).replace('.woff2','-wght-normal.woff2'));
@@ -96,11 +109,41 @@ async function main(){
  console.log('Browser smoke:',url,size,state.modules||'home');
  await page.close();
  }
+ const desk=require('./service-desk');
+ const cfg=require('./inquiry-passengers').config();
+ const day=require('./passenger-rules');
+ const date=day.str(day.jalali(new Date(Date.now()+86400000*10)));
+ for(const kind of ['foreign','domestic','air','rail']){
+  const page=await localPage('/services.html?kind='+kind,'390,844');
+  page.setDefaultTimeout(7000);
+  assert.equal(await page.inputValue('[name=kind]:checked'),kind);
+  for(const [key,value] of Object.entries({origin:'قزوین',destination:'وان',mobile:'09000000001',date}))
+   await page.fill('[name='+key+']',value);
+  await page.check('[name=consent]');
+  await page.click('#send');
+  await page.waitForSelector('#success');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const token=await page.inputValue('#code');
+  const [item]=await desk.list(pool,cfg);
+  assert.equal(item.mobile,'09000000001');
+  assert.equal(item.destination,'وان');
+  const change={id:item.id,revision:item.revision,from:'new',to:'reviewing'};
+  assert.ok(await desk.review(pool,change,'test'));
+  assert.ok(!await desk.review(pool,change,'test'));
+  await page.goto(base+'/passenger.html');
+  await page.fill('#code',token);
+  await page.click('#submit');
+  await page.waitForSelector('#result');
+  assert.ok((await page.textContent('#ref')).includes(item.id));
+  assert.equal(await page.isVisible('#cancelRequest'),false);
+  await page.close();
+  console.log('Desk request and tracking:',kind);
+ }
  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'pg-pdf-'));try{for(const kind of ['receipt','voucher','contract']){const file=path.join(dir,kind+'.pdf');const page=await localPage('/__pdf-test?kind='+kind);
  await page.evaluate(()=>document.fonts.ready);
  await page.pdf({path:file,preferCSSPageSize:true,printBackground:true});
  await page.close();
  const bytes=fs.readFileSync(file);assert.ok(bytes.subarray(0,5).toString()==='%PDF-'&&bytes.length>10000,kind+' PDF missing');const pages=(bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;assert.equal(pages,1,kind+' sample page count');console.log('PDF browser export:',kind,pages+' page',bytes.length+' bytes');}}finally{fs.rmSync(dir,{recursive:true,force:true});}
- }finally{await chrome.close();await new Promise(r=>server.close(r));}
+ }finally{await db.close();await chrome.close();await new Promise(r=>server.close(r));}
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;});
