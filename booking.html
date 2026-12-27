@@ -100,13 +100,30 @@ input[type=text],input[type=tel]{min-height:46px;border-radius:11px;font-size:16
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="/assets/brand-v4.css">
-<link rel="stylesheet" href="/assets/sales-support-v1.css?v=2"><link rel="stylesheet" href="/assets/hotel-display-v2.css"><link rel="stylesheet" href="/assets/party-quote-v1.css"><link rel="stylesheet" href="/assets/parvan-experience-v1.css?v=3"><link rel="stylesheet" href="/assets/public-experience-v1.css?v=2"><link rel="stylesheet" href="/assets/campaign-v1.css"><style id="pv-booking-refine">.booking-page header{background:#fff!important;color:#173044!important;border:1px solid #e4ddce!important;border-bottom:3px solid #b78d42!important;box-shadow:none!important;padding:18px!important}.booking-page header p{color:#536579!important}.pv-book-nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:16px}.pv-book-nav a{color:#173044;text-decoration:none;font-size:14px;padding:8px 0}.booking-page .brandline{display:flex;align-items:center;gap:12px}.booking-page .brandline img{width:58px;height:58px;object-fit:contain}.booking-page header h1{font-size:clamp(22px,4vw,30px)}.booking-page select{max-width:100%;min-height:44px;font:inherit;color:#173044;background:#fff;border:1px solid #ded5c3;border-radius:10px}.booking-page .pg-saturday-banner{position:static!important;transform:none!important;margin:12px 0!important}.booking-page .pg-steps{margin-block:20px!important}@media(max-width:420px){.booking-page .wrap{padding-inline:12px}.booking-page .pv-book-nav{gap:6px 12px}.booking-page .pv-book-nav a{font-size:12px}}</style></head>
+<link rel="stylesheet" href="/assets/sales-support-v1.css?v=2"><link rel="stylesheet" href="/assets/hotel-display-v2.css"><link rel="stylesheet" href="/assets/party-quote-v1.css"><link rel="stylesheet" href="/assets/parvan-experience-v1.css?v=3"><link rel="stylesheet" href="/assets/public-experience-v1.css?v=2"><link rel="stylesheet" href="/assets/campaign-v1.css"><style id="pv-booking-refine">.booking-page header{background:#fff!important;color:#173044!important;border:1px solid #e4ddce!important;border-bottom:3px solid #b78d42!important;box-shadow:none!important;padding:18px!important}.booking-page header p{color:#536579!important}.pv-book-nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:16px}.pv-book-nav a{color:#173044;text-decoration:none;font-size:14px;padding:8px 0}.booking-page .brandline{display:flex;align-items:center;gap:12px}.booking-page .brandline img{width:58px;height:58px;object-fit:contain}.booking-page header h1{font-size:clamp(22px,4vw,30px)}.booking-page select{max-width:100%;min-height:44px;font:inherit;color:#173044;background:#fff;border:1px solid #ded5c3;border-radius:10px}.booking-page .pg-saturday-banner{position:static!important;transform:none!important;margin:12px 0!important}.booking-page .pg-steps{margin-block:20px!important}@media(max-width:420px){.booking-page .wrap{padding-inline:12px}.booking-page .pv-book-nav{gap:6px 12px}.booking-page .pv-book-nav a{font-size:12px}}</style><style>
+#railGuide{background:#fffbef;color:#102b47;border:1px solid #d6bb79;border-radius:16px;padding:14px;margin:14px 0;line-height:1.9}
+#railGuide summary{cursor:pointer;font-weight:800}
+#railChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px;margin:12px 0}
+#railChoices button{font:inherit;text-align:right;background:white;color:#102b47;padding:12px;border:1px solid #c8ced5;border-radius:12px;cursor:pointer}
+#railChoices span{display:block;font-size:.88em}
+#railChoices button[aria-pressed=true]{background:#102b47;color:white;border-color:#bf973c;box-shadow:inset 0 4px #dcb959}
+#railChoices button:focus-visible{outline:3px solid #976411;outline-offset:2px}
+</style></head>
 <body>
 <div class="wrap">
 <header><nav class="pv-book-nav" aria-label="دسترسی سریع"><a href="/">صفحه اصلی</a><a href="/passenger.html">پیگیری سفارش</a><a href="/portal.html">پنل کاربران</a></nav><div class="brandline"><img src="/images/brand/logo-v1.png" alt="لوگوی پروان گشت کاسپین"><div><h1>رزرو تور مشهد</h1><p>قطار، اقامت و خدمات سفر در یک مسیر مشخص</p></div></div></header>
 
 <p><a href="/offers.html">باشگاه مشتریان؛ هدیه ماه‌عسل، تولد و تخفیف‌های ویژه</a></p><div class="pg-saturday-banner"><strong>تخفیف شنبه‌های پروان گشت</strong><span>هر شنبه به وقت ایران، ثبت درخواست تور مشهد با ۱۸۴٬۰۰۰ تومان تخفیف برای هر مسافر دارای تعرفه؛ نوزاد رایگان مستثنا است. مبلغ و ظرفیت نهایی پس از تأیید آژانس.</span></div><ol class="pg-steps" aria-label="مراحل استعلام"><li><b>۱</b>قطار و اقامت</li><li><b>۲</b>هتل و مسافران</li><li><b>۳</b>بررسی مبلغ</li><li><b>۴</b>ثبت و پیگیری</li></ol><p class="transfer-note" id="rateStatus" role="status">در حال بررسی نرخ‌نامه آژانس...</p><p class="transfer-note" id="transferNote">درخواست اولیه؛ نرخ‌های منتشرشده از پنل آژانس دریافت می‌شوند و مبلغ قطعی پس از استعلام اعلام می‌شود. اطلاعات هویتی در این فرم دریافت نمی‌شود.</p>
 <h2 data-step="۱">قطار و مدت اقامت</h2>
+<details id="railGuide">
+<summary>مقایسه قطارها بر اساس مبدأ، کوپه و ساعت حرکت</summary>
+<label for="railOrigin">ایستگاه مبدأ</label>
+<select id="railOrigin"><option value="">همه ایستگاه‌ها</option></select>
+<div id="railChoices"></div>
+<small>ساعت‌ها تقریبی‌اند. انتخاب قطار، نرخ هتل‌ها را به‌روز می‌کند. برای کوپه دربست و خدمات پذیرایی، پیش از صدور تأیید آژانس را بگیرید.</small>
+<details><summary>پیش‌فروش و کنسلی</summary>
+<p>ثبت استعلام در دوره پیش‌فروش تضمین ظرفیت نیست. برای لغو، کد پیگیری و تاریخ سفر را آماده کنید و پیش از تأیید نهایی، مبلغ جریمه و زمان بازگشت وجه را از آژانس بپرسید.</p>
+<a href="/passenger.html">پیگیری سفارش</a></details></details>
 <div class="lbl">قطار</div>
 <div class="seg t4" id="trains"></div><section class="pv-rail-card"><label class="fl" for="railExact">قطار و مبدأ پیشنهادی</label><select id="railExact"><option value="">هنوز انتخاب نشده</option></select><div id="railTimes" aria-live="polite"></div><small>ساعت‌ها مطابق نرخ‌نامه اولیه، مشروط به ظرفیت و تأیید آژانس هستند. ساعت رسیدن به مقصد هنوز اعلام نشده است.</small></section>
 <div class="lbl">مدت اقامت</div>
@@ -173,8 +190,42 @@ $('hotels').onchange=function(e){if(!e.target.matches('input[name=h]'))return;S.
 
 function currentQuote(){const h=HOTELS[S.hotel];return h?ParvanQuote.calculate(price(h),currentParty(),{saturday:ParvanQuote.saturday()}):null;}
 function drawSum(){ParvanQuote.draw($('sum'),currentQuote());drawStay();}
+const originFilter = $('railOrigin');
+for (const city of new Set(ParvanRail.rows.map(row => row.origin))) {
+  originFilter.add(new Option(city, city));
+}
+function compareTrains(){
+  const cards = [];
+  for (const row of ParvanRail.rows) {
+    if (originFilter.value && row.origin !== originFilter.value) continue;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.dataset.rail = row.id;
+    card.setAttribute('aria-pressed', String(row.id === $('railExact').value));
+    const title = document.createElement('strong');
+    title.textContent = row.name + ' از ' + row.origin;
+    card.append(title);
+    for (const line of [row.company, fa(row.stars)+' ستاره · کوپه '+fa(row.beds)+' تخته',
+      'رفت '+row.departOut+' · برگشت '+row.departBack]) {
+      const detail = document.createElement('span');
+      detail.textContent = line.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+      card.append(detail);
+    }
+    card.onclick = () => {
+      S.train = ParvanFlow.trains.indexOf(row.group);
+      drawAll();
+      $('railExact').value = row.id;
+      $('railExact').dispatchEvent(new Event('change'));
+      $('railGuide').open = false;
+      $('railExact').focus();
+    };
+    cards.push(card);
+  }
+  $('railChoices').replaceChildren(...cards);
+}
+originFilter.onchange = compareTrains;
 function drawRail(){const select=$('railExact'),old=select.value,rows=ParvanRail.options(ParvanFlow.trains[S.train]);select.replaceChildren(new Option('هنوز انتخاب نشده', ''));for(const x of rows)select.add(new Option(ParvanRail.label(x),x.id));if(rows.some(x=>x.id===old))select.value=old;else if(rows.length===1)select.value=rows[0].id;drawRailTimes();}
-function drawRailTimes(){const x=ParvanRail.get($('railExact').value),el=$('railTimes');el.replaceChildren();if(!x)return;for(const [a,b] of [['مسیر رفت',x.origin+' ← '+x.destination],['حضور در ایستگاه مبدأ',x.presentOut],['حرکت رفت',x.departOut],['مسیر برگشت',x.destination+' ← '+x.origin],['حضور در ایستگاه برگشت',x.presentBack],['حرکت برگشت',x.departBack]]){const p=document.createElement('p');p.textContent=a+' : '+b.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);el.append(p)}}
+function drawRailTimes(){compareTrains();const x=ParvanRail.get($('railExact').value),el=$('railTimes');el.replaceChildren();if(!x)return;for(const [a,b] of [['مسیر رفت',x.origin+' ← '+x.destination],['حضور در ایستگاه مبدأ',x.presentOut],['حرکت رفت',x.departOut],['مسیر برگشت',x.destination+' ← '+x.origin],['حضور در ایستگاه برگشت',x.presentBack],['حرکت برگشت',x.departBack]]){const p=document.createElement('p');p.textContent=a+' : '+b.replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);el.append(p)}}
 $('railExact').onchange=()=>{drawRailTimes();drawSum();};
 function drawAll(){drawCtl();drawRail();drawHotels();drawSum()}
 
