@@ -45,8 +45,25 @@ function browserDriver(){
  }catch(e){document.body.dataset.smoke='failed';document.body.dataset.reason=String(e.message).slice(0,200);}
  });
 }
-function publicDriver(){window.addEventListener('load',()=>{try{const check=(v,m)=>{if(!v)throw Error(m)};check(document.querySelector('a[href="/portal.html"]'),'portal link');check(document.querySelector('.pg-home-nav'),'home nav');check(!document.querySelector('.header a[href^="tel:028"]'),'no office landline in header');check(document.querySelector('.pg-saturday-banner'),'Saturday banner');check(document.querySelector('.brand img').naturalWidth>0,'logo image');check(document.querySelector('.pg-brand-name strong').textContent.includes('پروان گشت کاسپین'),'brand text');check(!document.querySelector('.header .pg-foreign-strip'),'no phone strip');const tiles=[...document.querySelectorAll('.pg-journey-tile')];check(tiles.length===4&&tiles.every(x=>x.querySelector('.pg-journey-title svg')),'aligned service icons');check(tiles[0].getBoundingClientRect().top===tiles[1].getBoundingClientRect().top,'service grid');const support=document.querySelector('#support-contacts .pv-contact-card:first-child');check(support&&support.querySelector('a[href="tel:09398220939"]')&&support.querySelector('a[href="tel:09397220939"]'),'both support numbers');check(document.querySelectorAll('#support-contacts .pv-contact-card').length===4,'four contact cards');check(document.querySelector('.pg-footer-phones').children.length===5,'footer phone rows');check(document.querySelector('.pg-club-box a[href="/offers.html"]'),'club offers link');check(getComputedStyle(document.querySelector('.pg-brand-name strong')).color==='rgb(17, 42, 62)','dark readable brand');if(innerWidth<701){document.getElementById('menuToggle').click();check(document.getElementById('mainNav').classList.contains('open'),'mobile menu');}const d=document.getElementById('travelDate');d.value='14051002';d.dispatchEvent(new Event('input',{bubbles:true}));check(d.value==='۱۴۰۵/۱۰/۰۲','public date');check(document.documentElement.scrollWidth<=innerWidth+3,'horizontal overflow');document.body.dataset.smoke='passed'}catch(e){document.body.dataset.smoke='failed';document.body.dataset.reason=String(e.message).slice(0,200)}});}
-function bookingDriver(){window.addEventListener('load',async()=>{const wait=()=>new Promise(r=>setTimeout(r,25));try{const $=id=>document.getElementById(id);const check=(v,m)=>{if(!v)throw Error(m)};for(let i=0;i<80&&$('onlineInquiry').hidden;i++)await wait();check(!$('onlineInquiry').hidden,'registration enabled');check($('passengerRegistration').querySelector('[data-key="phone"]'),'phone');check($('passengerRegistration').querySelector('[data-key="city"]'),'city');check($('passengerRegistration').querySelector('[data-key="station"]'),'station');check($('passengerRegistration').querySelector('input[type="checkbox"]')&&!$('passengerRegistration').querySelector('input[type="checkbox"]').checked,'optional birthday consent unchecked');const n=$('passengerRegistration').querySelectorAll('fieldset').length;check(n>0,'passenger cards');$('plus').click();check($('passengerRegistration').querySelectorAll('fieldset').length===n+1,'dynamic passenger card');check($('passengerRegistration').querySelectorAll('[data-key="nationalId"]').length===n+1,'national IDs');check(document.documentElement.scrollWidth<=innerWidth+3,'horizontal overflow');document.body.dataset.smoke='passed';}catch(e){document.body.dataset.smoke='failed';document.body.dataset.reason=String(e.message).slice(0,200);}});}
+function publicDriver(){window.addEventListener('load',()=>{try{const check=(v,m)=>{if(!v)throw Error(m)};const primary=document.querySelector('.hero-actions a[href="#booking"]');
+check(primary&&primary.getBoundingClientRect().bottom<=innerHeight,'visible booking action');
+check(document.querySelector('.hero-actions a[href="/services.html"]'),'desk link');
+check(getComputedStyle(document.querySelector('.pg-office-links a')).color==='rgb(23, 48, 68)','office link contrast');
+check(getComputedStyle(document.querySelector('.hero-side')).backgroundImage.includes('hero-train-v1.webp'),'preloaded hero');
+check(document.querySelector('a[href="/portal.html"]'),'portal link');check(document.querySelector('.pg-home-nav'),'home nav');check(!document.querySelector('.header a[href^="tel:028"]'),'no office landline in header');check(document.querySelector('.pg-saturday-banner'),'Saturday banner');check(document.querySelector('.brand img').naturalWidth>0,'logo image');check(document.querySelector('.pg-brand-name strong').textContent.includes('پروان گشت کاسپین'),'brand text');check(!document.querySelector('.header .pg-foreign-strip'),'no phone strip');const tiles=[...document.querySelectorAll('.pg-journey-tile')];check(tiles.length===4&&tiles.every(x=>x.querySelector('.pg-journey-title svg')),'aligned service icons');check(tiles[0].getBoundingClientRect().top===tiles[1].getBoundingClientRect().top,'service grid');const support=document.querySelector('#support-contacts .pv-contact-card:first-child');check(support&&support.querySelector('a[href="tel:09398220939"]')&&support.querySelector('a[href="tel:09397220939"]'),'both support numbers');check(document.querySelectorAll('#support-contacts .pv-contact-card').length===4,'four contact cards');check(document.querySelector('.pg-footer-phones').children.length===5,'footer phone rows');check(document.querySelector('.pg-club-box a[href="/offers.html"]'),'club offers link');check(getComputedStyle(document.querySelector('.pg-brand-name strong')).color==='rgb(17, 42, 62)','dark readable brand');if(innerWidth<701){document.getElementById('menuToggle').click();check(document.getElementById('mainNav').classList.contains('open'),'mobile menu');}const d=document.getElementById('travelDate');d.value='14051002';d.dispatchEvent(new Event('input',{bubbles:true}));check(d.value==='۱۴۰۵/۱۰/۰۲','public date');check(document.documentElement.scrollWidth<=innerWidth+3,'horizontal overflow');document.body.dataset.smoke='passed'}catch(e){document.body.dataset.smoke='failed';document.body.dataset.reason=String(e.message).slice(0,200)}});}
+function bookingDriver(){window.addEventListener('load',async()=>{const wait=()=>new Promise(r=>setTimeout(r,25));try{const $=id=>document.getElementById(id);const check=(v,m)=>{if(!v)throw Error(m)};for(let i=0;i<80&&$('onlineInquiry').hidden;i++)await wait();check(!$('onlineInquiry').hidden,'registration enabled');
+const original = $('railExact').value;
+check($('railChoices').children.length === ParvanRail.rows.length, 'all routes');
+$('railOrigin').value = 'رشت';
+$('railOrigin').dispatchEvent(new Event('change'));
+check($('railChoices').children.length === 2, 'origin filter');
+$('railGuide').open = true;
+$('railChoices').querySelector('[data-rail="zendegi-rasht"]').click();
+check($('railExact').value === 'zendegi-rasht' && $('railTimes').textContent.includes('رشت'), 'specific route');
+$('railOrigin').value = '';
+$('railOrigin').dispatchEvent(new Event('change'));
+$('railChoices').querySelector('[data-rail="'+original+'"]').click();
+check($('passengerRegistration').querySelector('[data-key="phone"]'),'phone');check($('passengerRegistration').querySelector('[data-key="city"]'),'city');check($('passengerRegistration').querySelector('[data-key="station"]'),'station');check($('passengerRegistration').querySelector('input[type="checkbox"]')&&!$('passengerRegistration').querySelector('input[type="checkbox"]').checked,'optional birthday consent unchecked');const n=$('passengerRegistration').querySelectorAll('fieldset').length;check(n>0,'passenger cards');$('plus').click();check($('passengerRegistration').querySelectorAll('fieldset').length===n+1,'dynamic passenger card');check($('passengerRegistration').querySelectorAll('[data-key="nationalId"]').length===n+1,'national IDs');check(document.documentElement.scrollWidth<=innerWidth+3,'horizontal overflow');document.body.dataset.smoke='passed';}catch(e){document.body.dataset.smoke='failed';document.body.dataset.reason=String(e.message).slice(0,200);}});}
 
 const wrap=f=>'<script>('+f.toString()+')()</script>';
 
@@ -55,9 +72,22 @@ function pdfFixture(kind){
  return '<!doctype html><html lang="fa" dir="rtl" class="control-page"><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/brand-v4.css"><link rel="stylesheet" href="/assets/parvan-experience-v1.css"></head><body class="pg-export-printing"><div id="pgPrintSheet"></div><script src="/assets/inquiry-v2.js"></script><script src="/assets/operations-documents-v1.js"></script><script src="/assets/mother-system-v1.js"></script><script src="/assets/operations-documents-ui-v1.js"></script><script>const d=ParvanDocuments.document('+JSON.stringify(base)+');if(!d)throw Error("fixture");document.getElementById("pgPrintSheet").append(ParvanOpsUI.docSheet(d));</script></body></html>';
 }
 
+const {PGlite}=require('@electric-sql/pglite');
+const db=new PGlite();
+const pool={async query(sql,args){
+ const result=await db.query(sql,args);
+ return {...result,rowCount:result.affectedRows};
+}};
+Object.assign(process.env,{CRM_MODE:'live',CRM_DATA_KEY:testKey,PASSENGER_REGISTRATION:'enabled',INQUIRY_MODE:'pilot'});
 const server=http.createServer((req,res)=>{try{
  const u=new URL(req.url,'http://127.0.0.1'),rel=u.pathname==='/'?'index.html':u.pathname.slice(1);
  if(u.pathname==='/__pdf-test'&&['receipt','voucher','contract'].includes(u.searchParams.get('kind'))){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(pdfFixture(u.searchParams.get('kind')));}
+ if(['/api/inquiries/service','/api/inquiries/track'].includes(u.pathname)){
+  req.headers.origin='https://parvangashtcaspian.ir';
+  return require('./live-inquiry-route').handle(req,res,u,pool,(r,status,item)=>{
+   r.writeHead(status,{'Content-Type':'application/json'});r.end(JSON.stringify(item));
+  });
+ }
  if(u.pathname==='/api/inquiries/availability'){res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify({enabled:true,identityRequired:true}));}
  if(u.pathname.startsWith('/api/')){res.writeHead(503,{'Content-Type':'application/json'});return res.end('{}');}
  let f=path.join(process.cwd(),rel);if(rel.startsWith('fonts/'))f=path.join(process.cwd(),'node_modules','@fontsource-variable','vazirmatn','files',path.basename(rel).replace('.woff2','-wght-normal.woff2'));
@@ -67,11 +97,58 @@ const server=http.createServer((req,res)=>{try{
  }catch{res.writeHead(500);res.end();}});
 async function main(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
- try{for(const [url,size] of [['/','1280,900'],['/','390,844'],['/booking.html','390,844'],['/booking.html','1280,900'],...roles.map(r=>['/staff.html?role='+r,r==='owner'?'1280,900':'390,844'])]){
- const {stdout}=await exec(browser,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--disable-extensions','--window-size='+size,'--virtual-time-budget=7000','--dump-dom',base+url],{timeout:35000,maxBuffer:5000000});
- const body=stdout.match(/<body[^>]*>/)?.[0]||'';assert.match(body,/data-smoke="passed"/,url+' '+size+' '+body);console.log('Browser smoke:',url,size,body.match(/data-modules="(\d+)"/)?.[1]||'home');
+ const chrome=await require('playwright-core').chromium.launch({executablePath:browser});
+ async function localPage(url,size='1280,900'){
+  const [width,height]=size.split(',').map(Number);
+  const page=await chrome.newPage({viewport:{width,height}});
+  await page.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+  page.on('pageerror',err=>console.error(url,err.message));
+  await page.goto(base+url);
+  return page;
  }
- const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'pg-pdf-'));try{for(const kind of ['receipt','voucher','contract']){const file=path.join(dir,kind+'.pdf');await exec(browser,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-pdf-header-footer','--virtual-time-budget=3000','--print-to-pdf='+file,base+'/__pdf-test?kind='+kind],{timeout:35000,maxBuffer:5000000});const bytes=fs.readFileSync(file);assert.ok(bytes.subarray(0,5).toString()==='%PDF-'&&bytes.length>10000,kind+' PDF missing');const pages=(bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;assert.equal(pages,1,kind+' sample page count');console.log('PDF browser export:',kind,pages+' page',bytes.length+' bytes');}}finally{fs.rmSync(dir,{recursive:true,force:true});}
- }finally{await new Promise(r=>server.close(r));}
+ try{for(const [url,size] of [['/','1280,900'],['/','390,844'],['/booking.html','390,844'],['/booking.html','1280,900'],...roles.map(r=>['/staff.html?role='+r,r==='owner'?'1280,900':'390,844'])]){
+ const page=await localPage(url,size);
+ await page.waitForSelector('body[data-smoke]',{state:'attached',timeout:15000});
+ const state=await page.locator('body').evaluate(el=>({...el.dataset}));
+ assert.equal(state.smoke,'passed',url+' '+size+' '+JSON.stringify(state));
+ console.log('Browser smoke:',url,size,state.modules||'home');
+ await page.close();
+ }
+ const desk=require('./service-desk');
+ const cfg=require('./inquiry-passengers').config();
+ const day=require('./passenger-rules');
+ const date=day.str(day.jalali(new Date(Date.now()+86400000*10)));
+ for(const kind of ['foreign','domestic','air','rail']){
+  const page=await localPage('/services.html?kind='+kind,'390,844');
+  page.setDefaultTimeout(7000);
+  assert.equal(await page.inputValue('[name=kind]:checked'),kind);
+  for(const [key,value] of Object.entries({origin:'قزوین',destination:'وان',mobile:'09000000001',date}))
+   await page.fill('[name='+key+']',value);
+  await page.check('[name=consent]');
+  await page.click('#send');
+  await page.waitForSelector('#success');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const token=await page.inputValue('#code');
+  const [item]=await desk.list(pool,cfg);
+  assert.equal(item.mobile,'09000000001');
+  assert.equal(item.destination,'وان');
+  const change={id:item.id,revision:item.revision,from:'new',to:'reviewing'};
+  assert.ok(await desk.review(pool,change,'test'));
+  assert.ok(!await desk.review(pool,change,'test'));
+  await page.goto(base+'/passenger.html');
+  await page.fill('#code',token);
+  await page.click('#submit');
+  await page.waitForSelector('#result');
+  assert.ok((await page.textContent('#ref')).includes(item.id));
+  assert.equal(await page.isVisible('#cancelRequest'),false);
+  await page.close();
+  console.log('Desk request and tracking:',kind);
+ }
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'pg-pdf-'));try{for(const kind of ['receipt','voucher','contract']){const file=path.join(dir,kind+'.pdf');const page=await localPage('/__pdf-test?kind='+kind);
+ await page.evaluate(()=>document.fonts.ready);
+ await page.pdf({path:file,preferCSSPageSize:true,printBackground:true});
+ await page.close();
+ const bytes=fs.readFileSync(file);assert.ok(bytes.subarray(0,5).toString()==='%PDF-'&&bytes.length>10000,kind+' PDF missing');const pages=(bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;assert.equal(pages,1,kind+' sample page count');console.log('PDF browser export:',kind,pages+' page',bytes.length+' bytes');}}finally{fs.rmSync(dir,{recursive:true,force:true});}
+ }finally{await db.close();await chrome.close();await new Promise(r=>server.close(r));}
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;});

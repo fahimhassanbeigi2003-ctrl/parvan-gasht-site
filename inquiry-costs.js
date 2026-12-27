@@ -1,5 +1,6 @@
 'use strict';
 const profit=require('./assets/profit-v1'),inquiries=require('./live-inquiries'),rules=require('./live-inquiry-rules'),historical=require('./assets/historical-analytics-v1');
+const cases=require('./case-finance'),crm=require('./crm-counter');
 const initPromises=new WeakMap();
 function init(pool){
  if(!initPromises.has(pool)){const p=(async()=>{
@@ -11,10 +12,13 @@ function init(pool){
 }
 function row(x){return {...x,summary:x.data?profit.calculate(x.data):null};}
 async function list(pool){
- await init(pool);const r=await pool.query("SELECT i.id,i.trip,i.status,i.created_at,s.revision,s.data,s.updated_at FROM travel_inquiries i LEFT JOIN inquiry_cost_sheets s ON s.inquiry_id=i.id WHERE i.status='reviewed' OR s.inquiry_id IS NOT NULL ORDER BY i.created_at DESC LIMIT 100");return r.rows.map(row);
+ await init(pool);const r=await pool.query("SELECT i.id,i.trip,i.status,i.created_at,s.revision,s.data,s.updated_at FROM travel_inquiries i LEFT JOIN inquiry_cost_sheets s ON s.inquiry_id=i.id WHERE i.status='reviewed' OR s.inquiry_id IS NOT NULL ORDER BY i.created_at DESC LIMIT 100");const cfg=crm.config();
+ const extra=cfg?.mode==='live'?await cases.queue(pool,cfg):[];
+ return [...extra,...r.rows].map(row);
 }
 async function report(pool){
  await init(pool);const r=await pool.query("SELECT i.id,i.trip,i.created_at,s.data FROM inquiry_cost_sheets s JOIN travel_inquiries i ON i.id=s.inquiry_id");
+ if(crm.config()?.mode==='live')r.rows.push(...await cases.booked(pool));
  const totals={count:0,complete:0,incomplete:0,lossCount:0,netRevenue:0,received:0,outstanding:0,completeRevenue:0,completeCost:0,completeProfit:0};const hotels=new Map(),periods={weeks:new Map(),months:new Map(),years:new Map()};
  const persian=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'});
  function addPeriod(x,q){const d=new Date(x.created_at);if(!Number.isFinite(d.getTime()))return;const p=Object.fromEntries(persian.formatToParts(d).map(k=>[k.type,k.value])),date=p.year+'/'+p.month+'/'+p.day,w=historical.week(date);for(const [mode,key,label] of [['years',p.year,p.year],['months',p.year+'/'+p.month,p.year+'/'+p.month],['weeks',w?.key,w?.label]]){if(!key)continue;const m=periods[mode],b=m.get(key)||{key,label,count:0,complete:0,incomplete:0,sale:0,received:0,outstanding:0,cost:0,gross:0};b.count++;b.sale+=q.netRevenue;b.received+=q.netReceived;b.outstanding+=q.outstanding;if(q.profit===null)b.incomplete++;else{b.complete++;b.cost+=q.cost;b.gross+=q.profit;}m.set(key,b);}}

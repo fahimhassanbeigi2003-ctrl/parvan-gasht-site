@@ -72,4 +72,4 @@ async function create(pool,actor,cfg,input){
  const id=crypto.randomUUID();await c.query('INSERT INTO crm_cases(id,mode,request_id,request_hash,customer_id,channel,services,quoted_toman,created_by,trip_details) VALUES($1,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10::jsonb)',[id,cfg.mode,b.requestId,hash,customerId,b.channel,seal(cfg,b.services),b.total,actor.id,b.trip?seal(cfg,b.trip):null]);await c.query("INSERT INTO staff_audit(actor,action,target) VALUES($1,'crm.case.draft',$2)",[actor.id,id]);if(clubCfg)await club.enroll(c,clubCfg,b.trip.identity);await c.query('COMMIT');return {id,customerId,reused:false};
  }catch(e){try{await c.query('ROLLBACK')}catch{}throw e;}finally{c.release();}
 }
-module.exports={config,clean,phone,seal,open,lookup,search,list,create,services,channels,normalizeName,cleanTrip,historySearch};
+module.exports={init,config,clean,phone,seal,open,lookup,search,list,create,services,channels,normalizeName,cleanTrip,historySearch};

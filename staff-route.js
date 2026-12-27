@@ -3,6 +3,8 @@ const crypto=require('node:crypto'),accounts=require('./staff-accounts'),policy=
 const costs=require('./inquiry-costs'),archive=require('./private-accounting-archive'),crm=require('./crm-counter'),office=require('./office-ledger'),paymentPilot=require('./nextpay-pilot');
 const archiveReview=require('./private-archive-review'),officeLive=require('./office-live-ledger');
 const history=require('./operational-history'),cleanup=require('./synthetic-cleanup');
+const caseFinance=require('./case-finance');
+const desk=require('./service-desk');
 const manifest=require('./inquiry-passengers');
 const club=require('./birthday-club');
 const COOKIE='__Host-pgstaff';
@@ -55,6 +57,13 @@ async function handle(req,res,url,pool,send){
    if(b.confirmed!==true||b.scope!=='synthetic-only')return reply(400,{error:'invalid_input'});
    return reply(200,await cleanup.run(pool,actor,true));
   }
+  if(path==='/api/staff/service-requests'&&req.method==='GET'){
+   if(!can('bookings.read'))return reply(403,{error:'forbidden'});
+   const cfg=manifest.config();if(!cfg)return reply(503,{error:'not_ready'});
+   const offset=Number(url.searchParams.get('offset'));
+   if(!Number.isSafeInteger(offset)||offset<0)return reply(400,{error:'invalid_input'});
+   return reply(200,{items:await desk.list(pool,cfg,offset)});
+  }
   if(path==='/api/staff/inquiry-passengers'&&req.method==='GET'){
    if(!can('bookings.read'))return reply(403,{error:'forbidden'});
    const id=url.searchParams.get('id');if(!rules.idValid(id))return reply(400,{error:'invalid_input'});
@@ -65,8 +74,8 @@ async function handle(req,res,url,pool,send){
    if(!can('crm.read')||(req.method==='POST'&&b.action==='create'&&!can('crm.write')))return reply(403,{error:'forbidden'});
    const cfg=crm.config();if(!cfg||cfg.mode!=='live'){if(req.method==='GET')return reply(200,{mode:'locked',items:[]});return reply(503,{error:'not_ready'});}
    res.setHeader('Cache-Control','no-store');
-   if(req.method==='GET'){const id=url.searchParams.get('customer');const items=await crm.list(pool,actor,cfg,id);return items?reply(200,{mode:cfg.mode,items,registrationRequired:!!manifest.config()}):reply(400,{error:'invalid_input'});}
-   if(b.action==='history_search'){const result=await crm.historySearch(pool,actor,cfg,b.query,b.cursor);return result?reply(200,{...result,mode:cfg.mode}):reply(400,{error:'invalid_input'});}
+   if(req.method==='GET'){const id=url.searchParams.get('customer');const items=await crm.list(pool,actor,cfg,id);if(items&&can('finance.read'))await caseFinance.balances(pool,items);return items?reply(200,{mode:cfg.mode,items,registrationRequired:!!manifest.config()}):reply(400,{error:'invalid_input'});}
+   if(b.action==='history_search'){const result=await crm.historySearch(pool,actor,cfg,b.query,b.cursor);if(result&&can('finance.read'))await caseFinance.balances(pool,result.items);return result?reply(200,{...result,mode:cfg.mode}):reply(400,{error:'invalid_input'});}
    if(b.action==='lookup'){const p=crm.phone(b.phone);if(!p||(cfg.mode==='test'&&!/^090000[0-9]{5}$/.test(p)))return reply(400,{error:'invalid_input'});return reply(200,{item:await crm.search(pool,actor,cfg,p)});}
    if(b.action!=='create'||!can('crm.write'))return reply(403,{error:'forbidden'});
    const r=await crm.create(pool,actor,cfg,b);
@@ -125,14 +134,15 @@ async function handle(req,res,url,pool,send){
   }
   if(path==='/api/staff/costs'){
    if(!can('finance.read'))return reply(403,{error:'forbidden'});
-   if(req.method==='GET'){const id=url.searchParams.get('history');if(id){const items=await costs.history(pool,id);return items?reply(200,{items}):reply(400,{error:'invalid_input'});}return reply(200,{items:await costs.list(pool),report:await costs.report(pool),editable:can('finance.record')});}
+   if(req.method==='GET'){const id=url.searchParams.get('history');if(id){const items=url.searchParams.get('source')==='crm'&&crm.config()?.mode==='live'?await caseFinance.history(pool,id):await costs.history(pool,id);return items?reply(200,{items}):reply(400,{error:'invalid_input'});}return reply(200,{items:await costs.list(pool),report:await costs.report(pool),editable:can('finance.record')});}
    if(!can('finance.record'))return reply(403,{error:'forbidden'});
-   const item=await costs.save(pool,b.id,b.revision,b.data,actor.id);return item?reply(200,{item}):reply(409,{error:'invalid_or_changed'});
+   if(b.source==='crm'&&crm.config()?.mode!=='live')return reply(503,{error:'not_ready'});
+   const item=await (b.source==='crm'?caseFinance:costs).save(pool,b.id,b.revision,b.data,actor.id);return item?reply(200,{item}):reply(409,{error:'invalid_or_changed'});
   }
   if(path==='/api/staff/review'&&req.method==='POST'){
    if(!can('bookings.review'))return reply(403,{error:'forbidden'});
    if(!rules.idValid(b.id)||!Number.isSafeInteger(b.revision)||b.revision<1||!rules.transition(b.from,b.to))return reply(400,{error:'invalid_input'});
-   const item=await inquiries.update(pool,b);return item?reply(200,{item}):reply(409,{error:'changed'});
+   const item=b.service===true?await desk.review(pool,b,actor.id):await inquiries.update(pool,b);return item?reply(200,{item}):reply(409,{error:'changed'});
   }
   if(path==='/api/staff/site-settings'){
    if(!can('content.manage'))return reply(403,{error:'forbidden'});

@@ -27,3 +27,6 @@ assert.equal(r.clean({...r.defaults,officeMapUrl:'javascript:alert(1)'}),null);
 assert.equal(r.clean({...r.defaults,officeMapUrl:'https://maps.app.goo.gl.evil.example/abc123'}),null);
 assert.equal(r.clean(Object.fromEntries(Object.entries(r.defaults).filter(([k])=>k!=='officeMapUrl'))).officeMapUrl,"https://maps.app.goo.gl/P3yqzJNJRQ9fiNAE9?g_st=ic");
 assert.equal(r.render('<a href="https://maps.app.goo.gl/P3yqzJNJRQ9fiNAE9?g_st=ic" data-office-map="true">نقشه</a>','about.html',{...r.defaults,officeMapUrl:'https://maps.app.goo.gl/Example123'}),'<a href="https://maps.app.goo.gl/Example123" data-office-map="true">نقشه</a>');
+const template=require('node:fs').readFileSync('index.html','utf8');
+const homepage=r.render(template,'index.html',{...chosen,heroTitle:'تور ریلی',heroDescription:'قطار & هتل',seoTitle:'سفر تازه',landline:'02830000000'},photo);
+for(const expected of ['<h1 data-home-title>تور ریلی<br>','<p data-home-description>قطار &amp; هتل</p>','<title>سفر تازه</title>','property="og:title" content="سفر تازه"','href="tel:02830000000"','as="image" href="/api/gallery-image?slot=2&amp;v='])assert.ok(homepage.includes(expected),expected);
