@@ -61,6 +61,17 @@ async function run(){
   await contains('واچر هتل');
   await fits();
   await pdf('voucher-sample');
+  await page.click('#sample');
+  for(const tab of await page.locator('[data-sheet]').all()){
+   await tab.click();
+   await fits();
+   assert.ok(await page.isVisible('#screen h2'));
+  }
+  assert.equal(await page.locator('[data-sheet]').count(),5);
+  await page.click('#remove');
+  assert.equal(await page.innerText('#screen'),'');
+  assert.equal(await page.isVisible('#trip'),true);
+  assert.equal(await page.locator('[data-sheet]').count(),0);
   assert.deepEqual(errors,[]);
   assert.deepEqual(network,[]);
   console.log('Offline booking lifecycle passed',width,code);

@@ -27,11 +27,23 @@ footer{margin:16px 0}#note{color:#8e341c}#track{margin-top:16px}
 @media(max-width:600px){body{padding:10px;font-size:14px}.grid{grid-template-columns:1fr;gap:10px}h1{font-size:22px}article,.banner{padding:15px}nav span{font-size:12px}header img{width:38px}button{padding:8px}header{gap:6px}em{font-size:12px;padding:4px 7px}}
 @page{size:A4;margin:13mm}
 @media print{body{padding:0;background:white;font-size:13px}main{box-shadow:none}article{padding:0}.banner,footer,button,#track,#note,small{display:none}.box{break-inside:avoid;padding:9px;margin:7px 0}.row{padding:3px}h2,h3,p{margin:4px 0}header{border-bottom:2px solid #af853b}}
+#tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#tools button{font-size:14px;flex:auto;padding:8px 11px}
+#tools [aria-pressed=true]{color:white;background:#143650}
+#tools #remove{background:#fff5ee;color:#8d311e;border-color:#deb5aa}
+#tools [hidden],#tools[hidden]{display:none}
+#screen .metric{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;color:white;background:#102b42;border-radius:12px;padding:13px 15px}
+.metric b{color:#ffdc91}
+@media print{#tools{display:none}}
 </style>
 <header><img width="52" alt="" src="data:image/png;base64,@@LOGO@@"><b>پروان گشت کاسپین</b><em>نمونه آزمایشی</em></header>
+<div id="tools">
+<button id="sample">نمایش نمونه کامل</button>
+<button id="remove" hidden>حذف نمونه آزمایشی</button>
+</div>
 <main><div class="banner"><h1>تور ریلی مشهد</h1><p>از انتخاب سفر تا واچر، بدون رزرو یا پرداخت واقعی</p><nav></nav></div>
 <article>
-<form id="trip">
+<section id="screen" hidden></section><form id="trip">
 <div class="grid">
 <label>قطار و مبدأ<select id="train"></select></label>
 <label>هتل<select id="hotel"></select></label>
@@ -86,6 +98,7 @@ function advance(next,event){
  stage=next;render();window.scrollTo(0,0);
 }
 function render(){
+ $('remove').hidden=!stage;
  $('note').textContent='';
  document.querySelector('nav').innerHTML=['انتخاب','بازبینی','تأیید','قرارداد','پرداخت','اسناد'].map((s,i)=>'<span class="'+(i<=Math.min(stage,5)?'active':'')+'">'+s+'</span>').join('');
  $('trip').hidden=stage!==0;$('view').hidden=!stage;$('track').hidden=!code;
@@ -128,6 +141,61 @@ function render(){
 $('trip').onchange=preview;
 $('trip').onsubmit=e=>{e.preventDefault();trip=quote();advance(1)};
 $('find').onclick=()=>{$('note').textContent=code&&$('key').value.trim().toUpperCase()===code?history.join(' · '):'این کد در تمرین جاری پیدا نشد.'};
-$('reset').onclick=()=>{code='';paid=0;history=[];trip=null;$('key').value='';$('view').replaceChildren();$('trip').reset();$('count').value='1';$('train').value=String(data.trains.findIndex(x=>x.origin==='قزوین'));advance(0)};
+function clearSample(){
+ for(const button of document.querySelectorAll('[data-sheet]'))button.remove();
+ $('sample').hidden=false;
+ $('screen').hidden=true;
+ $('screen').replaceChildren();
+ $('track').open=false;
+ document.querySelector('.banner').hidden=false;
+code='';paid=0;history=[];trip=null;$('key').value='';$('view').replaceChildren();$('trip').reset();$('count').value='1';$('train').value=String(data.trains.findIndex(x=>x.origin==='قزوین'));advance(0)};
+$('reset').onclick=clearSample;
+$('remove').onclick=()=>{
+ clearSample();
+ try{sessionStorage.setItem('sampleHidden','1')}catch{}
+ $('note').textContent='نمونه این صفحه پاک شد. هیچ سندی در حساب واقعی ثبت نشده است.';
+};
+function sample(){
+ clearSample();
+ try{sessionStorage.removeItem('sampleHidden')}catch{}
+ trip=quote();
+ code='TEST-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,'0').toUpperCase();
+ paid=trip.total;
+ history=['ثبت حضوری','تأیید آزمایشی','بیعانه','تسویه'];
+ stage=5;render();
+ $('sample').hidden=true;
+ document.querySelector('.banner').hidden=true;
+ const sheets=['حساب مشتری','صندوق و سود','رضایت‌نامه','قرارداد','واچر و رسید'];
+ const actions=$('tools');
+ function open(index){
+  for(const entry of actions.querySelectorAll('[data-sheet]'))entry.setAttribute('aria-pressed',String(Number(entry.dataset.sheet)===index));
+  $('view').hidden=true;
+  $('track').hidden=true;
+  $('screen').hidden=false;
+  const t=trip;
+  const info=row('شناسه نمونه','<bdi>'+code+'</bdi>')+row('مسیر',t.train.origin+' به مشهد · '+t.train.name)+row('هتل',t.hotel.name+' · '+fa(t.nights)+' شب')+row('اقامت',t.start+' تا '+t.end)+row('مسافران',fa(t.count)+' بزرگسال');
+  const metric=(label,n)=>'<div class="metric">'+label+'<b>'+money(n)+'</b></div>';
+  const expense=10000000,direct=2000000+2000000+5500000+500000;
+  const parts=[
+   metric('مانده مشتری',t.total-paid)+'<div class="box">'+info+'</div>'+row('مبلغ سفر',money(t.total))+row('بیعانه',money(t.deposit))+row('تسویه',money(t.total-t.deposit))+row('وضعیت','تسویه نمونه'),
+   metric('نتیجه پس از اجاره',t.total-direct-expense)+row('دریافتی سفر',money(paid))+row('خرید رفت و برگشت',money(4000000))+row('هتل',money(5500000))+row('سایر هزینه‌های سفر',money(500000))+row('سود ناخالص',money(t.total-direct))+row('اجاره دفتر · پرداخت بانکی',money(expense))+'<p>هزینه‌ها فرضی‌اند. این نتیجه مانده حساب بانکی نیست.</p>',
+   info+'<p>مسیر، تاریخ و مبلغ را بررسی کردم و با استفاده از اطلاعات لازم برای بررسی ظرفیت و تماس درباره همین سفر موافقم. این فرم مجوز برداشت وجه یا صدور بلیت نیست.</p><p>نام و امضا ........................................</p>',
+   info+row('مبلغ قرارداد',money(t.total))+data.terms.map(line=>'<p>'+line+'</p>').join(''),
+   info+row('اتاق پیشنهادی',fa(Math.ceil(t.count/2))+' اتاق تا دو نفر')+row('پذیرایی',t.meal)+row('دریافتی نمونه',money(paid))+row('مانده',money(t.total-paid))
+  ];
+  $('screen').innerHTML='<h2>'+sheets[index]+'</h2><p>مسافر گذری نمونه · غیرقابل استناد</p>'+parts[index]+'<footer><button id="printSample">چاپ همین صفحه</button></footer>';
+  $('printSample').onclick=()=>print();
+ }
+ sheets.forEach((name,index)=>{
+  const button=document.createElement('button');
+  button.textContent=name;button.dataset.sheet=index;button.onclick=()=>open(index);
+  actions.insertBefore(button,$('remove'));
+ });
+ open(0);
+}
+$('sample').onclick=sample;
 render();
+let hidden=false;
+try{hidden=sessionStorage.getItem('sampleHidden')==='1'}catch{}
+if(!hidden&&(location.pathname==='/'||location.hash==='#sample')&&location.protocol!=='about:')sample();
 </script></html>

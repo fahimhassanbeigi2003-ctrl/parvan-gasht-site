@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const {randomBytes,randomUUID}=require('node:crypto');
+const {randomBytes}=require('node:crypto');
 const {Readable}=require('node:stream');
 const {PGlite}=require('@electric-sql/pglite');
 const {chromium}=require('playwright-core');
@@ -82,17 +82,18 @@ async function run(){
  assert.equal(ledger.summary.income,0);
  console.log('Office ledger',ledger.summary,writes);
  const costs=require('./inquiry-costs');
- assert.equal((await costs.list(pool)).length,0);
+ const queue=await costs.list(pool);
+ assert.equal(queue.length,1);
+ assert.equal(queue[0].id,cases[0].id);
+ assert.equal(queue[0].quoted,13400000);
  assert.equal((await costs.report(pool)).totals.count,0);
- const tripId=randomUUID();
- await pool.query("INSERT INTO travel_inquiries(id,token_hash,trip,status) VALUES($1,$2,$3,'reviewed')",
-  [tripId,randomBytes(32).toString('hex'),JSON.stringify({hotel:'آزمایش سود',adult:2,young:0,child:0,infant:0,nights:2,train:'six'})]);
- await page.reload();
+ const tripId=cases[0].id;
  await tile('finance');
- await page.locator('#costsPanel summary').filter({hasText:'آزمایش سود'}).click();
- const sheet=page.locator('#costsPanel details').filter({hasText:'آزمایش سود'}).locator('form');
- for(const [index,value] of [13400000,13400000,0,2000000,2000000,5500000,500000].entries())
-  await sheet.locator('input').nth(index).fill(String(value));
+ await page.locator('#costsPanel summary').filter({hasText:'پرونده مشتری'}).click();
+ const sheet=page.locator('#costsPanel details').filter({hasText:'پرونده مشتری'}).locator('form');
+ assert.equal(await sheet.locator('input').first().inputValue(),'۱۳٬۴۰۰٬۰۰۰');
+ for(const [index,value] of [13400000,0,2000000,2000000,5500000,500000].entries())
+  await sheet.locator('input').nth(index+1).fill(String(value));
  await sheet.getByRole('button',{name:'ثبت برگه مالی'}).click();
  await page.waitForFunction(()=>document.querySelector('#msg').textContent.includes('برگه مالی و تاریخچه'));
  await tile('finance');
@@ -102,9 +103,34 @@ async function run(){
  assert.equal(totals.completeCost,10000000);
  assert.equal(totals.outstanding,0);
  assert.equal(totals.completeProfit-ledger.summary.expense,-6600000);
- assert.equal((await costs.history(pool,tripId)).length,1);
+ const caseFinance=require('./case-finance');
+ const revisions=await caseFinance.history(pool,tripId);
+ assert.equal(revisions.length,1);
+ assert.equal(await caseFinance.save(pool,tripId,0,revisions[0].data,owner.id),null);
+ await tile('customers');
+ await page.locator('#crmCases').getByText(/سود ناخالص ۳٬۴۰۰٬۰۰۰/).waitFor();
+ const docs=page.locator('#crmCases .case-documents');
+ await docs.locator('summary').click();
+ for(const kind of ['consent','contract','voucher','receipt']){
+  await docs.locator('select').selectOption(kind);
+  const content=await docs.locator('section').innerText();
+  assert.ok(content.includes(tripId)&&content.includes('مسافر آزمایشی گذری'));
+  if(kind==='receipt')assert.ok(content.includes('۱۳٬۴۰۰٬۰۰۰'));
+ }
+ await tile('office');
+ await page.locator('#officePanel').getByText(/۶٬۶۰۰٬۰۰۰/).waitFor();
  assert.equal((await office.list(pool,owner,office.config())).summary.income,0);
- console.log('Reviewed inquiry only',totals);
+ const changed={...revisions[0].data,received:4000000};
+ assert.ok(await caseFinance.save(pool,tripId,1,changed,owner.id));
+ const next=await costs.report(pool);
+ assert.equal(next.totals.count,1);
+ assert.equal(next.totals.outstanding,9400000);
+ assert.equal(next.totals.completeProfit,3400000);
+ await caseFinance.balances(pool,cases);
+ assert.equal(cases[0].account.received,4000000);
+ assert.equal(cases[0].account.outstanding,9400000);
+ assert.equal((await caseFinance.history(pool,tripId)).length,2);
+ console.log('Linked walk-in, customer balance and revision checks passed',totals);
  }catch(e){
  console.error(await page.evaluate(()=>['msg','crmStatus','officePanel'].map(id=>document.getElementById(id)?.innerText.slice(0,800))),writes);
  throw e;
