@@ -79,11 +79,28 @@ const server=http.createServer((req,res)=>{try{
  }catch{res.writeHead(500);res.end();}});
 async function main(){
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
- try{for(const [url,size] of [['/','1280,900'],['/','390,844'],['/booking.html','390,844'],['/booking.html','1280,900'],...roles.map(r=>['/staff.html?role='+r,r==='owner'?'1280,900':'390,844'])]){
- const {stdout}=await exec(browser,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--no-first-run','--disable-extensions','--window-size='+size,'--virtual-time-budget=7000','--dump-dom',base+url],{timeout:35000,maxBuffer:5000000});
- const body=stdout.match(/<body[^>]*>/)?.[0]||'';assert.match(body,/data-smoke="passed"/,url+' '+size+' '+body);console.log('Browser smoke:',url,size,body.match(/data-modules="(\d+)"/)?.[1]||'home');
+ const chrome=await require('playwright-core').chromium.launch({executablePath:browser});
+ async function localPage(url,size='1280,900'){
+  const [width,height]=size.split(',').map(Number);
+  const page=await chrome.newPage({viewport:{width,height}});
+  await page.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+  page.on('pageerror',err=>console.error(url,err.message));
+  await page.goto(base+url);
+  return page;
  }
- const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'pg-pdf-'));try{for(const kind of ['receipt','voucher','contract']){const file=path.join(dir,kind+'.pdf');await exec(browser,['--headless','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-pdf-header-footer','--virtual-time-budget=3000','--print-to-pdf='+file,base+'/__pdf-test?kind='+kind],{timeout:35000,maxBuffer:5000000});const bytes=fs.readFileSync(file);assert.ok(bytes.subarray(0,5).toString()==='%PDF-'&&bytes.length>10000,kind+' PDF missing');const pages=(bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;assert.equal(pages,1,kind+' sample page count');console.log('PDF browser export:',kind,pages+' page',bytes.length+' bytes');}}finally{fs.rmSync(dir,{recursive:true,force:true});}
- }finally{await new Promise(r=>server.close(r));}
+ try{for(const [url,size] of [['/','1280,900'],['/','390,844'],['/booking.html','390,844'],['/booking.html','1280,900'],...roles.map(r=>['/staff.html?role='+r,r==='owner'?'1280,900':'390,844'])]){
+ const page=await localPage(url,size);
+ await page.waitForSelector('body[data-smoke]',{state:'attached',timeout:15000});
+ const state=await page.locator('body').evaluate(el=>({...el.dataset}));
+ assert.equal(state.smoke,'passed',url+' '+size+' '+JSON.stringify(state));
+ console.log('Browser smoke:',url,size,state.modules||'home');
+ await page.close();
+ }
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'pg-pdf-'));try{for(const kind of ['receipt','voucher','contract']){const file=path.join(dir,kind+'.pdf');const page=await localPage('/__pdf-test?kind='+kind);
+ await page.evaluate(()=>document.fonts.ready);
+ await page.pdf({path:file,preferCSSPageSize:true,printBackground:true});
+ await page.close();
+ const bytes=fs.readFileSync(file);assert.ok(bytes.subarray(0,5).toString()==='%PDF-'&&bytes.length>10000,kind+' PDF missing');const pages=(bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;assert.equal(pages,1,kind+' sample page count');console.log('PDF browser export:',kind,pages+' page',bytes.length+' bytes');}}finally{fs.rmSync(dir,{recursive:true,force:true});}
+ }finally{await chrome.close();await new Promise(r=>server.close(r));}
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;});

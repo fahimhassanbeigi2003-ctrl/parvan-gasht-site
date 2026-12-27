@@ -8,7 +8,7 @@ function limit(key,max,now=Date.now()){const current=windows.get(key);if(!curren
 async function body(req){const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>24000)throw Error('body');chunks.push(chunk);}return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
 async function handle(req,res,url,pool,send){
  const path=url.pathname;
- if(!['/api/inquiries/availability','/api/inquiries/create','/api/inquiries/track'].includes(path))return false;
+ if(!['/api/inquiries/availability','/api/inquiries/create','/api/inquiries/cancel-request','/api/inquiries/track'].includes(path))return false;
  const reply=(status,data)=>{send(res,status,data);return true;};
  if(path.endsWith('/availability')){
   if(req.method!=='GET')return reply(405,{error:'method_not_allowed'});
@@ -21,8 +21,14 @@ async function handle(req,res,url,pool,send){
  if(!limit(path,path.endsWith('/create')?20:60))return reply(429,{error:'rate_limit'});
  let b;try{b=await body(req);}catch{return reply(400,{error:'invalid_input'});}
  try{
- if(path.endsWith('/track')){
+ if(path.endsWith('/track')||path.endsWith('/cancel-request')){
   if(!b||Object.keys(b).length!==1||!rules.tokenValid(b.token))return reply(400,{error:'invalid_input'});
+  if(path.endsWith('/cancel-request')){
+   const outcome=await store.requestCancellation(pool,b.token);
+   if(outcome==='missing')return reply(404,{error:'not_found'});
+   if(outcome==='closed')return reply(409,{error:'closed'});
+   return reply(200,{requested:true});
+  }
   const item=await store.track(pool,b.token);return item?reply(200,{...item,payment:payment.details(item.status)}):reply(404,{error:'not_found'});
  }
  const cfg=manifest.config();if(!cfg)return reply(503,{error:'not_ready'});
