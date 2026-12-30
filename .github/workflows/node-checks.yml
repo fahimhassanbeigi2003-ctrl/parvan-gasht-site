@@ -15,6 +15,17 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
-      - run: npm test
+      - name: Run npm test
+        run: npm test
+        env:
+          BROWSER_EVIDENCE_DIR: ${{ runner.temp }}/parvan-visual-evidence
       - name: Syntax-check embedded scripts
         run: node verify-inline-scripts.js
+      - name: Save synthetic visual QA evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parvan-visual-qa
+          path: ${{ runner.temp }}/parvan-visual-evidence
+          if-no-files-found: error
+          retention-days: 7
