@@ -152,7 +152,8 @@ async function main(){
  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'pg-pdf-'));try{for(const kind of ['receipt','voucher','contract']){const file=path.join(dir,kind+'.pdf');const page=await localPage('/__pdf-test?kind='+kind);
  await page.evaluate(()=>document.fonts.ready);
  await page.pdf({path:file,preferCSSPageSize:true,printBackground:true});
- if(evidence){fs.copyFileSync(file,path.join(evidence,kind+'-synthetic.pdf'));await page.screenshot({path:path.join(evidence,kind+'-synthetic.png'),animations:'disabled'});}
+ // Print-only documents are inspected from the actual PDF, not the blank screen-media preview.
+ if(evidence)fs.copyFileSync(file,path.join(evidence,kind+'-synthetic.pdf'));
  await page.close();
  const bytes=fs.readFileSync(file);assert.ok(bytes.subarray(0,5).toString()==='%PDF-'&&bytes.length>10000,kind+' PDF missing');const pages=(bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;assert.equal(pages,1,kind+' sample page count');console.log('PDF browser export:',kind,pages+' page',bytes.length+' bytes');}}finally{fs.rmSync(dir,{recursive:true,force:true});}
  }finally{await db.close();await chrome.close();await new Promise(r=>server.close(r));}
