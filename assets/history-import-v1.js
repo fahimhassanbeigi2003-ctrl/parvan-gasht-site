@@ -24,7 +24,7 @@ async function parse(files,Excel,h){
      if(cell.isMerged&&cell.master!==cell)continue;
      let value=cell.value;
      if(value==null)continue;
-     if(value.formula||value.sharedFormula)value=value.result??null;
+     if(value.formula||value.sharedFormula)value=cell.result??null;
      if(value instanceof Date)value=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'}).format(value).replace(/(\d+)\/(\d+)\/(\d+).*/,'$3/$1/$2');
      if(value?.richText)value=value.richText.map(t=>t.text).join('');
      if(value?.text)value=value.text;
