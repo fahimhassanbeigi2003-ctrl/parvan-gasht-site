@@ -22,7 +22,7 @@ function safeName(s){return String(s??'').replace(/[0-9۰-۹٠-٩]{10,}/g,'[شن
 function projection(payload,role){
  const data=h.analyze(payload.records),review=payload.review,canCrm=policy.allowed(role,'crm.read'),canFinance=policy.allowed(role,'finance.read'),owner=role==='owner';
  const result={counts:{customers:payload.records.filter(x=>x.kind==='customers').length,office:payload.records.filter(x=>x.kind==='office').length}};
- if(canCrm){result.customers=data.profiles.map(p=>{const key=JSON.stringify(['customers',p.sheet,p.row]);return {key,sheet:p.sheet,row:p.row,name:owner?p.name:safeName(p.name),phone:review.mother.contacts[key]??null,people:p.people,registered:p.registered,outbound:p.outbound,returnDate:p.returnDate,hotel:p.hotel,...(canFinance?{sale:p.sale,received:p.received,balance:p.balance,confirmedRemaining:review.balances[key]?.remaining??null}:{})};});}
+ if(canCrm){result.customers=data.profiles.map(p=>{const key=JSON.stringify(['customers',p.sheet,p.row]);return {key,sheet:p.sheet,row:p.row,name:owner?p.name:safeName(p.name),phone:review.mother.contacts[key]??null,people:p.people,registered:p.registered,outbound:p.outbound,returnDate:p.returnDate,hotel:p.hotel,...(canFinance?{financialComplete:p.financialComplete,gross:p.gross,outboundCost:p.outboundCost,inboundCost:p.inboundCost,hotelCost:p.hotelCost,sale:p.sale,received:p.received,balance:p.balance,confirmedRemaining:review.balances[key]?.remaining??null}:{})};});}
  if(canFinance){
  result.office=r.entries(payload.records).map(e=>({...e,category:r.categories[review.office[e.id]||'unknown']}));
  result.supplementary=review.mother.expenses;

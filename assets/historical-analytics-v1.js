@@ -6,7 +6,7 @@ const norm=s=>String(s??'').normalize('NFKC').replace(/[۰-۹]/g,c=>String('۰۱
 const get=(r,k)=>r.cells?.[k]?.value;
 const num=x=>typeof x==='number'&&Number.isSafeInteger(x);
 function period(sheet){
- const s=norm(sheet),m=s.match(/(?:14)?(40[345])$/);if(!m)return null;const year=1000+Number(m[1]),stem=s.slice(0,m.index).replace(/\s/g,''),hits=stem==='تیرومرداد'?[4,5]:months.map((x,i)=>norm(x)===stem?i+1:0).filter(Boolean);
+ const s=norm(sheet),m=s.match(/1?(40[345])$/);if(!m)return null;const year=1000+Number(m[1]),stem=s.slice(0,m.index).replace(/[\s_-]/g,'').replace(/ماه$/,''),hits=stem==='تیرومرداد'?[4,5]:months.map((x,i)=>norm(x)===stem?i+1:0).filter(Boolean);
  if(!hits.length)return null;
  return {year,months:hits,key:year+'/'+hits.map(x=>String(x).padStart(2,'0')).join('+'),label:hits.map(i=>months[i-1]).join(' و ')+' '+year};
 }
