@@ -24,9 +24,10 @@ function projection(payload,role){
  const result={counts:{customers:payload.records.filter(x=>x.kind==='customers').length,office:payload.records.filter(x=>x.kind==='office').length}};
  if(canCrm){result.customers=data.profiles.map(p=>{const key=JSON.stringify(['customers',p.sheet,p.row]);return {key,sheet:p.sheet,row:p.row,name:owner?p.name:safeName(p.name),phone:review.mother.contacts[key]??null,people:p.people,registered:p.registered,outbound:p.outbound,returnDate:p.returnDate,hotel:p.hotel,...(canFinance?{financialComplete:p.financialComplete,gross:p.gross,outboundCost:p.outboundCost,inboundCost:p.inboundCost,hotelCost:p.hotelCost,sale:p.sale,received:p.received,balance:p.balance,confirmedRemaining:review.balances[key]?.remaining??null}:{})};});}
  if(canFinance){
- result.office=r.entries(payload.records).map(e=>({...e,category:r.categories[review.office[e.id]||'unknown']}));
+ const office=r.entries(payload.records);
+ result.office=office.map(e=>({...e,category:r.categories[review.office[e.id]||'unknown']}));
  result.supplementary=review.mother.expenses;
- result.periods=Object.fromEntries(['periods','years','datedMonths','weeks'].map(mode=>[mode,m.funding(r.summarize(payload.records,review,mode).rows,review.mother.expenses,mode)]));
+ result.periods=Object.fromEntries(['periods','years','datedMonths','weeks'].map(mode=>[mode,m.funding(r.summarize(payload.records,review,mode,'',{data,office}).rows,review.mother.expenses,mode)]));
  result.receivables=data.pending.map(p=>{const key=JSON.stringify(['customers',p.sheet,p.row]);return {key,sheet:p.sheet,row:p.row,name:safeName(p.name),historical:p.balance,confirmed:review.balances[key]?.remaining??null};});
  }
  return result;
@@ -42,7 +43,7 @@ async function promote(pool,actor,cfg,b){
  if(old&&(old.archive_id!==b.archiveId||old.source_hash!==hash||old.revision>b.revision)){await c.query('ROLLBACK');return {conflict:true};}
  const rev=(await c.query('SELECT revision FROM private_archive_reviews WHERE archive_id=$1',[b.archiveId])).rows[0]?.revision??0;if(rev!==b.revision){await c.query('ROLLBACK');return {conflict:true};}
  await c.query('INSERT INTO operational_history(id,archive_id,source_hash,revision,payload) VALUES(1,$1,$2,$3,$4::jsonb) ON CONFLICT(id) DO UPDATE SET revision=EXCLUDED.revision,payload=EXCLUDED.payload,updated_at=now()',[b.archiveId,hash,b.revision,crm.seal(cfg,payload)]);
- await c.query("INSERT INTO staff_audit(actor,action,target) VALUES($1,'history.promote',$2)",[actor.id,actor.id]);await c.query('COMMIT');return {active:true,revision:b.revision,counts:projection(payload,'owner').counts};
+ await c.query("INSERT INTO staff_audit(actor,action,target) VALUES($1,'history.promote',$2)",[actor.id,actor.id]);await c.query('COMMIT');return {active:true,revision:b.revision,counts:{customers:payload.records.filter(x=>x.kind==='customers').length,office:payload.records.filter(x=>x.kind==='office').length}};
  }catch(e){try{await c.query('ROLLBACK')}catch{}throw e;}finally{c.release();}
 }
 module.exports={limit,config,normalize,projection,sourceHash,read,promote};
