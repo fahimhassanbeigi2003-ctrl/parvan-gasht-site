@@ -6,7 +6,7 @@ const pricing=require('./pricing');
 const {execFileSync}=require('node:child_process');
 async function run(){
  const executablePath=['chromium','google-chrome','chromium-browser','google-chrome-stable'].map(name=>{try{return execFileSync('which',[name],{encoding:'utf8'}).trim()}catch{return null}}).find(Boolean);
- if(!executablePath){console.log('Lab browser skipped: no Chrome');return;}
+ if(!executablePath){if(process.env.CI)throw Error('Chromium is required in CI');console.log('Lab browser skipped: no Chrome');return;}
  const browser=await chromium.launch({executablePath});
  try{
  for(const width of [360,1280]){
