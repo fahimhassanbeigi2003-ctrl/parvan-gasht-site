@@ -1,6 +1,9 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),{execFile,execFileSync}=require('node:child_process'),{promisify}=require('node:util'),policy=require('./access-policy'),nav=require('./assets/staff-navigation-v1'),settings=require('./site-settings-rules');
 const exec=promisify(execFile);
+// Optional CI evidence: exclusively isolated browser fixtures, never production URLs or customer data.
+const evidence=process.env.BROWSER_EVIDENCE_DIR?path.resolve(process.env.BROWSER_EVIDENCE_DIR):null;
+if(evidence)fs.mkdirSync(evidence,{recursive:true,mode:0o700});
 const crypto=require('node:crypto'),archiveId='a'.repeat(64),testKey='ab'.repeat(32);
 const record=(kind,row,values,candidate=false)=>({kind,sheet:'آذر 405',row,candidate,cells:Object.fromEntries(Object.entries(values).map(([k,value])=>[k,{value}]))});
 const records=[record('customers',3,{B:'مسافر آزمایشی 123',C:2,D:'1405/09/05',G:1000,H:1000,J:2000,K:8000,L:6000,M:2000,N:4000},true),record('office',3,{A:'اجاره نمونه',B:500,C:'5'}),record('office',4,{A:'جمع',B:500})];
@@ -113,6 +116,7 @@ async function main(){
  const state=await page.locator('body').evaluate(el=>({...el.dataset}));
  assert.equal(state.smoke,'passed',url+' '+size+' '+JSON.stringify(state));
  console.log('Browser smoke:',url,size,state.modules||'home');
+ if(evidence){const label=url==='/'?'home':url.includes('hotel=')?'booking-raz-talaei':url.includes('role=')?'staff-'+new URL(url,base).searchParams.get('role'):'booking';await page.screenshot({path:path.join(evidence,label+'-'+size.split(',')[0]+'.png'),animations:'disabled'});}
  await page.close();
  }
  const desk=require('./service-desk');
@@ -148,6 +152,8 @@ async function main(){
  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'pg-pdf-'));try{for(const kind of ['receipt','voucher','contract']){const file=path.join(dir,kind+'.pdf');const page=await localPage('/__pdf-test?kind='+kind);
  await page.evaluate(()=>document.fonts.ready);
  await page.pdf({path:file,preferCSSPageSize:true,printBackground:true});
+ // Print-only documents are inspected from the actual PDF, not the blank screen-media preview.
+ if(evidence)fs.copyFileSync(file,path.join(evidence,kind+'-synthetic.pdf'));
  await page.close();
  const bytes=fs.readFileSync(file);assert.ok(bytes.subarray(0,5).toString()==='%PDF-'&&bytes.length>10000,kind+' PDF missing');const pages=(bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;assert.equal(pages,1,kind+' sample page count');console.log('PDF browser export:',kind,pages+' page',bytes.length+' bytes');}}finally{fs.rmSync(dir,{recursive:true,force:true});}
  }finally{await db.close();await chrome.close();await new Promise(r=>server.close(r));}
