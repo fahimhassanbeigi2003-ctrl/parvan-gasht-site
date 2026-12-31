@@ -30,6 +30,9 @@ button{border:0;border-radius:12px;padding:12px;background:#103251;color:white;c
 :focus-visible{outline:3px solid #be8826;outline-offset:3px}
 button:disabled{opacity:.55}
 @media(max-width:680px){main{grid-template-columns:1fr;padding:10px}aside{border-radius:18px 18px 0 0;padding:16px}article{border-radius:0 0 18px 18px;padding:16px}nav{font-size:13px;gap:8px;flex-wrap:wrap;padding:10px}h1{font-size:24px}body{font-size:14px}fieldset,.fields{gap:9px}}
+/* Shared spacing rhythm and accessible controls */
+:root{--pv-space:8px;--pv-ink:#122d48;--pv-gold:#ab792b;--pv-surface:#fff}
+.fields,fieldset{gap:16px;margin-bottom:24px}.fields input,button{min-height:48px}.pv-date small{display:block;font-size:12px;color:#465b70;margin-top:4px}article{padding:24px}fieldset label{padding:16px}button{margin-top:16px}#message{overflow-wrap:anywhere}@media(max-width:680px){article{padding:16px}.fields,fieldset{gap:8px}fieldset label{padding:8px}}
 </style>
 </head>
 <body>
@@ -48,7 +51,7 @@ button:disabled{opacity:.55}
 <div class="fields">
 <label>مبدأ<input name="origin" required maxlength="50" placeholder="قزوین"></label>
 <label>مقصد<input name="destination" required maxlength="50" placeholder="مشهد"></label>
-<label>تاریخ رفت شمسی<input name="date" required dir="ltr" maxlength="10" placeholder="۱۴۰۶/۰۱/۲۵"></label>
+<div class="pv-date"><label for="travel-date">تاریخ رفت شمسی</label><input id="travel-date" name="date" required dir="ltr" inputmode="numeric" maxlength="10" placeholder="۱۴۰۶/۰۱/۲۵" pattern="[0-9۰-۹٠-٩]{4}/[0-9۰-۹٠-٩]{2}/[0-9۰-۹٠-٩]{2}" aria-describedby="date-hint"><small id="date-hint">سال، ماه، روز؛ ۸ رقم وارد کنید.</small></div>
 <label>تعداد مسافر<input name="count" required type="number" value="1" min="1" max="50"></label>
 <label style="grid-column:1/-1">موبایل<input name="mobile" required type="tel" dir="ltr" maxlength="14" autocomplete="tel"></label>
 </div>
@@ -70,7 +73,10 @@ const el=id=>document.getElementById(id);
 const form=el('request');
 const dateField=form.elements.date;
 dateField.inputMode='numeric';
-dateField.addEventListener('input',()=>{const digits=dateField.value.replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[^0-9]/g,'').slice(0,8);dateField.value=[digits.slice(0,4),digits.slice(4,6),digits.slice(6,8)].filter(Boolean).join('/');});
+function normalizeDate(){const digits=dateField.value.replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[^0-9]/g,'').slice(0,8);dateField.value=[digits.slice(0,4),digits.slice(4,6),digits.slice(6,8)].filter(Boolean).join('/');}
+dateField.addEventListener('input',normalizeDate);
+dateField.addEventListener('change',normalizeDate);
+dateField.addEventListener('blur',normalizeDate);
 const params=new URLSearchParams(location.search);
 for(const input of form.elements.kind)if(input.value===params.get('kind'))input.checked=true;
 form.elements.destination.value=(params.get('destination')||'').slice(0,50);
@@ -82,6 +88,7 @@ el('copy').onclick=async()=>{
 };
 form.onsubmit=async event=>{
  event.preventDefault();
+ normalizeDate();
  const data=Object.fromEntries(new FormData(form));
  data.token=token;
  data.count=Number(data.count);
@@ -92,6 +99,7 @@ form.onsubmit=async event=>{
   const response=await fetch('/api/inquiries/service',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(data)});
   if(!response.ok){
    el('message').textContent=response.status===400?'مسیر، شماره موبایل، تعداد و تاریخ شمسی امروز یا آینده را بررسی کنید.':
+   response.status===429?'تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.':
    response.status===409?'قبلاً با این کد استعلامی ثبت شده است. کد را برای پیگیری ذخیره کنید.':
    'ثبت آنلاین فعلاً در دسترس نیست. با دفتر تماس بگیرید.';
    if(response.status!==409)return;
