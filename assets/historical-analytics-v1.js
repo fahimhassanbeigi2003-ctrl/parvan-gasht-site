@@ -6,7 +6,7 @@ const norm=s=>String(s??'').normalize('NFKC').replace(/[۰-۹]/g,c=>String('۰۱
 const get=(r,k)=>r.cells?.[k]?.value;
 const num=x=>typeof x==='number'&&Number.isSafeInteger(x);
 function period(sheet){
- const s=norm(sheet),m=s.match(/(?:14)?(40[345])$/);if(!m)return null;const year=1000+Number(m[1]),stem=s.slice(0,m.index).replace(/\s/g,''),hits=stem==='تیرومرداد'?[4,5]:months.map((x,i)=>norm(x)===stem?i+1:0).filter(Boolean);
+ const s=norm(sheet),m=s.match(/1?(40[345])$/);if(!m)return null;const year=1000+Number(m[1]),stem=s.slice(0,m.index).replace(/[\s_-]/g,'').replace(/ماه$/,''),hits=stem==='تیرومرداد'?[4,5]:months.map((x,i)=>norm(x)===stem?i+1:0).filter(Boolean);
  if(!hits.length)return null;
  return {year,months:hits,key:year+'/'+hits.map(x=>String(x).padStart(2,'0')).join('+'),label:hits.map(i=>months[i-1]).join(' و ')+' '+year};
 }
@@ -24,7 +24,8 @@ function officeDate(value,p){
  // Year is from the workbook tab, not a fully specified transaction date.
  const d=normalizedDate(p.year+'/'+month+'/'+day);return d?{date:d,source:monthHits.length?'sheet-year':'sheet-month-year'}:null;
 }
-function week(date){const n=dates.dayNumber(date);if(n===null)return null;const weekday=new Date(n*86400000+43200000).getUTCDay();const start=n-(weekday+1)%7;const fmt=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'});const d=x=>{const p=Object.fromEntries(fmt.formatToParts(new Date(x*86400000+43200000)).map(q=>[q.type,q.value]));return p.year+'/'+p.month+'/'+p.day;};return {key:d(start),label:d(start)+' — '+d(start+6)};}
+const fmt=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'});
+function week(date){const n=dates.dayNumber(date);if(n===null)return null;const weekday=new Date(n*86400000+43200000).getUTCDay();const start=n-(weekday+1)%7;const d=x=>{const p=Object.fromEntries(fmt.formatToParts(new Date(x*86400000+43200000)).map(q=>[q.type,q.value]));return p.year+'/'+p.month+'/'+p.day;};return {key:d(start),label:d(start)+' — '+d(start+6)};}
 function blank(key,label){return {key,label,cases:0,people:0,unknownPeople:0,sale:0,received:0,balance:0,direct:0,gross:0,office:0,officeCount:0,officeMissingAmount:0,officeInferredDate:0,officeUndated:0,customerUndated:0,losses:0,open:0,officeReported:null,officeDifference:null,customerSheetCount:0,officeSheetCount:0};}
 function add(b,r){if(r.type==='customer'){b.cases++;b.people+=r.people??0;b.unknownPeople+=r.people===null?1:0;b.sale+=r.sale;b.received+=r.received;b.balance+=r.balance;b.direct+=r.direct;b.gross+=r.gross;b.losses+=r.gross<0?1:0;b.open+=r.balance!==0?1:0;b.customerUndated+=r.date?0:1;}else if(r.type==='office'){b.officeCount++;b.office+=r.amount;b.officeInferredDate+=r.date&&r.dateSource!=='full'?1:0;b.officeUndated+=r.date?0:1;}else if(r.type==='missing-office')b.officeMissingAmount++;}
 function finish(b){return {...b,officeDifference:b.officeReported===null?null:b.office-b.officeReported,margin:b.sale?Math.round(b.gross/b.sale*10000)/100:null,preliminaryResult:b.officeSheetCount&&b.customerSheetCount?b.gross-b.office:null};}
