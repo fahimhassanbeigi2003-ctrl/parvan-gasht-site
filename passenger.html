@@ -1,11 +1,16 @@
 <!doctype html><html lang="fa" dir="rtl" class="control-page"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>همراه سفر | پروان گشت کاسپین</title><link rel="stylesheet" href="/assets/brand-v4.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#f8f6f1;color:#10263b;font:15px/1.9 Tahoma,sans-serif}main{max-width:760px;margin:auto;padding:16px}header{background:#10263b;color:#f2d89d;padding:22px;border-radius:20px;border-bottom:4px solid #c8a667}header h1{margin:0;font-size:26px}header p{color:#e5e9ef;margin:5px 0}section{border:1px solid #e3dccf;background:#fffefa;padding:18px;border-radius:16px;margin:14px 0}input,button{font:inherit;width:100%;padding:12px;border:1px solid #dcd5c9;border-radius:10px}button{background:#10263b;color:white;font-weight:700;margin:10px 0}button:disabled{opacity:.5}dl{display:grid;grid-template-columns:1fr 1.5fr;margin:0}dt,dd{margin:0;padding:10px;border-bottom:1px solid #e3dccf;overflow-wrap:anywhere}dt{color:#53657a}dd{font-weight:600}.notice{background:#fff5da;padding:12px;border-radius:12px}a{color:#10263b}[hidden]{display:none!important}small{color:#53657a}
-</style><link rel="stylesheet" href="/assets/parvan-experience-v1.css?v=3"><link rel="stylesheet" href="/assets/public-experience-v1.css"><style>.pv-code-toggle{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}.pv-code-toggle input{width:18px;height:18px;accent-color:#927037}main>header{background:#fff!important;color:#173044!important;border:1px solid #e4ddce;border-bottom:3px solid #b78d42!important;box-shadow:none!important}main>header p{color:#536579!important}main>header a{color:#173044!important}section h2{font-size:19px;margin-top:0}#code{font-family:monospace;font-size:16px}#submit{min-height:48px}</style></head><body><main><header><div class="pg-brandline"><img src="/images/brand/logo-v1.png" width="64" height="64" alt="پروان گشت"><div><h1>همراه سفر شما</h1><p>از درخواست اولیه تا پیگیری سفر</p></div></div><div class="pg-header-links"><a class="pg-home-back" href="/">⌂ صفحه اصلی</a> <a class="pg-portal-link" href="/portal.html">درگاه یکپارچه</a></div></header><section><h2>پیگیری درخواست سفر</h2><p>برای مشاهده آخرین وضعیت، کد خصوصی ثبت درخواست را وارد کنید.</p><form id="form"><label for="code">کد خصوصی پیگیری</label><input id="code" type="password" dir="ltr" autocomplete="off" minlength="64" maxlength="64" required><label class="pv-code-toggle"><input type="checkbox" id="showCode"> نمایش کد خصوصی</label><button id="submit">مشاهده وضعیت درخواست</button></form><p id="msg" role="status">کد ۶۴ کاراکتری دریافتی هنگام ثبت درخواست را وارد کنید.</p><small>کد خصوصی را در اختیار دیگران قرار ندهید. اطلاعات هویتی و پرداخت واقعی در این نسخه دریافت نمی‌شود.</small></section><div id="result" hidden><section><h2>وضعیت سفر</h2><p id="status" class="notice"></p><small id="ref"></small><div class="pg-status-actions"><button id="copyRef" type="button">کپی شناسه عمومی</button><a href="tel:09397220939">تماس با پشتیبانی</a></div><dl id="trip"></dl>
+</style><link rel="stylesheet" href="/assets/parvan-experience-v1.css?v=3"><link rel="stylesheet" href="/assets/public-experience-v1.css"><style>.pv-code-toggle{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}.pv-code-toggle input{width:18px;height:18px;accent-color:#927037}main>header{background:#fff!important;color:#173044!important;border:1px solid #e4ddce;border-bottom:3px solid #b78d42!important;box-shadow:none!important}main>header p{color:#536579!important}main>header a{color:#173044!important}section h2{font-size:19px;margin-top:0}#code{font-family:monospace;font-size:16px}#submit{min-height:48px}</style></head><body><main><header><div class="pg-brandline"><img src="/images/brand/logo-v1.png" width="64" height="64" alt="پروان گشت"><div><h1>همراه سفر شما</h1><p>از درخواست اولیه تا پیگیری سفر</p></div></div><div class="pg-header-links"><a class="pg-home-back" href="/">⌂ صفحه اصلی</a> <a class="pg-portal-link" href="/portal.html">درگاه یکپارچه</a></div></header><section><h2>سفرهای من</h2><form id="inboxLogin">
+<label>نام کاربری مسافر<input id="loginName" dir="ltr" autocomplete="username" required></label>
+<label>رمز حساب مسافر<input id="loginPass" type="password" dir="ltr" autocomplete="current-password" required></label>
+<button>مشاهده سفرها و بلیت‌ها</button></form>
+<p id="loginMsg" role="status"></p><div id="myTrips"></div><button hidden id="exitTrips">خروج از حساب</button></section>
+<section><h2>پیگیری درخواست سفر</h2><p>برای مشاهده آخرین وضعیت، کد خصوصی ثبت درخواست را وارد کنید.</p><form id="form"><label for="code">کد خصوصی پیگیری</label><input id="code" type="password" dir="ltr" autocomplete="off" minlength="64" maxlength="64" required><label class="pv-code-toggle"><input type="checkbox" id="showCode"> نمایش کد خصوصی</label><button id="submit">مشاهده وضعیت درخواست</button></form><p id="msg" role="status">کد ۶۴ کاراکتری دریافتی هنگام ثبت درخواست را وارد کنید.</p><small>کد خصوصی را در اختیار دیگران قرار ندهید. برای دریافت بلیت از حساب مسافر وارد شوید.</small></section><div id="result" hidden><section><h2>وضعیت سفر</h2><p id="status" class="notice"></p><small id="ref"></small><div class="pg-status-actions"><button id="copyRef" type="button">کپی شناسه عمومی</button><a href="tel:09397220939">تماس با پشتیبانی</a></div><dl id="trip"></dl>
 <div style="padding:16px;background:#fff8e9;color:#102b47;border:1px solid #c9a453;border-radius:14px">
 <strong>بررسی لغو سفر</strong>
 <p>ثبت درخواست به معنی ابطال بلیت یا بازگشت وجه نیست. برای سفر نزدیک، فوراً با دفتر تماس بگیرید.</p>
 <button type="button" id="cancelRequest">درخواست بررسی لغو</button>
-<p role="status" id="cancelState"></p></div></section><section><h2>اسناد و پرداخت</h2><p>پس از فعال‌سازی رزرو واقعی و تأیید آژانس، قرارداد، واچر، رسید و پرداخت‌های معتبر در حساب اختصاصی مسافر نمایش داده خواهند شد. این درخواست به معنای رزرو قطعی نیست.</p></section></div><p><a href="/booking.html">ثبت درخواست جدید</a> · <a href="/">بازگشت به سایت</a></p></main><script src="/assets/stay-plan-v1.js"></script><script src="/assets/rail-schedule-v1.js"></script><script>
+<p role="status" id="cancelState"></p></div></section><section><h2>اسناد و پرداخت</h2><p>مبلغ تأییدشده و بلیت صادرشده در بخش سفرهای من نمایش داده می‌شود. پیش از هر واریز با دفتر هماهنگ کنید.</p></section></div><p><a href="/booking.html">ثبت درخواست جدید</a> · <a href="/">بازگشت به سایت</a></p></main><script src="/assets/stay-plan-v1.js"></script><script src="/assets/rail-schedule-v1.js"></script><script>
 'use strict';const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('fa-IR');$('showCode').onchange=()=>{$('code').type=$('showCode').checked?'text':'password';};
 const labels={new:'درخواست ثبت شد',reviewing:'در حال بررسی آژانس',reviewed:'بررسی‌شده؛ نیازمند تماس با آژانس',closed:'درخواست بسته شده است'};
 $('copyRef').onclick=async()=>{try{await navigator.clipboard.writeText($('ref').textContent.replace('شناسه عمومی: ',''));$('msg').textContent='شناسه عمومی کپی شد.';}catch{$('msg').textContent='شناسه عمومی را از صفحه کپی کنید.';}};
@@ -33,4 +38,43 @@ function cancellation(token,trip){
  };
 }
 $('form').onsubmit=async e=>{e.preventDefault();const token=$('code').value.trim();$('result').hidden=true;$('trip').replaceChildren();if(!/^[a-f0-9]{64}$/.test(token)){$('msg').textContent='کد معتبر نیست.';return;}$('submit').disabled=true;try{const r=await fetch('/api/inquiries/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),cache:'no-store'}),b=await r.json();if(!r.ok)throw Error(r.status===404?'درخواست یافت نشد.':'امکان پیگیری وجود ندارد؛ دوباره امتحان کنید.');$('status').textContent=labels[b.status]||'وضعیت نامشخص';$('ref').textContent='شناسه عمومی: '+b.reference;const t=b.trip;if(t){const rail=ParvanRail.get(t.railId);field('هتل',t.hotel);if(t.promotion?.active)field('تخفیف ثبت‌شده',t.promotion.label+' | '+fmt(t.promotion.perPerson)+' تومان به ازای هر مسافر دارای تعرفه');field('اقامت',fmt(t.nights)+' شب');field('تعداد مسافران',fmt(t.adult+t.young+t.child+t.infant));field('پلن اتاق',t.roomPlan?ParvanStay.roomLabel(t.roomPlan):'نیازمند تعیین');field('پذیرایی',ParvanStay.mealLabel(t.mealPlan??'pending',t.nights));if(rail){field('قطار پیشنهادی',ParvanRail.label(rail));field('مسیر رفت',rail.origin+' به '+rail.destination);field('حضور در ایستگاه و حرکت رفت',rail.presentOut+' / '+rail.departOut);field('حضور و حرکت برگشت',rail.presentBack+' / '+rail.departBack);}field('تاریخ پیشنهادی',t.date||'ثبت نشده');}field('آخرین تغییر',new Date(b.updatedAt).toLocaleString('fa-IR',{timeZone:'Asia/Tehran'}));cancellation(token,b);$('result').hidden=false;$('msg').textContent='اطلاعات درخواست بازیابی شد. برای هماهنگی نهایی با دفتر تماس بگیرید.';}catch(e){$('msg').textContent=e.message;}finally{$('code').value='';$('submit').disabled=false;}};
+</script><script>
+(()=>{
+ const form=$('inboxLogin'),out=$('myTrips'),msg=$('loginMsg'),exit=$('exitTrips');
+ let version=0;
+ const clear=()=>{version++;form.reset();form.hidden=false;exit.hidden=true;out.replaceChildren();msg.textContent='';$('result').hidden=true;$('trip').replaceChildren();};
+ exit.onclick=clear;window.addEventListener('pagehide',clear);
+ async function request(data){
+ const r=await fetch('/api/inquiries/account',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(data)});
+ if(!r.ok)throw Error(r.status===401?'نام کاربری یا رمز صحیح نیست.':'دریافت اطلاعات ممکن نشد. دوباره تلاش کنید.');
+ return r.json();
+ }
+ form.onsubmit=async e=>{
+ e.preventDefault();const current=++version;
+ const login={username:$('loginName').value.trim().toLowerCase(),password:$('loginPass').value};
+ $('loginPass').value='';msg.textContent='در حال دریافت سفرها…';
+ try{
+ const {items}=await request(login);login.password=null;if(current!==version)return;
+ form.hidden=true;exit.hidden=false;out.replaceChildren();msg.textContent=fmt(items.length)+' درخواست ثبت‌شده';
+ for(const item of items){
+ const box=document.createElement('article');
+ box.style.cssText='padding:14px;margin:12px 0;border:1px solid #d9c9a9;border-radius:16px;overflow-wrap:anywhere';
+ function add(tag,t){const node=document.createElement(tag);node.textContent=t;box.append(node);return node;}
+ add('h3',item.hotel+' • '+item.date);
+ add('p',item.issued?'بلیت صادر شد':item.amount?'کانتر درخواست را تأیید کرد':labels[item.status]);
+ if(item.amount)add('p','مبلغ تأییدشده '+fmt(item.amount)+' تومان • برای پرداخت با دفتر هماهنگ کنید.');
+ add('button','جزئیات و پیگیری').onclick=()=>{$('code').value=item.token;$('form').requestSubmit();$('form').scrollIntoView();};
+ if(item.issued){
+ const dl=add('button','دانلود بلیت PDF');
+ dl.onclick=async()=>{dl.disabled=true;
+ try{const b=await request({grant:item.grant,ticket:item.id});if(current!==version)return;
+ const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(b.pdf),x=>x.charCodeAt(0))],{type:'application/pdf'}));
+ const a=document.createElement('a');a.href=url;a.download='ticket-'+item.id+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(err){if(current===version)msg.textContent='بلیت دریافت نشد. دوباره وارد حساب شوید.';}finally{dl.disabled=false;}};
+ }
+ out.append(box);
+ }
+ }catch(err){if(current===version)msg.textContent=err.message;}
+ };
+})();
 </script></body></html>

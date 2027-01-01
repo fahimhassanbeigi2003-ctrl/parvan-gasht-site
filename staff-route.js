@@ -1,4 +1,5 @@
 'use strict';
+const inbox=require('./passenger-inbox');
 const crypto=require('node:crypto'),accounts=require('./staff-accounts'),policy=require('./access-policy'),{allowedPost}=require('./admin-origin'),inquiries=require('./live-inquiries'),rules=require('./live-inquiry-rules'),finance=require('./demo-finance'),settings=require('./site-settings'),settingsRules=require('./site-settings-rules');
 const costs=require('./inquiry-costs'),archive=require('./private-accounting-archive'),crm=require('./crm-counter'),office=require('./office-ledger'),paymentPilot=require('./nextpay-pilot');
 const archiveReview=require('./private-archive-review'),officeLive=require('./office-live-ledger');
@@ -19,7 +20,7 @@ async function handle(req,res,url,pool,send){
  if(process.env.STAFF_MODE!=='enabled'||!pool)return reply(503,{error:'staff_disabled'});
  if(!['GET','POST'].includes(req.method))return reply(405,{error:'method_not_allowed'});
  if(req.method==='POST'&&!allowedPost(req.headers))return reply(403,{error:'origin_rejected'});
- let b={};if(req.method==='POST'&&!['/api/staff/accounting-archive','/api/staff/archive-review','/api/staff/operational-history'].includes(path)){try{b=await body(req);if(!b||typeof b!=='object'||Array.isArray(b))throw Error('invalid_input');}catch{return reply(400,{error:'invalid_input'});}}
+ let b={};if(req.method==='POST'&&!['/api/staff/publish-trip','/api/staff/accounting-archive','/api/staff/archive-review','/api/staff/operational-history'].includes(path)){try{b=await body(req);if(!b||typeof b!=='object'||Array.isArray(b))throw Error('invalid_input');}catch{return reply(400,{error:'invalid_input'});}}
  try{
   if(['/api/staff/bootstrap','/api/staff/login'].includes(path)&&req.method==='POST'){
    const now=Date.now();attempts=attempts.filter(x=>now-x<300000);if(attempts.length>=15)return reply(429,{error:'rate_limit'});attempts.push(now);
@@ -36,6 +37,13 @@ async function handle(req,res,url,pool,send){
   }
   const actor=await accounts.session(pool,token(req));if(!actor)return reply(401,{error:'login_required'});
   const can=a=>policy.allowed(actor.role,a);
+  if(path==='/api/staff/publish-trip'&&req.method==='POST'){
+   if(!can('bookings.confirm'))return reply(403,{error:'forbidden'});
+   const cfg=manifest.config();if(!cfg)return reply(503,{error:'not_ready'});
+   try{b=await body(req,2810000);}catch{return reply(400,{error:'invalid_input'});}
+   const ok=await inbox.publish(pool,cfg,actor,b);
+   return ok?reply(200,{ok}):reply(409,{error:'invalid_or_changed'});
+  }
   if(path==='/api/staff/birthday-club'){
    if(actor.role!=='owner')return reply(403,{error:'forbidden'});
    const cfg=club.config();if(!cfg)return reply(200,{active:false,smsEnabled:false,members:[],gifts:[]});
@@ -118,7 +126,14 @@ async function handle(req,res,url,pool,send){
   if(path==='/api/staff/dashboard'&&req.method==='GET'){
    const result={account:actor,grants:policy.grants[actor.role],realSalesEnabled:false};
    if(can('reports.acquisition')){await inquiries.init(pool);result.acquisition=(await pool.query("SELECT COALESCE(trip->>'hotel','نامشخص') AS hotel,COALESCE(trip->>'channel','unknown') AS channel,status,COUNT(*)::int AS count FROM travel_inquiries GROUP BY 1,2,3")).rows;}
-   if(can('bookings.read'))result.inquiries=(await inquiries.list(pool)).items;
+   if(can('bookings.read')){
+    result.inquiries=(await inquiries.list(pool)).items;
+    if(can('bookings.confirm')&&manifest.config()&&result.inquiries.length){
+     await inbox.init(pool);
+     const linked=await pool.query('SELECT id,amount,(ticket IS NOT NULL) AS issued FROM passenger_trips WHERE id=ANY($1::uuid[])',[result.inquiries.map(x=>x.id)]);
+     for(const item of result.inquiries)item.inbox=linked.rows.find(x=>x.id===item.id);
+    }
+   }
 
    return reply(200,result);
   }
