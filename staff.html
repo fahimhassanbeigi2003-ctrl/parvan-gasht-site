@@ -99,8 +99,35 @@ function render(b){
  const flag=text('strong','درخواست بررسی لغو توسط مسافر');
  flag.style.cssText='display:block;background:#fff2cd;color:#603d00;padding:10px;border-radius:10px';
  el.prepend(flag);
-}const identityBtn=text('button','مشاهده مشخصات خصوصی مسافران'),identityView=document.createElement('div');identityBtn.type='button';identityBtn.onclick=async()=>{if(identityView.childNodes.length){identityView.replaceChildren();identityBtn.textContent='مشاهده مشخصات خصوصی مسافران';return;}const e=epoch;identityBtn.disabled=true;try{const result=await api('inquiry-passengers?id='+encodeURIComponent(x.id));if(e!==epoch||!identityView.isConnected)return;const d=result.item;identityView.append(text('p','شماره سرگروه: '+d.phone+' | شهر: '+d.city+' | ایستگاه پیشنهادی: '+d.station));for(const [i,p] of d.people.entries()){identityView.append(text('p',(i===0?'سرگروه: ':'مسافر '+fmt(i+1)+': ')+p.first+' '+p.last+' | کد ملی '+p.nationalId+' | تولد '+p.birth));}identityBtn.textContent='پنهان کردن مشخصات';}catch(err){if(e===epoch)identityView.append(text('p','مشخصات ثبت نشده یا در دسترس نیست.'));}finally{identityBtn.disabled=false;}};el.append(identityBtn,identityView);if(b.grants.includes('bookings.review'))for(const next of ({new:['reviewing','closed'],reviewing:['reviewed','closed'],reviewed:['reviewing','closed']})[x.status]||[]){const btn=text('button',labels[next]);btn.onclick=async()=>{if(!confirm('تغییر وضعیت درخواست به '+labels[next]+'؟'))return;btn.disabled=true;try{await api('review',{id:x.id,from:x.status,to:next,revision:x.revision});await load();}catch(e){note(e.message);btn.disabled=false;}};el.append(btn);}}}
+}const identityBtn=text('button','مشاهده مشخصات خصوصی مسافران'),identityView=document.createElement('div');identityBtn.type='button';identityBtn.onclick=async()=>{if(identityView.childNodes.length){identityView.replaceChildren();identityBtn.textContent='مشاهده مشخصات خصوصی مسافران';return;}const e=epoch;identityBtn.disabled=true;try{const result=await api('inquiry-passengers?id='+encodeURIComponent(x.id));if(e!==epoch||!identityView.isConnected)return;const d=result.item;identityView.append(text('p','شماره سرگروه: '+d.phone+' | شهر: '+d.city+' | ایستگاه پیشنهادی: '+d.station));for(const [i,p] of d.people.entries()){identityView.append(text('p',(i===0?'سرگروه: ':'مسافر '+fmt(i+1)+': ')+p.first+' '+p.last+' | کد ملی '+p.nationalId+' | تولد '+p.birth));}identityBtn.textContent='پنهان کردن مشخصات';}catch(err){if(e===epoch)identityView.append(text('p','مشخصات ثبت نشده یا در دسترس نیست.'));}finally{identityBtn.disabled=false;}};el.append(identityBtn,identityView);passengerDelivery(el,x);if(b.grants.includes('bookings.review'))for(const next of ({new:['reviewing','closed'],reviewing:['reviewed','closed'],reviewed:['reviewing','closed']})[x.status]||[]){const btn=text('button',labels[next]);btn.onclick=async()=>{if(!confirm('تغییر وضعیت درخواست به '+labels[next]+'؟'))return;btn.disabled=true;try{await api('review',{id:x.id,from:x.status,to:next,revision:x.revision});await load();}catch(e){note(e.message);btn.disabled=false;}};el.append(btn);}}}
  if(b.demoFinance){const f=b.demoFinance,s=section('گزارش مالی — صرفاً آزمایشی','demoFinancePanel'),tiles=document.createElement('div');tiles.className='tiles';for(const [l,n] of [['مبلغ تأییدشده',f.total],['دریافتی شبیه‌سازی‌شده',f.paid],['مانده',f.remaining]]){const el=document.createElement('div');el.className='tile';el.append(text('small',l),text('strong',cash(n)));tiles.append(el);}s.append(tiles);s.append(text('h3','رزروها و وضعیت پرداخت'));for(const x of f.items)card(s,x.hotel||'رزرو نمونه',[x.id,labels[x.status],labels[x.finance.state],cash(x.finance.total), 'پرداخت: '+cash(x.finance.paid),'مانده: '+cash(x.finance.remaining)]);s.append(text('h3','سوابق پرداخت آزمایشی'));for(const x of f.payments||[])card(s,x.stage==='deposit'?'بیعانه':'تسویه',[x.booking_id,cash(x.amount_toman),new Date(x.created_at).toLocaleString('fa-IR',{timeZone:'Asia/Tehran'})]);}
+}
+function passengerDelivery(el,x){
+ if(!x.inbox)return;
+ if(x.inbox.issued){el.append(text('p','بلیت در پنل مسافر قرار گرفت.'));return;}
+ if(x.status!=='reviewed'||x.history?.some(h=>h.kind==='cancel_request'))return;
+ const panel=document.createElement('div'),input=document.createElement('input'),label=document.createElement('label');
+ const approved=x.inbox.amount!==null;
+ label.textContent=approved?'بلیت صادرشده (PDF تا ۲ مگابایت)':'مبلغ تأییدشده برای مسافر به تومان';
+ if(approved){input.type='file';input.accept='application/pdf';panel.append(text('p','مبلغ تأییدشده '+cash(Number(x.inbox.amount))));}
+ else{input.inputMode='numeric';}
+ const btn=text('button',approved?'تحویل بلیت به مسافر':'تأیید مبلغ و اعلام در پنل مسافر');
+ btn.type='button';label.append(input);panel.append(label,btn);el.append(panel);
+ btn.onclick=async()=>{
+  const amount=approved?Number(x.inbox.amount):readMoney(input.value);
+  const data={id:x.id,revision:x.revision,amount},e=epoch;
+  if(!Number.isSafeInteger(amount)||amount<=0)return note('مبلغ معتبر به تومان وارد کنید.');
+  if(!confirm('شماره درخواست، مشخصات مسافر و مبلغ '+cash(amount)+' را تطبیق داده‌اید؟'))return;
+  btn.disabled=true;
+  try{
+   if(approved){
+    const file=input.files[0];if(!file||file.size>2097152)throw Error('یک فایل PDF حداکثر دو مگابایت انتخاب کنید.');
+    data.pdf=b64encode(new Uint8Array(await file.arrayBuffer()));
+   }
+   if(e!==epoch)return;
+   await api('publish-trip',data);if(e===epoch)await load();
+  }catch(err){if(e===epoch)note(err.message);}finally{btn.disabled=false;}
+ };
 }
 const costLabels={sale:'مبلغ قرارداد',received:'کل دریافتی ثبت‌شده',refund:'استرداد پرداخت‌شده (کاهنده مبلغ قرارداد)',outbound:'خرید بلیت رفت',inbound:'خرید بلیت برگشت',hotel:'هزینه واقعی هتل',other:'سایر هزینه‌های مستقیم',plannedOutbound:'برآورد اولیه رفت',plannedInbound:'برآورد اولیه برگشت',plannedHotel:'برآورد اولیه هتل',plannedOther:'برآورد اولیه سایر هزینه‌ها'};
 function readMoney(value){const s=value.trim().replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[٬,]/g,'');return s===''?null:/^\d+$/.test(s)?Number(s):NaN;}

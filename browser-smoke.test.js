@@ -78,7 +78,7 @@ function pdfFixture(kind){
 
 const {PGlite}=require('@electric-sql/pglite');
 const db=new PGlite();
-const pool={async query(sql,args){
+const pool={async connect(){return this},release(){},async query(sql,args){
  const result=await db.query(sql,args);
  return {...result,rowCount:result.affectedRows};
 }};
@@ -86,7 +86,7 @@ Object.assign(process.env,{CRM_MODE:'live',CRM_DATA_KEY:testKey,PASSENGER_REGIST
 const server=http.createServer((req,res)=>{try{
  const u=new URL(req.url,'http://127.0.0.1'),rel=u.pathname==='/'?'index.html':u.pathname.slice(1);
  if(u.pathname==='/__pdf-test'&&['receipt','voucher','contract'].includes(u.searchParams.get('kind'))){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(pdfFixture(u.searchParams.get('kind')));}
- if(['/api/inquiries/service','/api/inquiries/track'].includes(u.pathname)){
+ if(['/api/inquiries/account','/api/inquiries/service','/api/inquiries/track'].includes(u.pathname)){
   req.headers.origin='https://parvangashtcaspian.ir';
   return require('./live-inquiry-route').handle(req,res,u,pool,(r,status,item)=>{
    r.writeHead(status,{'Content-Type':'application/json'});r.end(JSON.stringify(item));
@@ -123,6 +123,31 @@ async function main(){
  const cfg=require('./inquiry-passengers').config();
  const day=require('./passenger-rules');
  const date=day.str(day.jalali(new Date(Date.now()+86400000*10)));
+ {
+  const inbox=require('./passenger-inbox'),live=require('./live-inquiries');
+  await live.init(pool);
+  const credentials={username:'testclient',password:crypto.randomBytes(20).toString('hex')};
+  const user=await inbox.authenticate(pool,credentials,true);
+  const trip={hotel:'مرتضوی',date,adult:1,child:0,young:0,infant:0,train:'raja',nights:2};
+  const {item}=await live.create(pool,crypto.randomBytes(32).toString('hex'),trip,null,cfg,user);
+  const id=item.reference;
+  await live.update(pool,{id,from:'new',to:'reviewing',revision:1});
+  await live.update(pool,{id,from:'reviewing',to:'reviewed',revision:2});
+  const approve={id,amount:36000000,revision:3};
+  assert(await inbox.publish(pool,cfg,owner,approve));
+  const pdf=Buffer.from('%PDF-1.4\n%%EOF').toString('base64');
+  assert(await inbox.publish(pool,cfg,owner,{...approve,revision:4,pdf}));
+  const page=await localPage('/passenger.html','390,844');
+  await page.fill('#loginName',credentials.username);
+  await page.fill('#loginPass',credentials.password);
+  await page.click('#inboxLogin button');
+  await page.waitForSelector('#myTrips button');
+  assert.match(await page.innerText('#myTrips'),/بلیت صادر شد/);
+  const [file]=await Promise.all([page.waitForEvent('download'),page.getByText('دانلود بلیت PDF',{exact:true}).click()]);
+  assert.equal(fs.readFileSync(await file.path()).toString('base64'),pdf);
+  await page.click('#exitTrips');assert.equal(await page.innerText('#myTrips'),'');
+  await page.close();console.log('Mobile passenger account, PDF download and logout passed');
+ }
  for(const kind of ['foreign','domestic','air','rail']){
   const page=await localPage('/services.html?kind='+kind,'390,844');
   page.setDefaultTimeout(7000);
